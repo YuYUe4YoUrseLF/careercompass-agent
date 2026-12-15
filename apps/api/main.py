@@ -20,9 +20,13 @@ from sse_starlette.sse import EventSourceResponse
 
 from careercompass import __version__, store
 from careercompass.graph.session import (
+    FINISHED,
+    NOT_FINISHED,
+    NOT_FOUND,
     REPORT_RESET,
     AnswerError,
     Runtime,
+    answer_error_message,
     art_url,
     compose_report_text,
     event,
@@ -119,19 +123,10 @@ def _load(session_id: str):
     return s
 
 
-NOT_FOUND = "找不到这次测评：它可能已被删除，或链接有误。"
-FINISHED = "这次测评已经完成，请查看结果页。"
-NOT_FINISHED = "这次测评还没有完成，请先答完所有题目。"
-
-
 def _answer_error(e: Exception) -> str:
     """User-facing (Chinese) message for a rejected answer; the English detail stays in the server log."""
-    msg = str(e)
-    if msg.startswith("expected an answer to"):
-        return "这道题已经不是当前题目（可能在另一个页面答过了），请刷新到当前题目。"
-    if "already finished" in msg:
-        return FINISHED
-    return "这个回答的格式不对，请重新作答。（" + _short(msg, 120) + "）"
+    log.info("rejected answer: %s", _short(str(e)))
+    return answer_error_message(e)
 
 
 def _short(msg: str, limit: int = 200) -> str:

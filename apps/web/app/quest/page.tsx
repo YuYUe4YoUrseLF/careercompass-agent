@@ -5,8 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { AnswerControls } from "@/components/AnswerControls";
-import { ExpBar } from "@/components/ExpBar";
-import { Ping } from "@/components/Ping";
+import { ProgressLine } from "@/components/ProgressLine";
 import { api, ApiError, savedSession, type Question, type QuestEvent } from "@/lib/api";
 
 type Offer = { id: string; answered: number; mode: string };
@@ -18,7 +17,7 @@ function QuestInner() {
   const [sid, setSid] = useState<string | null>(null);
   const [ev, setEv] = useState<QuestEvent | null>(null);
   const [interlude, setInterlude] = useState<{ title: string; text: string } | null>(null);
-  const [aside, setAside] = useState<string | null>(null); // Ping's line before a follow-up in the same chapter
+  const [aside, setAside] = useState<string | null>(null); // intro line before a follow-up in the same section
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notices, setNotices] = useState<string[]>([]);
@@ -46,7 +45,7 @@ function QuestInner() {
       if (e.type === "transition") {
         const chapter = e.payload.chapter;
         if (chapter === lastChapter.current) {
-          // a second follow-up in a row: Ping speaks above the question instead of a full interlude
+          // a second follow-up in a row: show the intro above the question instead of a full interlude
           setAside(e.payload.text);
           setInterlude(null);
         } else {
@@ -161,15 +160,16 @@ function QuestInner() {
 
   if (offer) {
     return (
-      <div className="mx-auto mt-12 grid max-w-md gap-6">
-        <Ping>你还有一场没打完的试炼（已答 {offer.answered} 题）。要接着打，还是重新开始？</Ping>
-        <div className="flex flex-wrap gap-3">
-          <button type="button" className="btn btn-gold" autoFocus onClick={() => resume(offer.id)}>
-            继续上次的试炼
+      <Center>
+        <h1 className="headline text-[32px]">继续上次的测评？</h1>
+        <p className="mt-3 text-ink-2">你还有一次没有完成的测评，已经答了 {offer.answered} 题。</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <button type="button" className="btn btn-primary" autoFocus onClick={() => resume(offer.id)}>
+            继续上次的测评
           </button>
           <button
             type="button"
-            className="btn"
+            className="btn btn-secondary"
             onClick={() => {
               savedSession.clear();
               startNew(offer.mode);
@@ -178,83 +178,95 @@ function QuestInner() {
             重新开始
           </button>
         </div>
-      </div>
+      </Center>
     );
   }
 
   if (error && !ev) {
     return (
-      <div className="mx-auto mt-16 max-w-md">
-        <Ping>{error}</Ping>
-        <div className="mt-6 flex gap-3">
-          <button type="button" className="btn btn-gold" onClick={() => location.reload()}>
+      <Center>
+        <h1 className="headline text-[28px]">暂时无法开始</h1>
+        <p className="mt-3 text-ink-2">{error}</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <button type="button" className="btn btn-primary" onClick={() => location.reload()}>
             重试
           </button>
-          <Link href="/" className="btn">
+          <Link href="/" className="btn btn-secondary">
             回到首页
           </Link>
         </div>
-      </div>
+      </Center>
     );
   }
   if (!ev || !question) {
     return (
-      <p role="status" className="mt-24 text-center text-ink-soft">
-        Ping 正在翻找你的登记表……
-      </p>
+      <Center>
+        <p role="status" className="text-ink-2">
+          正在准备题目……
+        </p>
+      </Center>
     );
   }
 
   const prog = ev.progress;
   const motionProps = reduce
     ? {}
-    : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -10 }, transition: { duration: 0.22 } };
+    : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0 }, transition: { duration: 0.2 } };
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <button type="button" className="link text-sm" onClick={back} disabled={busy || prog.answered === 0}>
-          上一题
-        </button>
-        <span className="display text-lg">{prog.chapter_name}</span>
-        <ExpBar value={prog.answered} max={prog.total_estimate} />
-      </header>
+    <div className="mx-auto max-w-2xl px-5 pb-24">
+      <div className="pt-3">
+        <ProgressLine value={prog.answered} max={prog.total_estimate} />
+        <div className="mt-1 flex items-center justify-between text-[14px]">
+          <button type="button" className="link" onClick={back} disabled={busy || prog.answered === 0}>
+            上一题
+          </button>
+          <span className="text-ink-2">{prog.chapter_name}</span>
+          <span className="min-w-12 text-right tabular-nums text-ink-2">
+            {prog.answered} / {prog.total_estimate}
+          </span>
+        </div>
+      </div>
 
       {notices.map((n) => (
-        <p key={n} role="status" className="mt-4 rounded-xl border-2 border-ink bg-paper-deep px-3 py-2 text-sm">
+        <p key={n} role="status" className="mt-4 rounded-[14px] bg-mist px-4 py-3 text-[15px] text-ink-2">
           {n}
         </p>
       ))}
 
       <AnimatePresence mode="wait">
         {interlude ? (
-          <motion.section key={`i-${question.id}`} {...motionProps} className="sticker mt-10 grid gap-6 p-8 text-center">
-            <h1 className="display text-4xl">{interlude.title}</h1>
-            <Ping>{interlude.text}</Ping>
-            <button type="button" autoFocus className="btn btn-gold mx-auto" onClick={() => setInterlude(null)}>
-              继续前进
+          <motion.section key={`i-${question.id}`} {...motionProps} className="pt-20 text-center sm:pt-28">
+            <h1 className="headline text-[36px] sm:text-[48px]">{interlude.title}</h1>
+            <p className="mx-auto mt-4 max-w-[30em] text-[19px] text-ink-2">{interlude.text}</p>
+            <button type="button" autoFocus className="btn btn-primary btn-lg mt-10" onClick={() => setInterlude(null)}>
+              继续
             </button>
           </motion.section>
         ) : (
-          <motion.section key={question.id} {...motionProps} className="mt-8 grid gap-6">
+          <motion.section key={question.id} {...motionProps} className="pt-14 sm:pt-20">
             {question.type === "clarify" ? (
-              question.intro ? <Ping>{question.intro}</Ping> : null
+              question.intro ? <p className="mb-3 text-[15px] text-ink-2">{question.intro}</p> : null
             ) : aside ? (
-              <Ping compact>{aside}</Ping>
+              <p className="mb-3 text-[15px] text-ink-2">{aside}</p>
             ) : question.flavor ? (
-              <Ping compact>{question.flavor}</Ping>
+              <p className="mb-3 text-[15px] text-ink-2">{question.flavor}</p>
             ) : null}
-            <div className="sticker p-5 sm:p-7">
-              <h1 ref={heading} tabIndex={-1} className="quiet-focus mb-6 text-xl font-semibold leading-relaxed sm:text-2xl">
-                {question.statement}
-              </h1>
+            <h1
+              ref={heading}
+              tabIndex={-1}
+              className="quiet-focus headline text-[24px] leading-snug sm:text-[32px] sm:leading-snug"
+            >
+              {question.statement}
+            </h1>
+            <div className="mt-10">
               <AnswerControls q={question} busy={busy} onAnswer={answer} />
             </div>
-            <p role="status" className="min-h-6 text-sm text-ink-soft">
-              {busy ? "Ping 正在记录你的选择……" : ""}
+            <p role="status" className="mt-6 min-h-6 text-[14px] text-ink-2">
+              {busy ? "正在记录……" : ""}
             </p>
             {error && (
-              <p role="alert" className="text-sm text-alert">
+              <p role="alert" className="text-[15px] text-alert">
                 {error}
               </p>
             )}
@@ -265,9 +277,13 @@ function QuestInner() {
   );
 }
 
+function Center({ children }: { children: React.ReactNode }) {
+  return <div className="mx-auto max-w-md px-5 py-28 text-center">{children}</div>;
+}
+
 export default function QuestPage() {
   return (
-    <Suspense fallback={<p className="mt-24 text-center text-ink-soft">正在打开转职所的大门……</p>}>
+    <Suspense fallback={<p className="py-28 text-center text-ink-2">正在准备题目……</p>}>
       <QuestInner />
     </Suspense>
   );

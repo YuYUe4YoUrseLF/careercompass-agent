@@ -2,15 +2,23 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Ping } from "@/components/Ping";
 import { Token } from "@/components/Token";
 import { TrackLabel } from "@/components/TrackLabel";
 import { api, savedSession, type ClassInfo } from "@/lib/api";
 
-const MODES = [
-  { mode: "quick", title: "快速试炼", time: "约 3 分钟", note: "18 题左右，结果较粗略" },
-  { mode: "standard", title: "标准试炼", time: "约 8 分钟", note: "30 题左右，推荐", primary: true },
-  { mode: "deep", title: "深度试炼", time: "约 12 分钟", note: "多两道开放题，需要服务器配置大模型" },
+const POINTS = [
+  {
+    title: "会追问，而不是只加总",
+    text: "答完核心题后，如果两个方向非常接近，职向会挑一道最能区分它们的题再问你；回答前后矛盾时也会请你确认。",
+  },
+  {
+    title: "结果唯一，同样的回答结果不变",
+    text: "判定由固定的计分规则完成。大模型只负责引导语、理解开放题和撰写报告，不参与判定。",
+  },
+  {
+    title: "本科、硕士、博士都适用",
+    text: "学业阶段、科研与实习经历、读博与考公的意愿都会纳入判断，不会推荐你明确不考虑的方向。",
+  },
 ];
 
 export default function Home() {
@@ -38,79 +46,99 @@ export default function Home() {
     : [];
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-start">
-      <section className="grid gap-7 pt-4">
+    <>
+      <section className="mx-auto max-w-5xl px-5 pb-20 pt-16 text-center sm:pb-28 sm:pt-24">
         {deleted && (
-          <p role="status" className="rounded-xl border-2 border-ink bg-paper-deep px-3 py-2 text-sm">
+          <p role="status" className="mx-auto mb-8 w-fit rounded-full bg-mist px-4 py-2 text-[14px] text-ink-2">
             你的答题记录和结果已经删除。
           </p>
         )}
-        <Ping>转职季到了，冒险者。回答一些问题，我来帮你找到最适合的转职方向。本科、硕士、博士都可以来。</Ping>
-        <h1 className="display text-5xl leading-tight sm:text-6xl">
-          码途转职所
-          <span className="mt-2 block text-2xl text-ink-soft sm:text-3xl">计算机专业求职方向测评</span>
+        <h1 className="headline text-[40px] sm:text-[64px]">
+          找到适合你的
+          <br />
+          计算机职业方向。
         </h1>
-        <div className="grid gap-3">
-          {MODES.map((m) => (
-            <Link
-              key={m.mode}
-              href={`/quest?mode=${m.mode}`}
-              className={`sticker flex items-center justify-between gap-4 px-5 py-4 transition-transform active:translate-x-1 active:translate-y-1 ${
-                m.primary ? "bg-gold" : ""
-              }`}
-              style={m.primary ? { background: "var(--color-gold)" } : undefined}
-            >
-              <span>
-                <span className="display block text-2xl">{m.title}</span>
-                <span className={`text-sm ${m.primary ? "text-ink" : "text-ink-soft"}`}>{m.note}</span>
-              </span>
-              <span className="shrink-0 text-sm font-semibold">{m.time}</span>
-            </Link>
-          ))}
+        <p className="mx-auto mt-6 max-w-[32em] text-[19px] leading-relaxed text-ink-2 sm:text-[21px]">
+          回答约 30 个问题，职向会从 22 个方向中为你推荐最适合的一个，并给出 30 天行动计划。本科、硕士、博士都适用。
+        </p>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <Link href="/quest?mode=standard" className="btn btn-primary btn-lg">
+            开始测评
+          </Link>
+          <Link href="/quest?mode=quick" className="btn btn-secondary btn-lg">
+            快速版
+          </Link>
+        </div>
+        <p className="mt-4 text-[14px] text-ink-2">标准版约 8 分钟；快速版约 3 分钟，结果更粗略</p>
+        <div className="mt-2 flex flex-col items-center text-[14px]">
+          <Link href="/quest?mode=deep" className="link">
+            深度版：比标准版多两道开放题（需要服务器配置大模型）
+          </Link>
           {resumeId && (
-            <Link href="/quest?resume=1" className="link justify-center text-sm">
-              继续上次没答完的试炼
+            <Link href="/quest?resume=1" className="link">
+              继续上次没有完成的测评
             </Link>
           )}
         </div>
-        <div className="text-sm leading-relaxed text-ink-soft">
-          <p>结果仅供参考，不构成职业建议。答题记录只用于生成你的结果，可以在结果页一键删除。</p>
-          <Link href="/about" className="link -ml-1 text-ink">
-            了解测评方法
-          </Link>
+      </section>
+
+      <section aria-labelledby="directions" className="bg-mist">
+        <div className="mx-auto max-w-5xl px-5 py-16 sm:py-24">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 id="directions" className="headline text-[32px] sm:text-[40px]">
+                22 个方向，6 条赛道。
+              </h2>
+              <p className="mt-3 max-w-[36em] text-ink-2">
+                从大模型、系统到产品、体制内和学术科研。每次测评只为你推荐其中一个。
+              </p>
+            </div>
+            <Link href="/classes" className="link">
+              查看全部方向
+            </Link>
+          </div>
+          {error && <p className="mt-8 text-alert">{error}</p>}
+          {!classes && !error && <p className="mt-8 text-ink-2">正在加载……</p>}
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {tracks.map(([name, list]) => (
+              <div key={name} className="rounded-[18px] bg-white p-6">
+                <h3 className="text-[15px] font-semibold">
+                  <TrackLabel name={name} color={list[0].track_color} />
+                </h3>
+                <ul className="mt-3 grid">
+                  {list.map((c) => (
+                    <li key={c.id}>
+                      <Link href={`/classes#${c.id}`} className="flex min-h-11 items-center gap-3 text-[15px] hover:text-link">
+                        <Token glyph={c.ip.glyph} color={c.ip.main_color} art={c.ip.art} size={30} label={c.ip.name} />
+                        {c.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section aria-labelledby="codex" className="sticker p-5">
-        <div className="flex items-baseline justify-between">
-          <h2 id="codex" className="display text-2xl">
-            22 种转职方向
-          </h2>
-          <Link href="/classes" className="link text-sm">
-            查看图鉴
-          </Link>
-        </div>
-        {error && <p className="mt-4 text-sm text-alert">{error}</p>}
-        {!classes && !error && <p className="mt-4 text-sm text-ink-soft">正在翻开图鉴……</p>}
-        <div className="mt-4 grid gap-4">
-          {tracks.map(([name, list]) => (
-            <div key={name}>
-              <h3 className="mb-2 text-sm font-semibold">
-                <TrackLabel name={name} color={list[0].track_color} />
-              </h3>
-              <ul className="flex flex-wrap gap-2">
-                {list.map((c) => (
-                  <li key={c.id}>
-                    <Link href={`/classes#${c.id}`} title={`${c.name}：${c.ip.name}`} className="block rounded-full">
-                      <Token glyph={c.ip.glyph} color={c.ip.main_color} art={c.ip.art} size={44} label={`${c.name}：${c.ip.name}`} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+      <section aria-labelledby="how" className="mx-auto max-w-5xl px-5 py-16 sm:py-24">
+        <h2 id="how" className="headline text-[32px] sm:text-[40px]">
+          不只是一份问卷。
+        </h2>
+        <div className="mt-10 grid gap-10 sm:grid-cols-3">
+          {POINTS.map((p) => (
+            <div key={p.title}>
+              <h3 className="text-[19px] font-semibold tracking-tight">{p.title}</h3>
+              <p className="mt-2 text-ink-2">{p.text}</p>
             </div>
           ))}
         </div>
+        <p className="mt-8">
+          <Link href="/about" className="link">
+            了解测评方法和评测结果
+          </Link>
+        </p>
       </section>
-    </div>
+    </>
   );
 }

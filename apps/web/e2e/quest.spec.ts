@@ -17,14 +17,14 @@ async function answeredCount(page: Page): Promise<number> {
 
 /** Answer whatever the current screen asks, picking deterministic options. Returns the screen kind. */
 async function answerCurrent(page: Page, step: number): Promise<string> {
-  const proceed = page.getByRole("button", { name: "继续前进" });
+  const proceed = page.getByRole("button", { name: "继续", exact: true });
   if (await proceed.isVisible().catch(() => false)) {
     await proceed.click();
     return "interlude";
   }
-  const chests = page.getByRole("button", { name: "打开这三个宝箱" });
+  const chests = page.getByRole("button", { name: "确认这三个领域" });
   if (await chests.isVisible().catch(() => false)) {
-    for (const name of ["会思考的水晶", "彩绘画布", "数据矿石"]) {
+    for (const name of ["人工智能与大模型", "产品、交互与前端", "数据与分析"]) {
       await page.getByRole("button", { name, exact: true }).click();
     }
     await chests.click();
@@ -36,8 +36,8 @@ async function answerCurrent(page: Page, step: number): Promise<string> {
     await likert.getByRole("button", { name: labels[step % labels.length], exact: true }).click();
     return "likert";
   }
-  // condition / scenario / clarify: the option buttons inside the question card
-  const options = page.locator(".sticker button.btn");
+  // condition / scenario / clarify: the option rows
+  const options = page.locator("button[data-option]");
   const n = await options.count();
   await options.nth(step % Math.max(n, 1)).click();
   return "choice";
@@ -50,9 +50,9 @@ async function settle(page: Page) {
 
 test("standard quest on a phone: no overflow, refresh keeps progress, result, poster download", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /码途转职所/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /找到适合你的\s*计算机职业方向/ })).toBeVisible();
   await expectNoHorizontalOverflow(page, "home");
-  await page.getByRole("link", { name: /标准试炼/ }).click();
+  await page.getByRole("link", { name: "开始测评" }).click();
   await expect(page).toHaveURL(/\/quest/);
 
   const seen = new Set<string>();
@@ -78,7 +78,7 @@ test("standard quest on a phone: no overflow, refresh keeps progress, result, po
 
   await expect(page).toHaveURL(/\/result\//, { timeout: 20_000 });
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByText("转职宣言")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { level: 2, name: "你的方向" })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("结果仅供参考，不构成职业建议。").first()).toBeVisible();
   await expectNoHorizontalOverflow(page, "result");
 
@@ -107,18 +107,18 @@ test("an unfinished quest is offered for resumption instead of being replaced", 
   expect(before).toBeGreaterThan(0);
 
   await page.goto("/quest?mode=quick");
-  await expect(page.getByRole("button", { name: "继续上次的试炼" })).toBeVisible();
-  await page.getByRole("button", { name: "继续上次的试炼" }).click();
+  await expect(page.getByRole("button", { name: "继续上次的测评" })).toBeVisible();
+  await page.getByRole("button", { name: "继续上次的测评" }).click();
   await settle(page);
   expect(await answeredCount(page)).toBe(before);
 });
 
 test("class codex lists 22 classes with full knowledge cards", async ({ page }) => {
   await page.goto("/classes");
-  await expect(page.locator("main li button.sticker")).toHaveCount(22);
+  await expect(page.locator("main li button[data-card]")).toHaveCount(22);
   await expectNoHorizontalOverflow(page, "codex");
-  await page.locator("main li button.sticker").first().click();
-  for (const title of ["日常工作", "核心技能", "成长路径", "新手任务"]) {
+  await page.locator("main li button[data-card]").first().click();
+  for (const title of ["日常工作", "核心技能", "成长路径", "入门任务"]) {
     await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
   }
 });

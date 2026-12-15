@@ -1,8 +1,12 @@
-# CareerCompass (码途转职所)
+# CareerCompass (职向)
 
-An RPG-themed career-direction assessment agent for computer-science students (bachelor, master and PhD). In about eight minutes it settles on **exactly one** of 22 career directions and produces a character card, a written report and a shareable poster. The product UI is in Chinese.
+A career-direction assessment and planning agent for computer-science students (bachelor, master and PhD). It asks about 30 questions, follows up when two directions are close, clarifies contradictions, and recommends **exactly one** of 22 career directions with a written report, a 30-day action plan and a shareable poster. The product UI is in Chinese and follows a quiet, Apple-like visual style.
 
 [![CI](https://github.com/<your-name>/careercompass-agent/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+
+| Home | Question (phone) | Result | Poster |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/images/home.png" width="300" alt="Home"> | <img src="docs/images/question.png" width="150" alt="Question"> | <img src="docs/images/result.png" width="300" alt="Result"> | <img src="docs/images/poster.png" width="150" alt="Poster"> |
 
 > Demo GIF: record it as described in [docs/RECORDING.md](docs/RECORDING.md) and put it here.
 >
@@ -53,11 +57,11 @@ Placeholder avatars for now; the character art is generated from [assets/ip/PROM
 | | Typical online test | CareerCompass |
 | --- | --- | --- |
 | Questions | Fixed order | After the core questions it asks the most discriminating follow-up when the top two are close, and asks you to clarify contradictory answers |
-| Answers | Multiple choice | Likert, scenarios, ranked "treasure chests", open answers; an LLM extracts evidence from open answers and every quote is checked against the text |
+| Answers | Multiple choice | Likert, scenarios, ranking of fields, open answers; an LLM extracts evidence from open answers and every quote is checked against the text |
 | Verdict | Plain sum | Work style (6 dimensions) × interests (9 domains) × real-world conditions; willingness and degree stage are hard gates |
 | Trust | Untested | Independent oracle tests, distribution calibration, gate and determinism checks, proxy study, persona evaluation scripts |
 
-The LLM only narrates, parses open answers and writes the report. A pure scoring engine decides, so the same answers always give the same result, and a fixed tie-break rule guarantees uniqueness. Without an API key the whole product still works offline.
+The LLM only writes short section intros, parses open answers and writes the report. A pure scoring engine decides, so the same answers always give the same result, and a fixed tie-break rule guarantees uniqueness. Without an API key the whole product still works offline.
 
 ## Architecture
 
@@ -92,6 +96,10 @@ Each answer runs one step of a LangGraph state graph (parse → score → route 
 
 The proxy respondents are generated from the role prototypes, so they measure consistency, not real accuracy. They also show adaptive follow-ups beating random ones by only +0.8 points on average over five seeds (+4.4 points against no follow-up when only sessions that triggered one are counted); this is recorded as a known issue.
 
+![Proxy study confusion matrix](evals/reports/2026-12-15-proxy-confusion.png)
+
+A worked change round (problem → change → before/after) is in [evals/reports/round-01-calibration.md](evals/reports/round-01-calibration.md).
+
 ## Quick start
 
 ```bash
@@ -114,7 +122,7 @@ Estimated with DeepSeek `deepseek-flash` prices in December 2026 (peak: $0.30 pe
 
 | Scenario | Tokens (estimate) | Peak | Off-peak |
 | --- | --- | --- | --- |
-| One user session (deep mode: 7 narrations + 2 open-answer parses + 1 report) | ~15k in, ~4.4k out | ~$0.01 | ~$0.005 |
+| One user session (deep mode: 7 section intros + 2 open-answer parses + 1 report) | ~15k in, ~4.4k out | ~$0.01 | ~$0.005 |
 | One full evaluation (330 personas × 2 runs + reports + judging) | ~10M in, ~1.4M out | ~$4.7 | ~$2.4 |
 | Offline CI evaluation | 0 | 0 | 0 |
 

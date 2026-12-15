@@ -91,6 +91,13 @@ def _color_key(im: Image.Image, lo: int = 10, hi: int = 22) -> Image.Image:
     alpha = Image.composite(ramp, Image.new("L", rgb.size, 255), background)
     out = rgb.convert("RGBA")
     out.putalpha(alpha)
+    removed = sum(alpha.histogram()[:16]) / (alpha.width * alpha.height)
+    if removed < 0.15:
+        print(
+            f"[warn] colour key removed only {100 * removed:.0f}% of the image; is the background really "
+            f"plain #{BG[0]:02X}{BG[1]:02X}{BG[2]:02X}? Check the result or install rembg",
+            file=sys.stderr,
+        )
     return out
 
 

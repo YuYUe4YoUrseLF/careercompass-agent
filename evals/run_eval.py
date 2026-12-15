@@ -7,7 +7,8 @@
 
 Rules: LLM metrics are written as "待运行（原因）" when they were not run -- never estimated. A metric whose
 calls failed too often is written as "无效" with its failure count, and the exit code is 2.
-Each run also writes <report>.json; the next run of the same kind compares against the latest earlier one.
+Each full run is appended to evals/reports/history.jsonl; the report compares against the latest earlier
+run of the same kind on a different commit. Data/parameter change rounds are written up in round-*.md.
 """
 
 from __future__ import annotations
@@ -108,30 +109,56 @@ def jsonl(path: Path) -> list[dict]:
     return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
 
 
-def comparison(metrics: dict, out: Path) -> list[str]:
-    """Before/after table against the latest earlier metrics JSON of the same kind (B13.3)."""
-    earlier = []
-    for p in sorted(REPORTS.glob("*.json")):
-        if p == out.with_suffix(".json"):
-            continue
-        try:
-            data = json.loads(p.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            continue
-        if data.get("kind") == metrics["kind"]:
-            earlier.append((p, data))
-    if not earlier:
-        return ["这是这一类评测的第一次运行，没有可对比的上一轮结果；下一轮会与本次对比。", ""]
-    path, prev = earlier[-1]
-    rows = ["| 指标 | 上一轮 | 本轮 |", "| --- | --- | --- |"]
-    for k, v in metrics["values"].items():
-        rows.append(f"| {k} | {prev.get('values', {}).get(k, '—')} | {v} |")
-    return [
-        f"对比对象：`{path.name}`（提交 {prev.get('commit', '未知')}）。修改内容见 `DECISIONS.md`。",
-        "",
-        *rows,
+HISTORY = REPORTS / "history.jsonl"
+
+
+def _commit_id(commit: str) -> str:
+    return commit.split("（")[0]
+
+
+def comparison(metrics: dict) -> list[str]:
+    """Before/after table against the latest earlier run of the same kind on a different commit (B13.3).
+
+    Every run is appended to evals/reports/history.jsonl, so same-day reruns never lose the baseline.
+    """
+    rows = jsonl(HISTORY)
+    earlier = [
+        r
+        for r in rows
+        if r.get("kind") == metrics["kind"]
+        and _commit_id(r.get("commit", "")) != _commit_id(metrics["commit"])
+    ]
+    lines = [
+        "数据与参数的修改轮次（问题 → 修改 → 前后对比）单独成文，见 `round-*.md`，例如 "
+        "[`round-01-calibration.md`](round-01-calibration.md)。下表是本次运行与上一次同类运行（不同提交）的对比。",
         "",
     ]
+    if not earlier:
+        return lines + ["这是这一类评测在新提交上的第一次运行，没有可对比的上一轮结果。", ""]
+    prev = earlier[-1]
+    lines += [
+        f"对比对象：{prev.get('date')} 在提交 `{prev.get('commit', '未知')}` 上的运行。",
+        "",
+        "| 指标 | 上一轮 | 本轮 |",
+        "| --- | --- | --- |",
+    ]
+    for k, v in metrics["values"].items():
+        lines.append(f"| {k} | {prev.get('values', {}).get(k, '—')} | {v} |")
+    return lines + [""]
+
+
+def record(metrics: dict) -> None:
+    """Append this run to the history (replacing an earlier run of the same kind on the same commit)."""
+    rows = [
+        r
+        for r in jsonl(HISTORY)
+        if not (
+            r.get("kind") == metrics["kind"]
+            and _commit_id(r.get("commit", "")) == _commit_id(metrics["commit"])
+        )
+    ]
+    rows.append(metrics)
+    HISTORY.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
 
 
 def spread(items: list, k: int) -> list:
@@ -162,7 +189,8 @@ def main() -> int:
     kb = default_kb()
     today = datetime.now(UTC).strftime("%Y-%m-%d")
     REPORTS.mkdir(parents=True, exist_ok=True)
-    out = (a.out or REPORTS / (f"quick-{today}.md" if a.quick else f"{today}.md")).resolve()
+    name = f"quick-{today}" if a.quick else today
+    out = (a.out or REPORTS / (f"{name}-all.md" if a.all else f"{name}.md")).resolve()
     per_role = 6 if a.quick else a.per_role
     commit = git_commit()
     values: dict[str, str] = {}
@@ -378,12 +406,11 @@ def main() -> int:
         "commit": commit,
         "values": values,
     }
-    lines += ["", "## 本轮修改 → 指标前后对比", ""] + comparison(metrics, out)
+    lines += ["", "## 本轮修改 → 指标前后对比", ""] + comparison(metrics)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    out.with_suffix(".json").write_text(
-        json.dumps(metrics, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    if not a.quick and a.out is None:  # CI's small-sample runs and ad-hoc outputs stay out of the history
+        record(metrics)
     print("\n".join(lines))
     print(f"\nwrote {out}")
     if problems:

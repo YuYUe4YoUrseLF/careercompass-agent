@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { api } from "@/lib/api";
 
-/** Streams the class-change report over SSE. A "reset" event means: discard what arrived, the
+/** Streams the direction report over SSE. A "reset" event means: discard what arrived, the
  *  server is falling back to the offline report. */
 export function Report({ sessionId }: { sessionId: string }) {
   const [text, setText] = useState("");
@@ -31,9 +31,9 @@ export function Report({ sessionId }: { sessionId: string }) {
 
   return (
     <div aria-live="polite" aria-busy={state !== "done"}>
-      {state === "loading" && <p className="text-ink-soft">Ping 正在为你撰写转职报告……</p>}
-      {state === "error" && !text && <p className="text-alert">报告暂时没能生成。刷新页面可以重试。</p>}
-      <div className="report max-w-[68ch]">
+      {state === "loading" && <p className="text-ink-2">正在生成你的方向报告……</p>}
+      {state === "error" && !text && <p className="text-alert">报告暂时没能生成，刷新页面可以重试。</p>}
+      <div className="report">
         <ReactMarkdown>{text}</ReactMarkdown>
       </div>
     </div>

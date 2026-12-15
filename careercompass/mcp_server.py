@@ -14,7 +14,15 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
 from careercompass import store
-from careercompass.graph.session import AnswerError, Runtime, event, new_session, submit
+from careercompass.graph.session import (
+    NOT_FOUND,
+    AnswerError,
+    Runtime,
+    answer_error_message,
+    event,
+    new_session,
+    submit,
+)
 from careercompass.kb.loader import default_kb
 from careercompass.kb.schema import TRACKS
 from careercompass.llm.client import client_for
@@ -66,11 +74,11 @@ def answer(session_id: str, question_id: str, value: int | str | list[str]) -> d
     with store.session_lock(session_id):
         s = store.load(session_id)
         if s is None:
-            raise ToolError("session not found")
+            raise ToolError(NOT_FOUND)
         try:
             s = submit(s, question_id, value, RT)
         except AnswerError as e:
-            raise ToolError(f"{str(e)[:200]}（请原样展示当前题目并让用户重新作答）") from e
+            raise ToolError(f"{answer_error_message(e)}（请原样展示当前题目并让用户重新作答）") from e
         store.update_existing(s)
     return _event(s)
 
@@ -81,7 +89,7 @@ def answer(session_id: str, question_id: str, value: int | str | list[str]) -> d
 def get_result(session_id: str) -> dict:
     s = store.load(session_id)
     if s is None:
-        raise ToolError("session not found")
+        raise ToolError(NOT_FOUND)
     if not s.done:
         raise ToolError("测评尚未完成，请先继续作答。当前题目：" + str(_event(s)["payload"])[:300])
     return _event(s)

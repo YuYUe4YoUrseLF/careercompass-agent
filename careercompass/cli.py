@@ -14,7 +14,18 @@ from rich.markdown import Markdown
 from rich.panel import Panel
 from rich.table import Table
 
-from careercompass.graph.session import AnswerError, Runtime, event, go_back, new_session, submit
+from careercompass.graph.session import (
+    FINISHED,
+    NOT_FINISHED,
+    NOT_FOUND,
+    AnswerError,
+    Runtime,
+    answer_error_message,
+    event,
+    go_back,
+    new_session,
+    submit,
+)
 from careercompass.kb.loader import default_kb
 from careercompass.llm.client import client_for
 from careercompass.scoring.simulate import random_policy
@@ -161,7 +172,7 @@ def play(
         try:
             state = submit(state, state.pending.question_id, val, rt)
         except AnswerError as e:
-            console.print(f"[red]{e}[/red]")
+            console.print(f"[red]{answer_error_message(e)}[/red]")
     _show_result(state, rt)
 
 
@@ -192,7 +203,9 @@ def _play_json(mode: str, rt: Runtime) -> None:
             else:
                 raise ValueError('expected {"question_id": ..., "value": ...} or {"action": "back"}')
         except (ValueError, AnswerError) as e:
-            out.write(json.dumps({"type": "error", "message": str(e)}, ensure_ascii=False) + "\n")
+            out.write(
+                json.dumps({"type": "error", "message": answer_error_message(e)}, ensure_ascii=False) + "\n"
+            )
             out.flush()
 
 
@@ -217,7 +230,7 @@ def start(
     from careercompass import store
 
     if mode not in ("quick", "standard", "deep"):
-        _emit({"type": "error", "message": "mode must be quick, standard or deep"})
+        _emit({"type": "error", "message": "测评模式只能是 quick、standard 或 deep。"})
         raise typer.Exit(2)
     rt = _runtime(offline)
     s = new_session(mode, rt)  # type: ignore[arg-type]
@@ -242,7 +255,7 @@ def answer(
     with store.session_lock(session_id):
         s = store.load(session_id)
         if s is None:
-            _emit({"type": "error", "message": "session not found"})
+            _emit({"type": "error", "message": NOT_FOUND})
             raise typer.Exit(1)
         try:
             parsed = json.loads(value)
@@ -251,7 +264,7 @@ def answer(
         try:
             s = submit(s, question_id, parsed, rt)
         except AnswerError as e:
-            _emit({"type": "error", "message": str(e)[:200], "current": _step_event(s, rt)})
+            _emit({"type": "error", "message": answer_error_message(e), "current": _step_event(s, rt)})
             raise typer.Exit(1) from e
         store.update_existing(s)
     _emit(_step_event(s, rt))
@@ -266,7 +279,7 @@ def back_cmd(session_id: str, offline: Annotated[bool, typer.Option()] = False) 
     with store.session_lock(session_id):
         s = store.load(session_id)
         if s is None or s.done:
-            _emit({"type": "error", "message": "session not found or already finished"})
+            _emit({"type": "error", "message": f"{NOT_FOUND}或{FINISHED}"})
             raise typer.Exit(1)
         s = go_back(s, rt)
         store.update_existing(s)
@@ -281,7 +294,7 @@ def result(session_id: str, offline: Annotated[bool, typer.Option()] = False) ->
     rt = _runtime(offline)
     s = store.load(session_id)
     if s is None or not s.done:
-        _emit({"type": "error", "message": "session not found or not finished"})
+        _emit({"type": "error", "message": f"{NOT_FOUND}或{NOT_FINISHED}"})
         raise typer.Exit(1)
     _emit(_step_event(s, rt))
 

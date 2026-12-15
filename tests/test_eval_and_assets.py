@@ -114,8 +114,11 @@ def test_persona_pipeline_end_to_end(tmp_path):
 def test_degrees_are_balanced_over_the_persona_set(tmp_path):
     llm = _persona_llm()
     rows = llm_eval.generate_personas(KB, llm, per_role=4, out=tmp_path / "p.jsonl", spend=llm_eval.Spend(5))
-    counts = __import__("collections").Counter(r["degree"] for r in rows)
-    assert len(rows) == 88 and max(counts.values()) - min(counts.values()) <= 2, counts
+    level = {"ug_low": "ug", "ug_high": "ug", "master": "master", "phd": "phd"}
+    counts = __import__("collections").Counter(level[r["degree"]] for r in rows)
+    assert len(rows) == 88 and max(counts.values()) - min(counts.values()) <= 2, (
+        counts
+    )  # 本科 / 硕士 / 博士 even
 
 
 def test_failing_llm_never_produces_passing_numbers():
@@ -144,6 +147,14 @@ def test_stratified_sample_covers_roles():
 def test_likert_strings_are_coerced():
     assert llm_eval._coerce(KB, "l1", "2") == 2 and llm_eval._coerce(KB, "l1", "+3") == 3
     assert llm_eval._coerce(KB, "l1", "-1") == -1
+
+
+def test_spend_cap_ignores_float_noise():
+    spend = llm_eval.Spend(max_usd=0.15)
+    for _ in range(15):
+        spend.add(llm_eval.Usage(cost_usd=0.01))  # sums to 0.15000000000000002
+    with pytest.raises(llm_eval.BudgetExceeded):
+        spend.add(llm_eval.Usage(cost_usd=0.01))
 
 
 def test_spend_cap():
@@ -222,6 +233,9 @@ def test_check_assets_rejects_opaque_and_empty_images():
     assert ca.alpha_problems(opaque)
     assert ca.alpha_problems(empty)
     assert any("border" in e for e in ca.alpha_problems(framed))
+    boxed = Image.new("RGBA", (256, 256), (0, 0, 0, 0))  # transparent frame around an opaque background block
+    ImageDraw.Draw(boxed).rectangle((20, 20, 235, 235), fill=(245, 245, 247, 255))
+    assert any("rectangle" in e for e in ca.alpha_problems(boxed))
     good = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
     ImageDraw.Draw(good).ellipse((60, 40, 200, 240), fill=(1, 2, 3, 255))
     assert ca.alpha_problems(good) == []

@@ -95,12 +95,20 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
     });
   } catch {
-    throw new ApiError(0, "连不上转职所的服务器。请确认后端已经启动，然后重试。");
+    throw new ApiError(0, "连不上服务器。请确认后端已经启动，然后重试。");
   }
   if (!res.ok) {
-    let msg = `请求失败（${res.status}）`;
+    let msg =
+      res.status === 422
+        ? "请求的参数不正确（例如测评模式无效），请从首页重新开始。"
+        : res.status === 429
+          ? "开始测评的次数太多了，请稍后再试。"
+          : res.status >= 500
+            ? "服务器暂时出了问题，请稍后重试。"
+            : `请求失败（${res.status}），请稍后重试。`;
     try {
       const body = await res.json();
+      // the API's own messages are Chinese strings; validation errors (422) are lists and keep the text above
       if (typeof body.detail === "string") msg = body.detail;
     } catch {
       /* keep the generic message */

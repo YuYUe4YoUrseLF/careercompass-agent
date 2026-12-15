@@ -1,6 +1,6 @@
 # PROGRESS
 能力自检：shell ✅ / 网络（pip、npm 镜像）✅ / LLM Key ❌ / 生图 ❌ / 浏览器（本机 google-chrome）✅
-当前 Phase：全部阶段已实现并逐阶段验收；最终复验见 /home/claude/reviews/FINAL.md
+当前 Phase：按用户要求改名「职向 CareerCompass」、换成职业规划主题、界面改为苹果式简约风格；修复最终复验 N1–N10；等待新一轮验收（/home/claude/reviews/REDESIGN.md）
 
 ## 已完成（每个阶段都由独立的验收智能体检查，报告在 /home/claude/reviews/）
 - [x] P0 初始化 —— `7f2d1ea`
@@ -13,6 +13,10 @@
 - [x] P7 评测 —— `a38383b` 及本轮修复；验收 P67.md 的 2 项阻断（失败调用被算成成功、评审受产品日预算影响）已修复；离线指标已运行，大模型指标待配置 Key
 - [x] P8 发布 —— `8b4fd5e` 及本轮修复；验收 P89.md 的问题已修复。Docker 镜像在本环境无法构建（无法访问 Docker Hub），已用相同命令在干净环境中验证 API 与 Web
 - [x] P9 Agent Skill —— `8b4fd5e` 及本轮修复；已在全新克隆中按 SKILL.md 走完一次快速测评
+
+- [x] 改名与换主题 —— `87c933b`：包名、命令、各部分名称、题目文字、排序题、提示词 v2、报告用语、IP 美术方向、AGENTS.md v3
+- [x] 界面与海报重做 —— 苹果式简约风格；README 加入真实截图（docs/images）
+- [x] 最终复验 N1–N10 —— 见 DECISIONS.md；修改轮次记录 evals/reports/round-01-calibration.md
 
 ## 阻塞
 - （无）

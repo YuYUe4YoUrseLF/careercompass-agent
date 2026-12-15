@@ -8,15 +8,15 @@ type Props = { q: Question; busy: boolean; onAnswer: (value: unknown) => void };
 /** Open answers shorter than this are not scored (matches the server's MIN_OPEN_CHARS). */
 const MIN_OPEN_CHARS = 15;
 
-/** Likert: seven circles in a 7-column grid (fits a 320px card), largest at both ends, labels only at the ends.
- *  Every cell is a full-width button at least 44px tall; the chosen circle stays filled while the answer is sent. */
+/** Likert: seven outlined circles, slightly larger at the ends; each cell is a full-width button at
+ *  least 44px wide on a 390px phone. The chosen circle fills with the accent while the answer is sent. */
 function Likert({ q, busy, onAnswer }: Props) {
   const scale = q.scale ?? [];
-  const sizes = [40, 34, 28, 24, 28, 34, 40];
+  const sizes = [42, 36, 30, 26, 30, 36, 42];
   const [chosen, setChosen] = useState<number | null>(null);
   return (
     <div>
-      <div role="group" aria-label={q.statement} className="grid grid-cols-7 gap-0.5 sm:gap-2">
+      <div role="group" aria-label={q.statement} className="grid grid-cols-7">
         {scale.map((s, i) => {
           const on = chosen === s.value && busy;
           return (
@@ -31,21 +31,19 @@ function Likert({ q, busy, onAnswer }: Props) {
                 setChosen(s.value);
                 onAnswer(s.value);
               }}
-              className="flex h-12 w-full min-w-0 items-center justify-center rounded-full"
+              className="group flex h-14 w-full min-w-11 items-center justify-center rounded-full"
             >
               <span
-                className="block rounded-full border-2 border-ink transition-transform hover:scale-110"
-                style={{
-                  width: sizes[i],
-                  height: sizes[i],
-                  background: on ? "var(--color-ink)" : s.value < 0 ? "#cfc6e4" : s.value > 0 ? "#f3d68a" : "#fffaf0",
-                }}
+                className={`block rounded-full border-[1.5px] transition-colors duration-150 ${
+                  on ? "border-accent bg-accent" : "border-[#86868b] group-hover:border-ink group-hover:bg-mist"
+                }`}
+                style={{ width: sizes[i], height: sizes[i] }}
               />
             </button>
           );
         })}
       </div>
-      <div className="mt-2 flex justify-between text-sm text-ink-soft">
+      <div className="mt-1 flex justify-between text-[14px] text-ink-2">
         <span>完全不像我</span>
         <span>完全就是我</span>
       </div>
@@ -61,13 +59,14 @@ function Choices({ q, busy, onAnswer }: Props) {
         <button
           key={o.value}
           type="button"
+          data-option
           disabled={busy}
           aria-pressed={busy && chosen === o.value}
           onClick={() => {
             setChosen(o.value);
             onAnswer(o.value);
           }}
-          className="btn justify-start rounded-2xl text-left font-normal"
+          className="option"
         >
           {o.label}
         </button>
@@ -76,15 +75,15 @@ function Choices({ q, busy, onAnswer }: Props) {
   );
 }
 
-/** Treasure chests: pick three in order; tap again to undo. */
-function Chests({ q, busy, onAnswer }: Props) {
+/** Field ranking: pick three in order of interest; tap again to undo. */
+function Fields({ q, busy, onAnswer }: Props) {
   const [picked, setPicked] = useState<string[]>([]);
   const need = q.select ?? 3;
   const toggle = (v: string) =>
     setPicked((p) => (p.includes(v) ? p.filter((x) => x !== v) : p.length < need ? [...p, v] : p));
   return (
     <div>
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {q.options.map((o) => {
           const idx = picked.indexOf(o.value);
           return (
@@ -94,34 +93,32 @@ function Chests({ q, busy, onAnswer }: Props) {
               aria-pressed={idx >= 0}
               disabled={busy}
               onClick={() => toggle(o.value)}
-              className={`relative min-h-20 rounded-2xl border-2 border-ink p-2 text-sm leading-snug transition-colors ${
-                idx >= 0 ? "bg-gold" : "bg-[#fffaf0]"
-              }`}
+              className="option relative min-h-16 pr-9 text-[15px]"
             >
+              <span>{o.label}</span>
               {idx >= 0 && (
                 <span
                   aria-hidden
-                  className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border-2 border-ink bg-ink text-sm font-bold text-paper"
+                  className="absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[12px] font-semibold text-white"
                 >
                   {idx + 1}
                 </span>
               )}
-              {o.label}
             </button>
           );
         })}
       </div>
-      <div className="mt-4 flex items-center justify-between gap-3">
-        <span className="text-sm text-ink-soft" aria-live="polite">
+      <div className="mt-6 flex items-center justify-between gap-3">
+        <span className="text-[14px] text-ink-2" aria-live="polite">
           已选 {picked.length} / {need}
         </span>
         <button
           type="button"
-          className="btn btn-gold"
+          className="btn btn-primary"
           disabled={busy || picked.length !== need}
           onClick={() => onAnswer(picked)}
         >
-          打开这三个宝箱
+          确认这三个领域
         </button>
       </div>
     </div>
@@ -142,23 +139,23 @@ function OpenText({ q, busy, onAnswer }: Props) {
         id={`open-${q.id}`}
         value={text}
         maxLength={max}
-        rows={5}
+        rows={6}
         aria-describedby={`open-hint-${q.id}`}
         onChange={(e) => setText(e.target.value)}
-        placeholder="写几句就好，越具体越准。"
-        className="w-full rounded-2xl border-2 border-ink bg-[#fffaf0] p-3 leading-relaxed"
+        placeholder="写几句就好，越具体越准确。"
+        className="w-full rounded-[14px] border border-line bg-white p-4 leading-relaxed outline-none transition-colors focus:border-accent"
       />
-      <p id={`open-hint-${q.id}`} className="mt-1 text-sm text-ink-soft" aria-live="polite">
+      <p id={`open-hint-${q.id}`} className="mt-2 text-[14px] text-ink-2" aria-live="polite">
         {short
           ? `已写 ${len} 字。少于 ${MIN_OPEN_CHARS} 字的回答不会计入结果，可以再多写几句。`
           : `已写 ${len} 字。至少 ${MIN_OPEN_CHARS} 字才会计入结果；不想写可以跳过。`}
       </p>
-      <div className="mt-2 flex items-center justify-between gap-3">
-        <button type="button" className="link text-sm text-ink-soft" disabled={busy} onClick={() => onAnswer("")}>
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <button type="button" className="link text-[15px]" disabled={busy} onClick={() => onAnswer("")}>
           跳过这题
         </button>
-        <button type="button" className="btn btn-gold" disabled={busy || !text.trim()} onClick={() => onAnswer(text)}>
-          {busy ? "Ping 正在读你的回答……" : "提交回答"}
+        <button type="button" className="btn btn-primary" disabled={busy || !text.trim()} onClick={() => onAnswer(text)}>
+          {busy ? "正在理解你的回答……" : "提交"}
         </button>
       </div>
     </div>
@@ -170,7 +167,7 @@ export function AnswerControls(props: Props) {
     case "likert7":
       return <Likert key={props.q.id} {...props} />;
     case "rank":
-      return <Chests key={props.q.id} {...props} />;
+      return <Fields key={props.q.id} {...props} />;
     case "open":
       return <OpenText key={props.q.id} {...props} />;
     default:

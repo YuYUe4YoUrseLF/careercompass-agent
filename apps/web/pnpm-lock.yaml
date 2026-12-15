@@ -8,12 +8,6 @@ importers:
 
   .:
     dependencies:
-      '@fontsource/silkscreen':
-        specifier: ^5.3.1
-        version: 5.3.1
-      '@fontsource/zcool-kuaile':
-        specifier: ^5.3.1
-        version: 5.3.1
       framer-motion:
         specifier: ^15.0.3
         version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -60,12 +54,6 @@ packages:
 
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
-
-  '@fontsource/silkscreen@5.3.1':
-    resolution: {integrity: sha512-NsQhXTDd00V2kmK4QdQs5SQBg6zM2aUM67yp5V2fBAiE95yYO5yR7WMJj7rC/N5tyCesZdzJBzWvcQcgvxFGXw==}
-
-  '@fontsource/zcool-kuaile@5.3.1':
-    resolution: {integrity: sha512-bu6Lk4hQE42fC/Ub0i02kHRqFe48jvW3KSwkmGJC73ieFXqCtcr0tI2TFDLJK/atDVgo78rE/wb4lcKYvjQZ7Q==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -943,10 +931,6 @@ snapshots:
     dependencies:
       tslib: 2.9.1
     optional: true
-
-  '@fontsource/silkscreen@5.3.1': {}
-
-  '@fontsource/zcool-kuaile@5.3.1': {}
 
   '@img/colour@1.1.0':
     optional: true

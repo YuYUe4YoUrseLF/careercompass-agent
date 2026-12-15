@@ -19,9 +19,12 @@ from careercompass.kb.schema import DIMENSION_LABELS
 ROOT = Path(__file__).resolve().parents[2]
 log = logging.getLogger("careercompass.poster")
 W, H = 1080, 1920
-BG = "#F5F1EA"
-INK = "#1F2937"
-MUTED = "#6B7280"
+BG = "#FFFFFF"
+MIST = "#F5F5F7"
+INK = "#1D1D1F"
+MUTED = "#6E6E73"
+LINE = "#D2D2D7"
+FILL = "#E8E8ED"
 FONT_CANDIDATES = [
     "/usr/share/fonts/opentype/noto/NotoSansCJK-{w}.ttc",
     "/usr/share/fonts/noto-cjk/NotoSansCJK-{w}.ttc",
@@ -104,22 +107,28 @@ def ip_image(ip_id: str, glyph: str, main: str, size: int) -> Image.Image:
         im = Image.open(p).convert("RGBA")
         im.thumbnail((size, size))
         return im
-    # placeholder: soft circle with the first character of the IP name
+    # placeholder: the glyph in ink on a softly tinted disc (same as the web token)
     scale = 3
     im = Image.new("RGBA", (size * scale, size * scale), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     r, g, b = _hex(main)
-    d.ellipse(
-        (0, 0, size * scale - 1, size * scale - 1),
-        fill=(r, g, b, 60),
-        outline=(r, g, b, 255),
-        width=6 * scale,
-    )
+    mr, mg, mb = _hex(MIST)
+    tint = tuple(round(c * 0.16 + m * 0.84) for c, m in zip((r, g, b), (mr, mg, mb), strict=True))
+    d.ellipse((0, 0, size * scale - 1, size * scale - 1), fill=(*tint, 255))
     ch = glyph[:1]
-    f = font(int(size * 0.45) * scale, "Bold")
-    tw = d.textlength(ch, font=f)
-    d.text(((size * scale - tw) / 2, size * scale * 0.22), ch, font=f, fill=(r, g, b, 255))
+    f = font(int(size * 0.42) * scale, "Bold")
+    x0, y0, x1, y1 = d.textbbox((0, 0), ch, font=f)
+    d.text(((size * scale - (x1 - x0)) / 2 - x0, (size * scale - (y1 - y0)) / 2 - y0), ch, font=f, fill=INK)
     return im.resize((size, size), Image.LANCZOS)
+
+
+def _compass(d: ImageDraw.ImageDraw, x: int, y: int, r: int) -> None:
+    """The product mark: a circle with a compass needle."""
+    d.ellipse((x - r, y - r, x + r, y + r), outline=INK, width=max(2, r // 6))
+    k = r * 0.55
+    d.polygon(
+        [(x + k, y - k), (x + k * 0.25, y + k * 0.25), (x - k, y + k), (x - k * 0.25, y - k * 0.25)], fill=INK
+    )
 
 
 def _qr(url: str, size: int) -> Image.Image | None:
@@ -134,70 +143,86 @@ def _qr(url: str, size: int) -> Image.Image | None:
 
 
 def render_poster(result: dict, repo_url: str | None = None) -> bytes:
-    """``result`` is :func:`careercompass.graph.session.result_payload` output."""
+    """``result`` is :func:`careercompass.graph.session.result_payload` output. Quiet layout: white page,
+    one portrait, large type, hairlines; the track colour appears only as a small dot."""
     role, ip = result["role"], result["ip"]
-    track = role["track_color"]
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
-    # banner
-    d.rounded_rectangle((60, 60, W - 60, 220), radius=36, fill=track)
-    _center(d, 92, "转职成功！", font(78, "Bold"), "white")
-    # IP art
-    art = ip_image(ip["id"], ip.get("glyph", ip["name"][:1]), ip["main_color"], 470)
-    im.paste(art, ((W - art.width) // 2, 255), art)
-    y = 755
-    _center(d, y, role["name"], font(64, "Bold"), INK)
-    y += 96
+    # brand
+    _compass(d, 96, 112, 22)
+    d.text((132, 88), "职向", font=font(40, "Bold"), fill=INK)
+    tw = d.textlength("你的方向", font=font(32))
+    d.text((W - 80 - tw, 92), "你的方向", font=font(32), fill=MUTED)
+    # portrait
+    name_font = font(80, "Bold")
+    name_lines = _wrap(d, role["name"], name_font, W - 160, max_lines=2)
+    size = 340 if len(name_lines) == 1 else 260  # a two-line name takes the portrait's space
+    art = ip_image(ip["id"], ip.get("glyph", ip["name"][:1]), ip["main_color"], size)
+    im.paste(art, ((W - art.width) // 2, 220), art)
+    y = 220 + size + 50
+    for line in name_lines:
+        _center(d, y, line, name_font, INK)
+        y += 104
+    y += 30
+    # track dot + track name · IP name
     tag = f"{role['track_name']}  ·  {ip['name']}"
-    _center(d, y, tag, font(34), track)
+    tf = font(34)
+    tw = d.textlength(tag, font=tf)
+    x0 = (W - tw - 30) / 2
+    d.ellipse((x0, y + 15, x0 + 16, y + 31), fill=role["track_color"])
+    d.text((x0 + 30, y), tag, font=tf, fill=MUTED)
     y += 64
     _center(d, y, f"「{ip['catchphrase']}」", font(36), MUTED)
-    y += 80
-    _center(
-        d, y, f"职业基因码  {result['gene_code']}    契合度 {result['fit_percent']}%", font(40, "Bold"), INK
-    )
-    # dimension bars
-    y += 85
-    bar_w, cx = 300, W // 2
+    # stats
+    y += 86
+    d.line((120, y, W - 120, y), fill=LINE, width=2)
+    stats = [
+        (f"{result['fit_percent']}%", "契合度"),
+        (result["gene_code"], "风格代码"),
+        (result["confidence"].replace("（经追问确定）", ""), "置信度"),
+    ]
+    col = (W - 240) / 3
+    for i, (val, label) in enumerate(stats):
+        cx = 120 + col * i + col / 2
+        vf = font(58, "Bold")
+        d.text((cx - d.textlength(val, font=vf) / 2, y + 36), val, font=vf, fill=INK)
+        lf = font(28)
+        d.text((cx - d.textlength(label, font=lf) / 2, y + 116), label, font=lf, fill=MUTED)
+    y += 180
+    d.line((120, y, W - 120, y), fill=LINE, width=2)
+    # dimension bars: thin gray track, ink fill from the centre
+    y += 56
+    bar_w, cx = 260, W // 2
     for dim in result["dimensions"]:
         name, neg, pos = DIMENSION_LABELS[dim["id"]]
         v = float(dim["value"])
-        d.text((70, y - 4), neg, font=font(30), fill=MUTED)
-        tw = d.textlength(pos, font=font(30))
-        d.text((W - 70 - tw, y - 4), pos, font=font(30), fill=MUTED)
-        d.rounded_rectangle((cx - bar_w, y + 6, cx + bar_w, y + 30), radius=12, fill="#E5DED3")
+        nf = font(30, "Bold") if v < 0 else font(30)
+        pf = font(30, "Bold") if v >= 0 else font(30)
+        d.text((120, y - 6), neg, font=nf, fill=INK if v < 0 else MUTED)
+        tw = d.textlength(pos, font=pf)
+        d.text((W - 120 - tw, y - 6), pos, font=pf, fill=INK if v >= 0 else MUTED)
+        d.rounded_rectangle((cx - bar_w, y + 12, cx + bar_w, y + 22), radius=5, fill=FILL)
         x2 = cx + int(bar_w * v)
         if abs(x2 - cx) >= 6:
-            d.rounded_rectangle(
-                (min(cx, x2), y + 6, max(cx, x2), y + 30), radius=min(12, abs(x2 - cx) // 2), fill=track
-            )
-        d.line((cx, y, cx, y + 36), fill=INK, width=3)
+            d.rounded_rectangle((min(cx, x2), y + 12, max(cx, x2), y + 22), radius=5, fill=INK)
+        d.line((cx, y + 4, cx, y + 30), fill=LINE, width=2)
         y += 58
-    # skills
-    y += 14
-    f = font(32, "Bold")
-    chips = ip["skills"]
-    widths = [d.textlength(s, font=f) + 60 for s in chips]
-    x = (W - (sum(widths) + 30 * (len(chips) - 1))) / 2
-    for s, w in zip(chips, widths, strict=True):
-        d.rounded_rectangle((x, y, x + w, y + 64), radius=32, outline=track, width=4, fill="white")
-        d.text((x + 30, y + 12), s, font=f, fill=INK)
-        x += w + 30
-    # one-line verdict
-    y += 100
-    for line in _wrap(d, result["knowledge"]["summary"], font(34), W - 200):
+    # one-line summary, never running into the footer
+    fy = H - 200
+    y += 24
+    room = max(1, (fy - 70 - y) // 54)
+    for line in _wrap(d, result["knowledge"]["summary"], font(34), W - 240, max_lines=min(2, room)):
         _center(d, y, line, font(34), INK)
-        y += 52
+        y += 54
     # footer
     url = repo_url or poster_repo_url()
-    qr = _qr(url, 170) if url else None
-    fy = H - 205
-    d.line((60, fy - 30, W - 60, fy - 30), fill="#D6CEC2", width=2)
+    qr = _qr(url, 150) if url else None
+    d.line((80, fy - 36, W - 80, fy - 36), fill=LINE, width=2)
     if qr:
-        im.paste(qr, (W - 60 - 170, fy))
-    d.text((70, fy + 5), "码途转职所 CareerCompass", font=font(44, "Bold"), fill=INK)
-    d.text((70, fy + 72), "计算机专业求职方向测评 Agent", font=font(30), fill=MUTED)
-    d.text((70, fy + 122), "结果仅供参考，不构成职业建议", font=font(26), fill=MUTED)
+        im.paste(qr, (W - 80 - 150, fy - 4))
+    d.text((80, fy), "职向 CareerCompass", font=font(40, "Bold"), fill=INK)
+    d.text((80, fy + 62), "计算机职业方向测评与规划", font=font(30), fill=MUTED)
+    d.text((80, fy + 110), "结果仅供参考，不构成职业建议", font=font(26), fill=MUTED)
     buf = io.BytesIO()
     im.save(buf, format="PNG")
     return buf.getvalue()

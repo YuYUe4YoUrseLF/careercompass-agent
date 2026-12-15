@@ -36,6 +36,7 @@ from careercompass.scoring.tiebreak import resolve
 from careercompass.scoring.types import Answer, Evidence, parse_clarify_id
 
 DEGREES = ("ug_low", "ug_high", "master", "phd")
+LEVEL = {"ug_low": "ug", "ug_high": "ug", "master": "master", "phd": "phd"}
 
 
 class BudgetExceeded(RuntimeError):
@@ -51,7 +52,8 @@ class Spend:
     def add(self, u: Usage, failed: bool = False) -> None:
         self.usage = self.usage.add(u)
         self.failed_calls += failed
-        if self.usage.cost_usd > self.max_usd:
+        # compare at micro-dollar precision so float noise (0.15000000000000002) does not stop a run early
+        if round(self.usage.cost_usd, 6) > round(self.max_usd, 6):
             raise BudgetExceeded(
                 f"evaluation budget exceeded: {self.usage.cost_usd:.4f} > {self.max_usd} USD"
             )
@@ -99,7 +101,15 @@ def generate_personas(
                 if have[role.id] > i:
                     continue
                 degs = degrees_for(kb, role.id)
-                deg = min(degs, key=lambda d: (global_deg[d], DEGREES.index(d)))
+                # balance the three levels B9.4 names (本科 / 硕士 / 博士) first, then the two undergraduate stages
+                deg = min(
+                    degs,
+                    key=lambda d: (
+                        sum(v for k, v in global_deg.items() if LEVEL[k] == LEVEL[d]),
+                        global_deg[d],
+                        DEGREES.index(d),
+                    ),
+                )
                 system, user = prompt.render(
                     role_name=role.name,
                     subfields=role.subfields,

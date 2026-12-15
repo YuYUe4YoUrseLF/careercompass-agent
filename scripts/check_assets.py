@@ -22,8 +22,8 @@ MAX_BYTES = 400 * 1024
 
 
 def alpha_problems(im: Image.Image) -> list[str]:
-    """Background must be gone (>= 90% of border pixels transparent) and a character must be there
-    (2%-90% of the canvas clearly opaque)."""
+    """Background must be gone (>= 90% of border pixels transparent), a character must be there
+    (2%-90% of the canvas clearly opaque) and it must not be a solid rectangle (> 95% of its bounding box)."""
     a = im.convert("RGBA").getchannel("A")
     w, h = a.size
     border = [a.getpixel((x, y)) for x in range(w) for y in (0, h - 1)]
@@ -37,6 +37,16 @@ def alpha_problems(im: Image.Image) -> list[str]:
         out.append("is (almost) fully transparent: no character")
     elif opaque > 0.9:
         out.append("is (almost) fully opaque: background not removed")
+    else:
+        # a character is never a solid rectangle: if the opaque pixels fill their own bounding box,
+        # a background block survived inside a transparent frame
+        solid = a.point(lambda v: 255 if v > 128 else 0)
+        box = solid.getbbox()
+        if box:
+            bw, bh = box[2] - box[0], box[3] - box[1]
+            inside = sum(solid.crop(box).histogram()[255:]) / max(1, bw * bh)
+            if inside > 0.95:
+                out.append("opaque area is a solid rectangle (background not removed?)")
     return out
 
 

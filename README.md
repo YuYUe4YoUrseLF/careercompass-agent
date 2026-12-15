@@ -1,16 +1,20 @@
-# 码途转职所 CareerCompass
+# 职向 CareerCompass
 
-一个以 RPG「毕业转职」为世界观、会主动追问的求职方向测评 Agent。面向计算机类本科生、硕士生和博士生，大约 8 分钟锁定**唯一**一个最适合的职业方向，并生成职业 IP 角色、转职报告和分享海报。
+计算机专业的职业方向测评与规划 Agent。回答约 30 个问题，它会主动追问、澄清矛盾，从 22 个方向中为你推荐**唯一**一个最适合的职业方向，并给出方向报告、30 天行动计划和分享海报。本科生、硕士生、博士生都适用。
 
 [![CI](https://github.com/<your-name>/careercompass-agent/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Demo](https://img.shields.io/badge/在线_Demo-部署后填写-lightgrey)
+
+| 首页 | 答题（手机） | 结果 | 分享海报 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/images/home.png" width="300" alt="首页"> | <img src="docs/images/question.png" width="150" alt="答题页"> | <img src="docs/images/result.png" width="300" alt="结果页"> | <img src="docs/images/poster.png" width="150" alt="结果海报"> |
 
 > 演示 GIF：按 [docs/RECORDING.md](docs/RECORDING.md) 录制后放在这里（命令行答题 + 结果海报）。
 >
 > English: [README_EN.md](README_EN.md)
 
-## 22 种转职方向
+## 22 个方向
 
-下面是占位头像；按 [assets/ip/PROMPTS.md](assets/ip/PROMPTS.md) 生成 IP 形象并运行 `python scripts/process_assets.py process` 后，网页和海报会自动换成正式形象（README 中的图片路径改为 `assets/ip/avatar/<id>.png` 即可）。
+每个方向有一个代表形象（IP）。下面是占位头像；按 [assets/ip/PROMPTS.md](assets/ip/PROMPTS.md) 生成 IP 形象并运行 `python scripts/process_assets.py process` 后，网页和海报会自动换成正式形象（README 中的图片路径改为 `assets/ip/avatar/<id>.png` 即可）。
 
 **私企 AI 技术**
 
@@ -50,10 +54,10 @@
 
 ## 为什么它不只是一个问卷
 
-| 能力 | 普通在线测试 | 码途转职所 |
+| 能力 | 普通在线测试 | 职向 |
 | --- | --- | --- |
 | 出题 | 固定题序 | 核心题之后，前两名分数接近时按区分度追问；答案自相矛盾时请你澄清 |
-| 回答 | 只有选择题 | 量表、情境、宝箱排序、开放题；开放题由大模型抽取证据，并逐字校验原文 |
+| 回答 | 只有选择题 | 量表、情境、领域排序、开放题；开放题由大模型抽取证据，并逐字校验原文 |
 | 判定 | 简单加总 | 性格倾向 × 兴趣领域 × 现实条件三层模型；意愿和学历阶段是硬门槛 |
 | 可信度 | 无验证 | 独立 oracle 测试、分布校准、门槛与确定性检查、代理研究、合成人格评测脚本 |
 
@@ -64,7 +68,7 @@
 ```mermaid
 flowchart TD
     Intake["开场 Intake"] --> Planner["出题 Planner<br/>核心题 / 追问 / 澄清"]
-    Planner --> Narrator["旁白 Narrator · LLM<br/>按章节批量，题干不改"]
+    Planner --> Narrator["引导 Narrator · LLM<br/>每部分一句引导语，题干不改"]
     Narrator --> User["用户作答<br/>Web / CLI / MCP / Skill"]
     User --> Parser["解析 Parser · LLM<br/>开放题证据 + 原文校验"]
     Parser --> Scoring["计分引擎<br/>纯函数"]
@@ -78,7 +82,7 @@ flowchart TD
     class Narrator,Parser,Composer llm;
 ```
 
-每次用户作答调用一次 LangGraph 状态图：解析 → 计分 → 路由 → 出题或结算。状态存在 SQLite，所以 Web、命令行、MCP Server 和 Agent Skill 共用同一套逻辑。没有 API Key 时，旁白用题库自带文本，开放题跳过，报告用模板生成，整个产品照常可用。
+每次用户作答调用一次 LangGraph 状态图：解析 → 计分 → 路由 → 出题或结算。状态存在 SQLite，所以 Web、命令行、MCP Server 和 Agent Skill 共用同一套逻辑。没有 API Key 时，引导语用题库自带文本，开放题跳过，报告用模板生成，整个产品照常可用。
 
 ## 评测结果
 
@@ -96,6 +100,8 @@ flowchart TD
 代理研究的作答者由职业原型加噪声模拟，存在自证循环，只用于回归监控，**不等于**真实准确率。它还显示自适应追问相对随机追问的提升很小（5 个种子平均 +0.8 个百分点；只看触发追问的会话，相对不追问 +4.4 个百分点），作为已知问题记录在评测报告和 `DECISIONS.md` 中。
 
 ![代理研究混淆矩阵](evals/reports/2026-12-15-proxy-confusion.png)
+
+一次完整的「发现问题 → 修改 → 前后对比」记录见 [evals/reports/round-01-calibration.md](evals/reports/round-01-calibration.md)：修改前 `gamedev`（标准模式）与 `security`（快速模式）的占比超过 10%，修改后两种模式都回到 1.5%–10% 以内。
 
 ## 快速开始
 
@@ -116,7 +122,7 @@ cd apps/web && pnpm install && pnpm build && pnpm start      # 前端 http://loc
 docker compose up --build
 ```
 
-可选配置在 `.env`（参考 `.env.example`）：`LLM_API_KEY` 开启大模型旁白、开放题与报告；`PUBLIC_REPO_URL` 让海报带上仓库二维码。海报需要系统中文字体（`fonts-noto-cjk`），`/api/health` 会显示字体与二维码是否可用。
+可选配置在 `.env`（参考 `.env.example`）：`LLM_API_KEY` 开启大模型引导语、开放题与报告；`PUBLIC_REPO_URL` 让海报带上仓库二维码。海报需要系统中文字体（`fonts-noto-cjk`），`/api/health` 会显示字体与二维码是否可用。
 
 ## 在 Agent 中使用
 
@@ -143,7 +149,7 @@ docker compose up --build
 
 | 场景 | 估算 tokens | 高峰费用 | 非高峰费用 |
 | --- | --- | --- | --- |
-| 一次用户测评（深度模式：7 次旁白 + 2 次开放题解析 + 1 次报告） | 输入约 1.5 万，输出约 4,400 | 约 0.01 美元 | 约 0.005 美元 |
+| 一次用户测评（深度模式：7 次引导语 + 2 次开放题解析 + 1 次报告） | 输入约 1.5 万，输出约 4,400 | 约 0.01 美元 | 约 0.005 美元 |
 | 一次完整评测（330 份人格 × 两轮作答 + 报告 + 忠实度评审） | 输入约 1,000 万，输出约 140 万 | 约 4.7 美元 | 约 2.4 美元 |
 | CI 离线评测 | 0 | 0 | 0 |
 
@@ -169,7 +175,7 @@ pnpm exec playwright install chromium   # 或设置 PLAYWRIGHT_CHROME=/path/to/c
 pnpm test:e2e
 ```
 
-测试以 390×844 手机视口完成一次完整的标准试炼，检查每一屏没有横向滚动、刷新后进度不丢、结果页、海报真实下载和职业图鉴。E2E 会创建多个会话，可以设置 `CAREERCOMPASS_RATE_LIMIT=1000` 启动后端以放宽限流。
+测试以 390×844 手机视口完成一次完整的标准测评，检查每一屏没有横向滚动、刷新后进度不丢、结果页、海报真实下载和职业图鉴。E2E 会创建多个会话，可以设置 `CAREERCOMPASS_RATE_LIMIT=1000` 启动后端以放宽限流。
 
 ## 项目结构
 

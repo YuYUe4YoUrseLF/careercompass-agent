@@ -218,6 +218,23 @@ def public_trace(trace: list[str], winner: str, rt: Runtime) -> list[str]:
 _MODE_NAMES = {"quick": "快速", "standard": "标准", "deep": "深度"}
 
 
+NOT_FOUND = "找不到这次测评：它可能已被删除，或会话 ID 有误。"
+FINISHED = "这次测评已经完成，请查看结果。"
+NOT_FINISHED = "这次测评还没有完成，请先答完所有题目。"
+
+
+def answer_error_message(e: Exception) -> str:
+    """Chinese, user-facing text for a rejected answer (the English detail is for logs)."""
+    msg = str(e)
+    if msg.startswith("expected an answer to"):
+        return "这道题已经不是当前题目（可能在别处答过了），请回答当前题目。"
+    if "already finished" in msg:
+        return FINISHED
+    if "invalid JSON" in msg or "JSON object" in msg or "expected {" in msg:
+        return '输入格式不对：每行应是一个 JSON 对象，例如 {"question_id": "c1", "value": "master"}。'
+    return "这个回答的格式不对，请按题目类型重新作答。"
+
+
 def humanize_trace(lines: list[str], rt: Runtime, winner: str | None = None) -> list[str]:
     """Turn the (aliased) internal trace into short Chinese sentences for the result page.
 
@@ -254,7 +271,7 @@ def humanize_trace(lines: list[str], rt: Runtime, winner: str | None = None) -> 
                 f"低于判定阈值 {rt.kb.config.scoring.epsilon:.2f}，追加一道最能区分它们的题"
             )
         elif line.startswith("clarify:"):
-            out.append("澄清：两道意思相反的题你都给出了强烈同意，请你在两句话中选出更像你的一句")
+            out.append("澄清：两道意思相反的题你给出了同样强烈的回答，请你在两句话中选出更像你的一句")
         elif m := re.match(r"resolve: (.+) -> (\S+)", line):
             how = "领先优势足够" if "margin" in m[1] else "追问用尽后仍很接近，按固定的平局规则"
             out.append(f"结算：{how}，锁定{role(m[2])}")

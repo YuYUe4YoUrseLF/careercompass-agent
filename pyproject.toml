@@ -1,7 +1,7 @@
 [project]
 name = "careercompass"
 version = "0.1.0"
-description = "CareerCompass: an RPG-style career-direction assessment agent for CS students (BSc / MSc / PhD)."
+description = "CareerCompass (职向): a career-direction assessment and planning agent for CS students (BSc / MSc / PhD)."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
