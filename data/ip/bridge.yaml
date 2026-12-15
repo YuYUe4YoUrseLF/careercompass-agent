@@ -1,0 +1,15 @@
+id: bridge
+role: solution_arch
+name: 架桥小象 · Bridge
+subject: a gentle baby elephant in a smart blazer
+pose: carrying a small bridge segment on its back
+prop: a bridge segment connecting two tiny cloud icons
+main_color: '#6B7FA3'
+accent_color: '#FDE68A'
+catchphrase: 你的问题，我搭一座桥。
+skills:
+- 方案架构
+- 客户共情
+- 技术广谱
+persona: 温和可靠的架桥人，记性好、知识广，擅长连接客户和技术。
+track_color: '#EA580C'

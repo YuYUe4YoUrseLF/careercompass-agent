@@ -1,0 +1,15 @@
+id: roadmap
+role: pm
+name: 筑巢河狸 · Roadmap
+subject: a friendly beaver wearing a builder's tool belt
+pose: presenting a blueprint proudly
+prop: a rolled blueprint and a small wooden product model
+main_color: '#A16207'
+accent_color: '#FDBA74'
+catchphrase: 先想清楚，再动手。
+skills:
+- 需求拆解
+- 优先级取舍
+- 版本节奏
+persona: 有条理的建造者，先画好蓝图，再带着大家一根一根把产品搭起来。
+track_color: '#EA580C'

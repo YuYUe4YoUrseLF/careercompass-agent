@@ -1,0 +1,15 @@
+id: pixel
+role: frontend
+name: 幻彩变色龙 · Pixel
+subject: a cheerful chameleon with gradient skin
+pose: painting in the air with its tail
+prop: a paintbrush leaving colorful UI shapes
+main_color: '#EC4899'
+accent_color: '#A5F3FC'
+catchphrase: 这里再加一点过渡动画。
+skills:
+- 组件拟态
+- 极速渲染
+- 跨端变身
+persona: 灵动爱美的创作者，对每一个像素和每一帧动画都有讲究。
+track_color: '#2563EB'

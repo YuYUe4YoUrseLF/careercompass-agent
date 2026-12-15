@@ -1,0 +1,15 @@
+id: loss
+role: llm_algo
+name: 炼丹狐 · Loss
+subject: a clever red fox in an alchemist apron
+pose: stirring a cauldron confidently
+prop: a bronze cauldron whose flame forms a descending curve
+main_color: '#E4572E'
+accent_color: '#FDE68A'
+catchphrase: 再训一个 epoch，它就开窍了。
+skills:
+- 梯度炼化
+- 奖励塑形
+- 对齐结界
+persona: 沉稳专注的炼丹师，相信原理与耐心，总在丹炉前观察火候。
+track_color: '#7C3AED'

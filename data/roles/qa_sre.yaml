@@ -1,0 +1,51 @@
+id: qa_sre
+name: 测试开发与 SRE
+track: B
+track_name: 私企工程技术
+subfields: 质量平台、自动化测试、可观测性、稳定性保障
+portrait: 严谨，风险意识强
+ip: watchdog
+trait_target:
+  D1: -0.4
+  D2: 0.5
+  D3: -0.2
+  D4: -0.3
+  D5: 0.2
+  D6: -0.7
+trait_weight:
+  D1: 1.4
+  D2: 1.0
+  D3: 1.0
+  D4: 1.0
+  D5: 1.0
+  D6: 1.4
+interest_weight:
+  systems: 0.6
+  product_web: 0.3
+gates: []
+feasibility: []
+bonus: []
+tiebreak_priority: 8
+knowledge:
+  summary: 保障软件质量与线上稳定，让系统出问题之前就被发现。
+  daily_work:
+  - 建设自动化测试与质量平台
+  - 搭建监控、告警与应急预案
+  - 复盘故障并推动改进
+  core_skills:
+  - 编程与自动化
+  - 测试方法论
+  - Linux 与网络
+  - 可观测性工具
+  growth_path:
+  - 测试开发 / SRE 工程师
+  - 资深工程师
+  - 质量或稳定性负责人
+  thresholds:
+  - 重视工程能力与细致严谨的工作方式。
+  starter_quests:
+  - 给自己的项目补齐单元测试与 CI
+  - 搭一套监控与告警
+  - 做一次故障演练并写复盘
+  updated_at: 2026-12
+  sources: []

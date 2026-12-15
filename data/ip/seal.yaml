@@ -1,0 +1,15 @@
+id: seal
+role: civil_service
+name: 青羽仙鹤 · Seal
+subject: an elegant red-crowned crane chick in a traditional robe with cloud patterns
+pose: bowing slightly, holding an official seal
+prop: a red official seal and a scroll
+main_color: '#B91C1C'
+accent_color: '#0D9488'
+catchphrase: 一纸公文，万家灯火。
+skills:
+- 政务数字化
+- 稳步晋升
+- 公共服务
+persona: 端庄稳重的仙鹤，心怀公共事务，一步一个脚印地为大家做事。
+track_color: '#DC2626'

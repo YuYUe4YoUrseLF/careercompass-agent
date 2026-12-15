@@ -1,0 +1,15 @@
+id: professor
+role: faculty_postdoc
+name: 执卷猫头鹰 · Professor
+subject: a wise owl in an academic gown
+pose: holding a chalk pointer near a tiny blackboard
+prop: a mortarboard and a small blackboard
+main_color: '#78350F'
+accent_color: '#FDE68A'
+catchphrase: 把知识传下去，是最长的投资。
+skills:
+- 课题领航
+- 传道授业
+- 学术远征
+persona: 博学温和的学者，喜欢开拓新课题，也乐于把知识传给下一代。
+track_color: '#3730A3'

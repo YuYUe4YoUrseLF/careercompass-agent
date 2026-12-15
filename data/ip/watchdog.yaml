@@ -1,0 +1,15 @@
+id: watchdog
+role: qa_sre
+name: 守夜犬 · Watchdog
+subject: a loyal shiba inu in a night patrol cloak
+pose: holding up a lantern, alert ears
+prop: a lantern and a small monitoring screen with a steady line
+main_color: '#2563EB'
+accent_color: '#FACC15'
+catchphrase: 凌晨三点的告警，我先接。
+skills:
+- 混沌预演
+- 全链路巡检
+- 故障止血
+persona: 忠诚警觉的守夜人，总能在问题变大之前发现它。
+track_color: '#2563EB'

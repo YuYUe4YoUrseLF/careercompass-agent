@@ -1,0 +1,54 @@
+id: agent_dev
+name: Agent 与大模型应用开发
+track: A
+track_name: 私企 AI 技术
+subfields: LLM 应用、工具调用、RAG、多智能体编排、Agent 评测
+portrait: 爱折腾新工具，落地导向，拥抱变化
+ip: octo
+trait_target:
+  D1: 0.4
+  D2: 0.6
+  D3: -0.1
+  D4: 0.3
+  D5: 0.3
+  D6: 0.6
+trait_weight:
+  D1: 1.0
+  D2: 1.4
+  D3: 1.0
+  D4: 1.0
+  D5: 1.0
+  D6: 1.4
+interest_weight:
+  ai: 1.0
+  product_web: 0.4
+gates: []
+feasibility:
+- if: C3 == 'none'
+  factor: 0.9
+  advice: 先做一个能跑的 RAG 或工具调用 Demo，补上工程经历
+bonus: []
+tiebreak_priority: 1
+knowledge:
+  summary: 用大模型搭建能自主规划、调用工具、完成任务的应用系统。
+  daily_work:
+  - 设计 Agent 工作流与工具接口
+  - 搭建 RAG、记忆与上下文管理模块
+  - 构建评测集并持续迭代效果
+  core_skills:
+  - Python 或 TypeScript 工程能力
+  - LLM API 与提示工程
+  - RAG 与向量检索
+  - 评测与可观测性
+  growth_path:
+  - Agent 开发工程师
+  - 高级工程师 / 技术负责人
+  - AI 应用架构师
+  thresholds:
+  - 看重可运行的 Agent 项目与工程能力，开源作品和实习经历是重要加分项。
+  starter_quests:
+  - 做一个带工具调用的 Agent Demo 并开源
+  - 为它写一套评测集，记录每次改动的效果
+  - 读一个开源 Agent 框架的核心源码
+  updated_at: 2026-12
+  sources: []

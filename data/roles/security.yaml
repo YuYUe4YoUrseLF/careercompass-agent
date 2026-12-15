@@ -1,0 +1,51 @@
+id: security
+name: 安全工程师
+track: C
+track_name: 私企专项技术
+subfields: 渗透测试、漏洞挖掘、安全开发、攻防对抗
+portrait: 逆向思维，好奇心强
+ip: exploit
+trait_target:
+  D1: 0.3
+  D2: 0.1
+  D3: -0.6
+  D4: -0.5
+  D5: -0.6
+  D6: 0.4
+trait_weight:
+  D1: 1.0
+  D2: 1.0
+  D3: 1.4
+  D4: 1.0
+  D5: 1.4
+  D6: 1.0
+interest_weight:
+  security: 1.0
+  systems: 0.5
+gates: []
+feasibility: []
+bonus: []
+tiebreak_priority: 10
+knowledge:
+  summary: 发现和修补系统的安全弱点，在攻防对抗中保护用户与数据。
+  daily_work:
+  - 渗透测试与漏洞挖掘
+  - 开发安全工具与防护系统
+  - 分析与响应安全事件
+  core_skills:
+  - 网络与系统安全
+  - 逆向工程
+  - Web 安全
+  - 编程与脚本
+  growth_path:
+  - 安全工程师
+  - 资深安全研究员
+  - 安全架构师或负责人
+  thresholds:
+  - 重视 CTF 等竞赛成绩和漏洞挖掘经历。
+  starter_quests:
+  - 参加一次 CTF 比赛
+  - 在合法靶场完成一组漏洞练习
+  - 阅读一份漏洞分析报告并复现
+  updated_at: 2026-12
+  sources: []

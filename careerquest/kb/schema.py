@@ -1,0 +1,279 @@
+"""Pydantic schemas for roles, questions, IP characters and config."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+DIMENSIONS: tuple[str, ...] = ("D1", "D2", "D3", "D4", "D5", "D6")
+INTERESTS: tuple[str, ...] = (
+    "ai",
+    "systems",
+    "product_web",
+    "data",
+    "security",
+    "game",
+    "finance",
+    "public",
+    "research",
+)
+CONDITIONS: tuple[str, ...] = ("C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8")
+MODES: tuple[str, ...] = ("quick", "standard", "deep")
+
+# Letters for the gene code: (negative pole, positive pole)
+POLE_LETTERS: dict[str, tuple[str, str]] = {
+    "D1": ("S", "V"),
+    "D2": ("R", "A"),
+    "D3": ("M", "H"),
+    "D4": ("B", "T"),
+    "D5": ("D", "W"),
+    "D6": ("O", "F"),
+}
+
+DIMENSION_LABELS: dict[str, tuple[str, str, str]] = {
+    "D1": ("稳·闯", "稳定", "闯荡"),
+    "D2": ("研·用", "研究", "应用"),
+    "D3": ("机·人", "机器", "人"),
+    "D4": ("底·顶", "底层", "顶层"),
+    "D5": ("专·广", "专精", "广博"),
+    "D6": ("序·变", "秩序", "变化"),
+}
+
+INTEREST_LABELS: dict[str, tuple[str, str]] = {
+    "ai": ("AI 与大模型", "会思考的水晶"),
+    "systems": ("系统与性能", "齿轮心脏"),
+    "product_web": ("产品与用户体验", "彩绘画布"),
+    "data": ("数据与商业分析", "数据矿石"),
+    "security": ("安全与攻防", "加密之锁"),
+    "game": ("游戏与图形", "游戏卡带"),
+    "finance": ("金融与交易", "金色算盘"),
+    "public": ("公共事务与社会价值", "官府印章"),
+    "research": ("学术研究", "古老卷轴"),
+}
+
+TRACKS: dict[str, dict[str, str]] = {
+    "A": {"name": "私企 AI 技术", "color": "#7C3AED"},
+    "B": {"name": "私企工程技术", "color": "#2563EB"},
+    "C": {"name": "私企专项技术", "color": "#0D9488"},
+    "D": {"name": "私企产品与方案", "color": "#EA580C"},
+    "E": {"name": "体制内", "color": "#DC2626"},
+    "F": {"name": "学术科研", "color": "#3730A3"},
+}
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+
+def _check_dims(v: dict[str, float]) -> dict[str, float]:
+    for k in v:
+        if k not in DIMENSIONS:
+            raise ValueError(f"unknown dimension {k!r}")
+    return v
+
+
+def _check_interests(v: dict[str, float]) -> dict[str, float]:
+    for k in v:
+        if k not in INTERESTS:
+            raise ValueError(f"unknown interest {k!r}")
+    return v
+
+
+# --------------------------------------------------------------------------- roles
+
+
+class Rule(_Strict):
+    if_: str = Field(alias="if")
+    factor: float = Field(gt=0, le=1)
+    advice: str = ""
+
+
+class Bonus(_Strict):
+    if_: str = Field(alias="if")
+    value: float = Field(gt=0, le=0.05)
+
+
+class Gate(_Strict):
+    if_: str = Field(alias="if")
+    reason: str = ""
+
+
+class Knowledge(_Strict):
+    summary: str
+    daily_work: list[str]
+    core_skills: list[str]
+    growth_path: list[str]
+    thresholds: list[str] = []
+    starter_quests: list[str]
+    updated_at: str
+    sources: list[str] = []
+
+
+class Role(_Strict):
+    id: str
+    name: str
+    track: Literal["A", "B", "C", "D", "E", "F"]
+    track_name: str
+    subfields: str
+    portrait: str
+    ip: str
+    trait_target: dict[str, float]
+    trait_weight: dict[str, float]
+    interest_weight: dict[str, float]
+    gates: list[Gate] = []
+    feasibility: list[Rule] = []
+    bonus: list[Bonus] = []
+    tiebreak_priority: int
+    knowledge: Knowledge
+
+    _v_t = field_validator("trait_target", "trait_weight")(_check_dims)
+    _v_i = field_validator("interest_weight")(_check_interests)
+
+    @model_validator(mode="after")
+    def _complete(self) -> Role:
+        if set(self.trait_target) != set(DIMENSIONS) or set(self.trait_weight) != set(DIMENSIONS):
+            raise ValueError("trait_target and trait_weight must define all six dimensions")
+        for d, t in self.trait_target.items():
+            if not -1 <= t <= 1:
+                raise ValueError(f"trait_target[{d}]={t} out of [-1, 1]")
+        if not self.interest_weight or any(w <= 0 for w in self.interest_weight.values()):
+            raise ValueError("interest_weight must be non-empty with positive weights")
+        if TRACKS[self.track]["name"] != self.track_name:
+            raise ValueError(f"track_name {self.track_name!r} does not match track {self.track}")
+        return self
+
+
+# --------------------------------------------------------------------------- questions
+
+QuestionType = Literal["condition", "likert7", "scenario", "rank", "open"]
+
+
+class Option(_Strict):
+    value: str
+    label: str
+    loadings: dict[str, float] = {}
+    interest_loadings: dict[str, float] = {}
+    score: int | None = None  # for C8: contributes as a likert answer
+
+    _v_l = field_validator("loadings")(_check_dims)
+    _v_i = field_validator("interest_loadings")(_check_interests)
+
+
+class Question(_Strict):
+    id: str
+    chapter: Literal["prologue", "guild", "library", "tavern", "forge", "fate", "trial", "followup"]
+    type: QuestionType
+    flavor: str
+    statement: str
+    loadings: dict[str, float] = {}
+    interest_loadings: dict[str, float] = {}
+    reverse: bool = False
+    options: list[Option] = []
+    condition_id: str | None = None
+    discriminates: list[str] = []
+    core: bool = False
+    modes: list[Literal["quick", "standard", "deep"]] = ["standard", "deep"]
+    author: Literal["spec", "agent", "human"] = "spec"
+
+    _v_l = field_validator("loadings")(_check_dims)
+    _v_i = field_validator("interest_loadings")(_check_interests)
+
+    @model_validator(mode="after")
+    def _shape(self) -> Question:
+        t = self.type
+        if t == "condition":
+            if self.condition_id not in CONDITIONS or not self.options:
+                raise ValueError(f"{self.id}: condition question needs condition_id and options")
+        elif t == "likert7":
+            if not self.loadings and not self.interest_loadings:
+                raise ValueError(f"{self.id}: likert7 needs loadings or interest_loadings")
+            if self.options:
+                raise ValueError(f"{self.id}: likert7 must not define options")
+        elif t == "scenario":
+            if len(self.options) < 2:
+                raise ValueError(f"{self.id}: scenario needs >= 2 options")
+            if any(not o.loadings and not o.interest_loadings for o in self.options):
+                raise ValueError(f"{self.id}: every scenario option needs loadings")
+        elif t == "rank":
+            if {o.value for o in self.options} != set(INTERESTS):
+                raise ValueError(f"{self.id}: rank options must be exactly the nine interests")
+        elif t == "open" and self.options:
+            raise ValueError(f"{self.id}: open question must not define options")
+        values = [o.value for o in self.options]
+        if len(values) != len(set(values)):
+            raise ValueError(f"{self.id}: duplicate option values")
+        return self
+
+
+# --------------------------------------------------------------------------- IP
+
+
+class IPCharacter(_Strict):
+    id: str
+    role: str | None  # None for the NPC
+    name: str
+    subject: str
+    pose: str
+    prop: str
+    main_color: str
+    accent_color: str
+    catchphrase: str
+    skills: list[str]
+    persona: str
+    track_color: str
+
+    @field_validator("main_color", "accent_color", "track_color")
+    @classmethod
+    def _hex(cls, v: str) -> str:
+        if len(v) != 7 or not v.startswith("#"):
+            raise ValueError(f"not a #RRGGBB color: {v}")
+        int(v[1:], 16)
+        return v
+
+    def image_prompt(self) -> str:
+        return (
+            f"A cute chibi 3D vinyl toy figure of {self.subject}, {self.pose}, holding {self.prop}, "
+            f"main color {self.main_color}, accent color {self.accent_color}, "
+            "matte soft-touch material with subtle hand-painted texture, "
+            "soft studio three-point lighting from top-left, gentle rim light, "
+            "3/4 front view, full body, centered, figure fills 70% of frame height, "
+            "plain solid background #F5F1EA, square 1:1, high detail, clean silhouette, "
+            "original character design, no text, no logo, no watermark"
+        )
+
+
+# --------------------------------------------------------------------------- config
+
+
+class ScoringConfig(_Strict):
+    alpha: float = 0.6
+    beta: float = 0.6
+    epsilon: float = 0.03
+    max_followups: dict[str, int] = {"quick": 3, "standard": 6, "deep": 6}
+    max_clarifications: int = 2
+    open_delta_cap: float = 0.15
+    rank_weights: list[float] = [1.0, 0.7, 0.4]
+    feasibility_floor: float = 0.6
+    bonus_cap: float = 0.05
+    discriminates_boost: float = 1.2
+
+
+class LLMConfig(_Strict):
+    enabled_if_key: bool = True
+    temperature: dict[str, float] = {"narrator": 0.8, "parser": 0.0, "report": 0.7}
+    max_tokens: dict[str, int] = {"narrator": 600, "parser": 500, "report": 1600}
+    max_retries: int = 2
+    timeout_s: float = 30
+
+
+class BudgetConfig(_Strict):
+    per_session_usd: float = 0.05
+    daily_usd: float = 3.0
+    rate_limit_per_ip_per_hour: int = 10
+
+
+class Config(_Strict):
+    scoring: ScoringConfig = ScoringConfig()
+    llm: LLMConfig = LLMConfig()
+    budget: BudgetConfig = BudgetConfig()

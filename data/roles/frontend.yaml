@@ -1,0 +1,51 @@
+id: frontend
+name: 前端与客户端工程师
+track: B
+track_name: 私企工程技术
+subfields: Web、移动端、跨端、全栈、可视化
+portrait: 重视体验与即时反馈
+ip: pixel
+trait_target:
+  D1: 0.1
+  D2: 0.7
+  D3: 0.0
+  D4: 0.8
+  D5: 0.2
+  D6: 0.2
+trait_weight:
+  D1: 1.0
+  D2: 1.4
+  D3: 1.0
+  D4: 1.4
+  D5: 1.0
+  D6: 1.0
+interest_weight:
+  product_web: 1.0
+  game: 0.3
+gates: []
+feasibility: []
+bonus: []
+tiebreak_priority: 6
+knowledge:
+  summary: 构建用户直接看到和操作的界面，让产品好用又好看。
+  daily_work:
+  - 实现页面与交互
+  - 优化性能与体验
+  - 与设计和后端协作联调
+  core_skills:
+  - JavaScript / TypeScript
+  - 主流前端框架或移动端开发
+  - 浏览器与渲染原理
+  - 工程化工具
+  growth_path:
+  - 前端 / 客户端工程师
+  - 资深工程师
+  - 前端架构师或全栈负责人
+  thresholds:
+  - 重视作品与项目经验。
+  starter_quests:
+  - 做一个上线可访问的个人作品
+  - 学一次性能优化并记录前后对比
+  - 尝试一个跨端框架
+  updated_at: 2026-12
+  sources: []

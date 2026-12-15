@@ -1,0 +1,53 @@
+id: systems
+name: 系统底层与嵌入式工程师
+track: B
+track_name: 私企工程技术
+subfields: 操作系统、编译器、数据库内核、嵌入式、芯片软件
+portrait: 刨根问底，偏好硬核确定性问题
+ip: root
+trait_target:
+  D1: -0.2
+  D2: -0.3
+  D3: -0.7
+  D4: -0.9
+  D5: -0.7
+  D6: -0.4
+trait_weight:
+  D1: 1.0
+  D2: 1.0
+  D3: 1.0
+  D4: 1.4
+  D5: 1.4
+  D6: 1.0
+interest_weight:
+  systems: 1.0
+gates: []
+feasibility:
+- if: C4 == 'weak'
+  factor: 0.9
+  advice: 补齐数据结构、体系结构与操作系统基础
+bonus: []
+tiebreak_priority: 7
+knowledge:
+  summary: 开发离硬件最近的软件，让上层系统建立在可靠的地基上。
+  daily_work:
+  - 开发与调试内核、驱动或运行时
+  - 优化性能与资源占用
+  - 分析复杂的底层问题
+  core_skills:
+  - C / C++ / Rust
+  - 操作系统与体系结构
+  - 编译原理或数据库原理
+  - 调试与性能分析
+  growth_path:
+  - 系统工程师
+  - 资深 / 专家工程师
+  - 系统架构师
+  thresholds:
+  - 重视计算机系统基础，相关开源贡献是加分项。
+  starter_quests:
+  - 完成一门操作系统课程的实验
+  - 给一个开源系统项目提交一个补丁
+  - 写一个简单的编译器或键值存储
+  updated_at: 2026-12
+  sources: []

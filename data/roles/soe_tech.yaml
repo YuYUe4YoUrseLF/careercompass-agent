@@ -1,0 +1,51 @@
+id: soe_tech
+name: 央国企技术岗
+track: E
+track_name: 体制内
+subfields: 运营商、电网、能源、交通、军工等单位的信息化与研发岗
+portrait: 重视稳定与平衡，接受规则与流程
+ip: grid
+trait_target:
+  D1: -0.8
+  D2: 0.4
+  D3: 0.1
+  D4: 0.0
+  D5: 0.2
+  D6: -0.6
+trait_weight:
+  D1: 1.4
+  D2: 1.0
+  D3: 1.0
+  D4: 1.0
+  D5: 1.0
+  D6: 1.4
+interest_weight:
+  public: 0.5
+  systems: 0.3
+gates: []
+feasibility: []
+bonus: []
+tiebreak_priority: 16
+knowledge:
+  summary: 在关系国计民生的大型企业中负责信息化与技术研发。
+  daily_work:
+  - 开发与维护企业信息系统
+  - 参与行业数字化项目
+  - 对接业务部门需求
+  core_skills:
+  - 扎实的计算机基础
+  - 一门主流开发语言
+  - 系统运维与网络
+  - 文档与沟通
+  growth_path:
+  - 技术岗员工
+  - 技术骨干 / 项目负责人
+  - 部门管理岗
+  thresholds:
+  - 常有统一笔试，部分岗位对学校与学历有要求，以当年公告为准。
+  starter_quests:
+  - 关注目标单位的校园招聘公告与时间线
+  - 准备行测与专业笔试
+  - 了解目标行业的数字化项目
+  updated_at: 2026-12
+  sources: []

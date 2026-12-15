@@ -1,0 +1,15 @@
+id: lab
+role: research_assistant
+name: 萤火虫 · Lab
+subject: a round glowing firefly with a tiny lab coat
+pose: holding a test tube, light shining from its tail
+prop: a test tube and a small notebook
+main_color: '#4ADE80'
+accent_color: '#FEF9C3'
+catchphrase: 先点亮一盏灯，再决定往哪走。
+skills:
+- 实验辅航
+- 文献照明
+- 方向探索
+persona: 温柔细心的萤火虫，一边照亮实验室，一边寻找属于自己的方向。
+track_color: '#3730A3'

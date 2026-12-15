@@ -1,0 +1,15 @@
+id: octo
+role: agent_dev
+name: 八爪调度师 · Octo
+subject: a small purple octopus with big curious eyes
+pose: each tentacle busy with a different tool
+prop: a magnifier, a tiny terminal, a database cylinder and a browser window
+main_color: '#7C3AED'
+accent_color: '#22D3EE'
+catchphrase: 这个任务，拆成八步就好。
+skills:
+- 工具召唤
+- 记忆回廊
+- 多体协奏
+persona: 好奇又高效的调度者，喜欢把复杂任务拆开，再指挥各种工具协同完成。
+track_color: '#7C3AED'

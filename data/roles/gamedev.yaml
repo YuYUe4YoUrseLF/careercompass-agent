@@ -1,0 +1,51 @@
+id: gamedev
+name: 游戏开发工程师
+track: C
+track_name: 私企专项技术
+subfields: 游戏客户端、引擎、图形渲染、技术美术
+portrait: 热爱游戏与创造，能接受高强度
+ip: frame
+trait_target:
+  D1: 0.5
+  D2: 0.6
+  D3: -0.1
+  D4: 0.5
+  D5: 0.1
+  D6: 0.3
+trait_weight:
+  D1: 1.4
+  D2: 1.0
+  D3: 1.0
+  D4: 1.4
+  D5: 1.0
+  D6: 1.0
+interest_weight:
+  game: 1.0
+  product_web: 0.5
+gates: []
+feasibility: []
+bonus: []
+tiebreak_priority: 11
+knowledge:
+  summary: 用代码把游戏世界做出来，让玩法、画面和手感成为现实。
+  daily_work:
+  - 实现游戏玩法与系统
+  - 优化性能与帧率
+  - 与策划和美术协作
+  core_skills:
+  - C++ 或 C#
+  - 游戏引擎
+  - 图形学基础
+  - 数学与物理基础
+  growth_path:
+  - 游戏开发工程师
+  - 资深 / 主程
+  - 技术总监
+  thresholds:
+  - 重视可玩的作品与引擎使用经验。
+  starter_quests:
+  - 用一个游戏引擎做一个完整的小游戏
+  - 参加一次限时游戏开发活动
+  - 学习一个渲染效果的实现原理
+  updated_at: 2026-12
+  sources: []

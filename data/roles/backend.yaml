@@ -1,0 +1,51 @@
+id: backend
+name: 后端与分布式工程师
+track: B
+track_name: 私企工程技术
+subfields: 业务后端、中间件、高并发、云原生
+portrait: 系统思维，稳健，喜欢清晰的抽象
+ip: shell
+trait_target:
+  D1: 0.0
+  D2: 0.5
+  D3: -0.4
+  D4: -0.3
+  D5: 0.0
+  D6: -0.2
+trait_weight:
+  D1: 1.0
+  D2: 1.0
+  D3: 1.4
+  D4: 1.4
+  D5: 1.0
+  D6: 1.0
+interest_weight:
+  systems: 0.6
+  product_web: 0.6
+gates: []
+feasibility: []
+bonus: []
+tiebreak_priority: 5
+knowledge:
+  summary: 构建支撑业务的服务端系统，让服务稳定、可扩展、可维护。
+  daily_work:
+  - 设计接口与数据模型
+  - 开发与优化服务端业务
+  - 处理高并发与故障问题
+  core_skills:
+  - 一门后端语言（Java、Go、C++ 等）
+  - 数据库与缓存
+  - 分布式系统基础
+  - 工程化与测试
+  growth_path:
+  - 后端工程师
+  - 资深工程师
+  - 架构师 / 技术负责人
+  thresholds:
+  - 重视计算机基础与项目经验。
+  starter_quests:
+  - 实现一个带缓存与限流的服务
+  - 读一本分布式系统经典教材的前几章
+  - 给项目加上压测与监控
+  updated_at: 2026-12
+  sources: []

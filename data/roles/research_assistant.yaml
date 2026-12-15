@@ -1,0 +1,57 @@
+id: research_assistant
+name: 高校科研助理
+track: F
+track_name: 学术科研
+subfields: 高校与科研机构的科研助理岗位，常作为申博或转型的过渡
+portrait: 对科研有兴趣但仍在确认方向，偏稳
+ip: lab
+trait_target:
+  D1: -0.5
+  D2: -0.5
+  D3: 0.0
+  D4: 0.0
+  D5: 0.0
+  D6: -0.2
+trait_weight:
+  D1: 1.4
+  D2: 1.4
+  D3: 1.0
+  D4: 1.0
+  D5: 1.0
+  D6: 1.0
+interest_weight:
+  research: 0.8
+gates:
+- if: C1 == 'phd'
+  reason: 博士在读不适用
+feasibility:
+- if: C6 == 'lean_no'
+  factor: 0.85
+  advice: 如果确定不读博，也可把科研助理当作积累经验的跳板
+bonus:
+- if: C6 == 'hesitant'
+  value: 0.05
+tiebreak_priority: 20
+knowledge:
+  summary: 在高校或科研机构参与科研项目，边积累经验边确认自己是否适合科研。
+  daily_work:
+  - 协助开展实验与数据处理
+  - 整理文献与撰写材料
+  - 参与课题管理
+  core_skills:
+  - 专业基础
+  - 编程与数据处理
+  - 文献整理
+  - 细致可靠
+  growth_path:
+  - 科研助理
+  - 申请读博或进入研究岗
+  - 科研管理或工业界岗位
+  thresholds:
+  - 多为合同制或项目制岗位，以具体岗位公告为准。
+  starter_quests:
+  - 关注目标高校或实验室发布的科研助理招聘
+  - 联系感兴趣方向的课题组
+  - 准备一份展示研究兴趣的简历
+  updated_at: 2026-12
+  sources: []

@@ -1,0 +1,54 @@
+id: rec_algo
+name: 搜索推荐广告算法工程师
+track: A
+track_name: 私企 AI 技术
+subfields: 推荐系统、搜索排序、广告算法、用户增长策略
+portrait: 数据敏感，喜欢用指标验证想法
+ip: rank
+trait_target:
+  D1: 0.3
+  D2: 0.3
+  D3: -0.2
+  D4: 0.2
+  D5: -0.3
+  D6: 0.1
+trait_weight:
+  D1: 1.0
+  D2: 1.4
+  D3: 1.0
+  D4: 1.0
+  D5: 1.4
+  D6: 1.0
+interest_weight:
+  data: 1.0
+  ai: 0.6
+gates: []
+feasibility:
+- if: C2 == 'none' and C3 in ('none', 'personal')
+  factor: 0.85
+  advice: 参加一次推荐或排序类比赛，或找一段相关实习
+bonus: []
+tiebreak_priority: 4
+knowledge:
+  summary: 用模型和数据决定用户看到什么内容、商品或广告。
+  daily_work:
+  - 设计召回、排序与重排模型
+  - 分析线上实验指标
+  - 挖掘特征与优化策略
+  core_skills:
+  - 机器学习与深度学习
+  - 推荐与搜索算法
+  - 数据分析与 A/B 实验
+  - 大规模数据处理
+  growth_path:
+  - 算法工程师
+  - 资深算法工程师
+  - 算法方向负责人
+  thresholds:
+  - 重视机器学习基础、竞赛或相关实习经历。
+  starter_quests:
+  - 在公开数据集上实现一个双塔召回模型
+  - 参加一次推荐类算法比赛
+  - 学会设计并解读一次 A/B 实验
+  updated_at: 2026-12
+  sources: []

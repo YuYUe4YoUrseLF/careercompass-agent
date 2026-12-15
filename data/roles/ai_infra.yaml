@@ -1,0 +1,54 @@
+id: ai_infra
+name: AI Infra 工程师
+track: A
+track_name: 私企 AI 技术
+subfields: 训练框架、推理加速、GPU 集群调度、算子优化
+portrait: 偏底层，痴迷性能数字
+ip: kernel
+trait_target:
+  D1: 0.2
+  D2: 0.1
+  D3: -0.6
+  D4: -0.8
+  D5: -0.4
+  D6: 0.1
+trait_weight:
+  D1: 1.0
+  D2: 1.0
+  D3: 1.4
+  D4: 1.4
+  D5: 1.0
+  D6: 1.0
+interest_weight:
+  systems: 1.0
+  ai: 0.7
+gates: []
+feasibility:
+- if: C3 == 'none'
+  factor: 0.85
+  advice: 做一个推理加速或分布式训练的小项目
+bonus: []
+tiebreak_priority: 3
+knowledge:
+  summary: 搭建和优化训练与推理大模型所需的系统，让算力跑得更快、更省。
+  daily_work:
+  - 优化推理引擎的吞吐与延迟
+  - 维护分布式训练框架
+  - 编写与调优 GPU 算子
+  core_skills:
+  - C++ 与 Python
+  - CUDA 与 GPU 体系结构
+  - 分布式系统
+  - 性能分析工具
+  growth_path:
+  - AI Infra 工程师
+  - 资深系统工程师
+  - AI 平台架构师
+  thresholds:
+  - 重视系统编程与性能优化经验，相关开源贡献是加分项。
+  starter_quests:
+  - 读懂一个开源推理引擎的调度逻辑
+  - 写一个简单的 CUDA 矩阵乘法并做性能对比
+  - 部署一个模型并测量不同批大小下的吞吐
+  updated_at: 2026-12
+  sources: []

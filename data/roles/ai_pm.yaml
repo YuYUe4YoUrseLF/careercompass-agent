@@ -1,0 +1,51 @@
+id: ai_pm
+name: AI 产品经理
+track: D
+track_name: 私企产品与方案
+subfields: AI 应用产品、模型能力产品化、AI 交互设计
+portrait: 懂技术也爱和人打交道，关注 AI 落地
+ip: prism
+trait_target:
+  D1: 0.4
+  D2: 0.8
+  D3: 0.7
+  D4: 0.8
+  D5: 0.6
+  D6: 0.6
+trait_weight:
+  D1: 1.0
+  D2: 1.0
+  D3: 1.4
+  D4: 1.4
+  D5: 1.0
+  D6: 1.0
+interest_weight:
+  ai: 1.0
+  product_web: 0.7
+gates: []
+feasibility: []
+bonus: []
+tiebreak_priority: 13
+knowledge:
+  summary: 把 AI 能力变成用户真正需要、愿意用的产品。
+  daily_work:
+  - 调研用户需求与 AI 能力边界
+  - 设计产品方案与交互
+  - 协调研发与评估效果
+  core_skills:
+  - 需求分析
+  - AI 能力理解与评测
+  - 产品设计
+  - 沟通与协调
+  growth_path:
+  - AI 产品经理
+  - 高级产品经理
+  - 产品负责人
+  thresholds:
+  - 重视对 AI 的理解、产品作品与相关实习。
+  starter_quests:
+  - 拆解三款 AI 产品并写分析
+  - 用低代码或 API 做一个 AI 小产品
+  - 为一个 AI 功能设计评测方案
+  updated_at: 2026-12
+  sources: []

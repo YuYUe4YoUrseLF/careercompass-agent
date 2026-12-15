@@ -669,12 +669,12 @@ flowchart TD
 class SessionState(BaseModel):
     session_id: str
     mode: Literal["quick", "standard", "deep"]
-    conditions: dict[str, str]           # C1..C8
+    conditions: dict[str, str]  # C1..C8
     answers: list[Answer]
     asked_ids: list[str]
     pending_question: Question | None
-    trait_scores: dict[str, float]       # D1..D6
-    interest_scores: dict[str, float]    # 9 个领域
+    trait_scores: dict[str, float]  # D1..D6
+    interest_scores: dict[str, float]  # 9 个领域
     feasibility: dict[str, float]
     gated_roles: set[str]
     ranking: list[tuple[str, float]]
@@ -687,7 +687,7 @@ class SessionState(BaseModel):
     report_md: str | None
     trace: list[str]
     llm_enabled: bool
-    usage: Usage                         # tokens 与费用累计
+    usage: Usage  # tokens 与费用累计
 ```
 
 **离线降级：** Narrator 使用题目自带 `flavor`；Parser 跳过开放题；Composer 使用 Jinja2 模板 `templates/report.md.j2`，以知识卡字段和维度分拼接报告。

@@ -1,0 +1,15 @@
+id: root
+role: systems
+name: 地心鼹鼠 · Root
+subject: a determined mole wearing a miner helmet with lamp
+pose: digging through layered crystal rock
+prop: a pickaxe and a small glowing silicon chip
+main_color: '#64748B'
+accent_color: '#FBBF24'
+catchphrase: 得从内核看起。
+skills:
+- 内核穿透
+- 内存掘进
+- 编译炼金
+persona: 执着的挖掘者，遇到问题一定要挖到最底层才肯罢休。
+track_color: '#2563EB'

@@ -1,0 +1,15 @@
+id: shell
+role: backend
+name: 承重龟 · Shell
+subject: a calm green tortoise
+pose: standing firmly with arms crossed
+prop: its shell is a multi-layer server tower with tiny lights
+main_color: '#16A34A'
+accent_color: '#A7F3D0'
+catchphrase: 先把流量扛住。
+skills:
+- 高并发壁垒
+- 分布式共识
+- 缓存护盾
+persona: 可靠稳重的守护者，背着整座服务器塔也不慌不忙。
+track_color: '#2563EB'

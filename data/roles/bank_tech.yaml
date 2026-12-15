@@ -1,0 +1,51 @@
+id: bank_tech
+name: 国有银行与金融机构科技岗
+track: E
+track_name: 体制内
+subfields: 银行科技部门、金融科技子公司、核心系统开发
+portrait: 稳中求进，重视收入与稳定的平衡
+ip: ledger
+trait_target:
+  D1: -0.7
+  D2: 0.4
+  D3: 0.0
+  D4: -0.1
+  D5: 0.0
+  D6: -0.8
+trait_weight:
+  D1: 1.4
+  D2: 1.0
+  D3: 1.0
+  D4: 1.0
+  D5: 1.0
+  D6: 1.4
+interest_weight:
+  finance: 0.8
+  data: 0.4
+gates: []
+feasibility: []
+bonus: []
+tiebreak_priority: 17
+knowledge:
+  summary: 开发和维护金融机构的核心系统，保障每一笔交易准确安全。
+  daily_work:
+  - 开发与维护金融业务系统
+  - 保障系统稳定与数据一致
+  - 参与金融科技项目
+  core_skills:
+  - Java 等主流语言
+  - 数据库
+  - 金融业务基础
+  - 严谨的工程习惯
+  growth_path:
+  - 科技岗员工
+  - 技术骨干
+  - 科技部门管理岗
+  thresholds:
+  - 常有统一笔试，部分岗位对学校与学历有要求，以当年公告为准。
+  starter_quests:
+  - 了解目标银行科技岗的招聘流程
+  - 学习金融业务的基本概念
+  - 准备笔试中的计算机与综合知识
+  updated_at: 2026-12
+  sources: []

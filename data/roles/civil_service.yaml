@@ -1,0 +1,57 @@
+id: civil_service
+name: 公务员与选调生
+track: E
+track_name: 体制内
+subfields: 信息技术类公务员、选调生、事业单位技术岗
+portrait: 有公共服务意愿，偏好秩序，长期主义
+ip: seal
+trait_target:
+  D1: -0.9
+  D2: 0.6
+  D3: 0.7
+  D4: 0.4
+  D5: 0.5
+  D6: -0.7
+trait_weight:
+  D1: 1.4
+  D2: 1.0
+  D3: 1.4
+  D4: 1.0
+  D5: 1.0
+  D6: 1.0
+interest_weight:
+  public: 1.0
+gates:
+- if: C5 == 'never'
+  reason: 明确表示不考虑考公或选调
+feasibility:
+- if: C5 == 'maybe'
+  factor: 0.85
+  advice: 如果认真考虑，尽早了解报名条件并开始备考
+bonus:
+- if: C5 == 'preparing'
+  value: 0.05
+tiebreak_priority: 18
+knowledge:
+  summary: 在政府部门或事业单位从事公共服务，其中包括信息化与数字政务工作。
+  daily_work:
+  - 处理公共事务与公文
+  - 参与数字政务与信息化项目
+  - 协调多方推进工作
+  core_skills:
+  - 写作与公文能力
+  - 政策理解
+  - 沟通协调
+  - 信息技术基础
+  growth_path:
+  - 科员 / 选调生
+  - 基层历练与骨干
+  - 领导职务
+  thresholds:
+  - 报名条件可能涉及学历、专业、政治面貌、学生干部经历等，以当年公告为准。
+  starter_quests:
+  - 查阅目标地区当年的招考与选调公告
+  - 开始准备行测与申论
+  - 参加一次基层调研或志愿服务
+  updated_at: 2026-12
+  sources: []

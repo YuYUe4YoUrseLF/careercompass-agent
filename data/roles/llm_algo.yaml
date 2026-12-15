@@ -1,0 +1,60 @@
+id: llm_algo
+name: 大模型算法工程师
+track: A
+track_name: 私企 AI 技术
+subfields: 预训练、后训练、强化学习与对齐、多模态模型
+portrait: 原理驱动，数学扎实，能长期啃一个问题
+ip: loss
+trait_target:
+  D1: 0.3
+  D2: -0.5
+  D3: -0.5
+  D4: -0.1
+  D5: -0.5
+  D6: 0.3
+trait_weight:
+  D1: 1.0
+  D2: 1.4
+  D3: 1.0
+  D4: 1.0
+  D5: 1.4
+  D6: 1.0
+interest_weight:
+  ai: 1.0
+  research: 0.6
+gates: []
+feasibility:
+- if: C2 == 'none'
+  factor: 0.75
+  advice: 尽快进入实验室或参与课题，积累研究经历
+- if: C2 == 'project'
+  factor: 0.85
+  advice: 争取在课题中产出一篇论文或技术报告
+- if: C4 == 'weak'
+  factor: 0.8
+  advice: 系统补齐线性代数、概率论与优化基础
+bonus: []
+tiebreak_priority: 2
+knowledge:
+  summary: 训练、对齐和改进大模型本身，让模型更聪明、更可靠。
+  daily_work:
+  - 设计与运行训练实验
+  - 构建和清洗训练数据
+  - 分析模型行为并改进训练方法
+  core_skills:
+  - 深度学习与 Transformer 原理
+  - PyTorch 与分布式训练
+  - 数学基础
+  - 实验设计与论文阅读
+  growth_path:
+  - 算法工程师
+  - 资深算法 / 研究员
+  - 模型方向负责人
+  thresholds:
+  - 招聘更看重研究经历与论文，硕士和博士占比高。
+  starter_quests:
+  - 复现一篇后训练或对齐方向的经典论文
+  - 用开源模型完成一次小规模微调并写实验报告
+  - 精读一个开源训练框架的数据流程
+  updated_at: 2026-12
+  sources: []

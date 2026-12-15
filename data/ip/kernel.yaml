@@ -1,0 +1,15 @@
+id: kernel
+role: ai_infra
+name: 熔炉獾 · Kernel
+subject: a sturdy honey badger wearing welding goggles
+pose: holding a big wrench over shoulder
+prop: a small glowing server rack furnace
+main_color: '#F97316'
+accent_color: '#334155'
+catchphrase: 显存还能再挤一挤。
+skills:
+- 算子熔铸
+- 并行分身
+- 推理加速
+persona: 倔强又务实的工匠，对每一毫秒和每一兆显存都锱铢必较。
+track_color: '#7C3AED'

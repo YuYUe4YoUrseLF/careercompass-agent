@@ -1,0 +1,15 @@
+id: alpha
+role: quant_dev
+name: 闪电猎豹 · Alpha
+subject: a sleek cheetah cub in a tailored vest
+pose: mid-sprint pose with a confident grin
+prop: a tiny stopwatch and a golden abacus
+main_color: '#111827'
+accent_color: '#FBBF24'
+catchphrase: 快一微秒，就是优势。
+skills:
+- 低延迟疾行
+- 因子嗅觉
+- 风险平衡
+persona: 自信敏捷的猎手，追求极致的速度与精准的判断。
+track_color: '#0D9488'

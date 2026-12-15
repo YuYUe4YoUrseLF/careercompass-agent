@@ -1,0 +1,15 @@
+id: grid
+role: soe_tech
+name: 守塔熊猫 · Grid
+subject: a sturdy panda in a work uniform with safety helmet
+pose: standing proudly next to a tower
+prop: a small communication tower with glowing lines
+main_color: '#DC2626'
+accent_color: '#F8FAFC'
+catchphrase: 稳稳当当，才是真本事。
+skills:
+- 体系守护
+- 长线修炼
+- 平衡之道
+persona: 踏实憨厚的守塔人，相信长期主义，守护着千家万户的信号与电力。
+track_color: '#DC2626'

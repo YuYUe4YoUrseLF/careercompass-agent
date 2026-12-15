@@ -1,0 +1,874 @@
+- id: p_d1_01
+  chapter: followup
+  type: likert7
+  flavor: 公会长老递来一张新的委托。
+  statement: 如果有机会参与一个可能失败、但成功后影响很大的项目，我会争取加入。
+  loadings:
+    D1: 1.0
+  reverse: false
+  discriminates:
+  - agent_dev
+  - soe_tech
+  - quant_dev
+  - bank_tech
+  core: false
+  modes: &id001
+  - quick
+  - standard
+  - deep
+  author: agent
+- id: p_d1_02
+  chapter: followup
+  type: likert7
+  flavor: 公会长老递来一张新的委托。
+  statement: 稳定的收入和可预期的晋升，对我来说比快速成长更重要。
+  loadings:
+    D1: 1.0
+  reverse: true
+  discriminates:
+  - soe_tech
+  - bank_tech
+  - civil_service
+  - agent_dev
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d1_03
+  chapter: followup
+  type: likert7
+  flavor: 公会长老递来一张新的委托。
+  statement: 为了更快成长，我愿意接受一段时间的高强度工作。
+  loadings:
+    D1: 1.0
+  reverse: false
+  discriminates:
+  - quant_dev
+  - ai_infra
+  - gamedev
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d1_04
+  chapter: followup
+  type: likert7
+  flavor: 公会长老递来一张新的委托。
+  statement: 我希望工作和生活有清晰的边界，下班后基本不用处理工作。
+  loadings:
+    D1: 1.0
+  reverse: true
+  discriminates:
+  - soe_tech
+  - civil_service
+  - research_assistant
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d1_05
+  chapter: followup
+  type: likert7
+  flavor: 公会长老递来一张新的委托。
+  statement: 收入波动大但上限高的工作，比收入稳定但上限低的更吸引我。
+  loadings:
+    D1: 1.0
+  reverse: false
+  discriminates:
+  - quant_dev
+  - bank_tech
+  - rec_algo
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d1_06
+  chapter: followup
+  type: likert7
+  flavor: 公会长老递来一张新的委托。
+  statement: 我更愿意在一个历史悠久、体系成熟的单位里长期发展。
+  loadings:
+    D1: 1.0
+  reverse: true
+  discriminates:
+  - soe_tech
+  - research_assistant
+  - civil_service
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d2_01
+  chapter: followup
+  type: likert7
+  flavor: 藏经阁的书页无风自动。
+  statement: 读到一篇有意思的论文时，我会忍不住去推导它的公式。
+  loadings:
+    D2: 1.0
+  reverse: true
+  discriminates:
+  - llm_algo
+  - industry_researcher
+  - agent_dev
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d2_02
+  chapter: followup
+  type: likert7
+  flavor: 藏经阁的书页无风自动。
+  statement: 看到自己做的功能被很多人用起来，是我最大的成就感来源。
+  loadings:
+    D2: 1.0
+  reverse: false
+  discriminates:
+  - agent_dev
+  - pm
+  - frontend
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d2_03
+  chapter: followup
+  type: likert7
+  flavor: 藏经阁的书页无风自动。
+  statement: 我愿意为了一个尚无定论的问题，长时间做实验和推导。
+  loadings:
+    D2: 1.0
+  reverse: true
+  discriminates:
+  - phd
+  - industry_researcher
+  - research_assistant
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d2_04
+  chapter: followup
+  type: likert7
+  flavor: 藏经阁的书页无风自动。
+  statement: 比起提出新方法，我更喜欢把现有方法用好、用稳。
+  loadings:
+    D2: 1.0
+  reverse: false
+  discriminates:
+  - llm_algo
+  - agent_dev
+  - backend
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d2_05
+  chapter: followup
+  type: likert7
+  flavor: 藏经阁的书页无风自动。
+  statement: 发表论文、在学术圈得到认可，对我很有吸引力。
+  loadings:
+    D2: 1.0
+  reverse: true
+  discriminates:
+  - phd
+  - faculty_postdoc
+  - industry_researcher
+  - research_assistant
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d2_06
+  chapter: followup
+  type: likert7
+  flavor: 藏经阁的书页无风自动。
+  statement: 一个想法如果一周内看不到效果，我就会想换个思路。
+  loadings:
+    D2: 1.0
+  reverse: false
+  discriminates:
+  - agent_dev
+  - phd
+  - rec_algo
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d3_01
+  chapter: followup
+  type: likert7
+  flavor: 酒馆里人声鼎沸。
+  statement: 我喜欢向别人讲解技术，并看着对方听懂。
+  loadings:
+    D3: 1.0
+  reverse: false
+  discriminates:
+  - faculty_postdoc
+  - solution_arch
+  - phd
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d3_02
+  chapter: followup
+  type: likert7
+  flavor: 酒馆里人声鼎沸。
+  statement: 比起和客户沟通需求，我更愿意专心解决技术难题。
+  loadings:
+    D3: 1.0
+  reverse: true
+  discriminates:
+  - solution_arch
+  - ai_infra
+  - pm
+  - systems
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d3_03
+  chapter: followup
+  type: likert7
+  flavor: 酒馆里人声鼎沸。
+  statement: 协调好几方的利益、推动大家达成一致，让我很有成就感。
+  loadings:
+    D3: 1.0
+  reverse: false
+  discriminates:
+  - pm
+  - civil_service
+  - ai_pm
+  - agent_dev
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d3_04
+  chapter: followup
+  type: likert7
+  flavor: 酒馆里人声鼎沸。
+  statement: 我更喜欢通过文档和代码交流，而不是开会。
+  loadings:
+    D3: 1.0
+  reverse: true
+  discriminates:
+  - ai_pm
+  - agent_dev
+  - backend
+  - qa_sre
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d3_05
+  chapter: followup
+  type: likert7
+  flavor: 酒馆里人声鼎沸。
+  statement: 我愿意花很多时间理解用户的真实感受。
+  loadings:
+    D3: 1.0
+  reverse: false
+  discriminates:
+  - ai_pm
+  - pm
+  - frontend
+  - gamedev
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d3_06
+  chapter: followup
+  type: likert7
+  flavor: 酒馆里人声鼎沸。
+  statement: 一天里如果有太多沟通，我会觉得很累。
+  loadings:
+    D3: 1.0
+  reverse: true
+  discriminates:
+  - solution_arch
+  - security
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d4_01
+  chapter: followup
+  type: likert7
+  flavor: 锻造工坊的炉火噼啪作响。
+  statement: 我喜欢研究内存、缓存、指令这些离硬件更近的东西。
+  loadings:
+    D4: 1.0
+  reverse: true
+  discriminates:
+  - ai_infra
+  - systems
+  - backend
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d4_02
+  chapter: followup
+  type: likert7
+  flavor: 锻造工坊的炉火噼啪作响。
+  statement: 我更关心用户看到的效果，而不是底层怎么实现。
+  loadings:
+    D4: 1.0
+  reverse: false
+  discriminates:
+  - frontend
+  - gamedev
+  - ai_pm
+  - pm
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d4_03
+  chapter: followup
+  type: likert7
+  flavor: 锻造工坊的炉火噼啪作响。
+  statement: 让一个模型在同样的显卡上跑得更快，比改进它的效果更吸引我。
+  loadings:
+    D4: 1.0
+  reverse: true
+  discriminates:
+  - ai_infra
+  - llm_algo
+  - quant_dev
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d4_04
+  chapter: followup
+  type: likert7
+  flavor: 锻造工坊的炉火噼啪作响。
+  statement: 我会被设计精美的界面和流畅的动画打动。
+  loadings:
+    D4: 1.0
+  reverse: false
+  discriminates:
+  - frontend
+  - gamedev
+  - backend
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d4_05
+  chapter: followup
+  type: likert7
+  flavor: 锻造工坊的炉火噼啪作响。
+  statement: 我愿意花时间读操作系统或数据库的源码。
+  loadings:
+    D4: 1.0
+  reverse: true
+  discriminates:
+  - systems
+  - security
+  - backend
+  - qa_sre
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d4_06
+  chapter: followup
+  type: likert7
+  flavor: 锻造工坊的炉火噼啪作响。
+  statement: 我更喜欢思考业务流程该怎么设计，而不是性能怎么优化。
+  loadings:
+    D4: 1.0
+  reverse: false
+  discriminates:
+  - backend
+  - data_dev
+  - pm
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d5_01
+  chapter: followup
+  type: likert7
+  flavor: 你在技能树前驻足。
+  statement: 我愿意在一个细分方向上深耕十年。
+  loadings:
+    D5: 1.0
+  reverse: true
+  discriminates:
+  - systems
+  - security
+  - solution_arch
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d5_02
+  chapter: followup
+  type: likert7
+  flavor: 你在技能树前驻足。
+  statement: 我学过的技术栈很杂，而且我享受这种杂。
+  loadings:
+    D5: 1.0
+  reverse: false
+  discriminates:
+  - solution_arch
+  - security
+  - systems
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d5_03
+  chapter: followup
+  type: likert7
+  flavor: 你在技能树前驻足。
+  statement: 把一个算法的效果从 95 分提升到 97 分，我很有动力。
+  loadings:
+    D5: 1.0
+  reverse: true
+  discriminates:
+  - rec_algo
+  - data_dev
+  - llm_algo
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d5_04
+  chapter: followup
+  type: likert7
+  flavor: 你在技能树前驻足。
+  statement: 我常常同时关注好几个完全不同的技术领域。
+  loadings:
+    D5: 1.0
+  reverse: false
+  discriminates:
+  - solution_arch
+  - ai_pm
+  - agent_dev
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d5_05
+  chapter: followup
+  type: likert7
+  flavor: 你在技能树前驻足。
+  statement: 我更想被别人称为某个领域的专家，而不是多面手。
+  loadings:
+    D5: 1.0
+  reverse: true
+  discriminates:
+  - security
+  - systems
+  - pm
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d5_06
+  chapter: followup
+  type: likert7
+  flavor: 你在技能树前驻足。
+  statement: 我喜欢把技术、产品和商业放在一起考虑。
+  loadings:
+    D5: 1.0
+  reverse: false
+  discriminates:
+  - ai_pm
+  - pm
+  - solution_arch
+  - agent_dev
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d6_01
+  chapter: followup
+  type: likert7
+  flavor: 转职路上起了一阵风。
+  statement: 技术路线经常变化的领域，让我觉得兴奋而不是焦虑。
+  loadings:
+    D6: 1.0
+  reverse: false
+  discriminates:
+  - agent_dev
+  - bank_tech
+  - soe_tech
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d6_02
+  chapter: followup
+  type: likert7
+  flavor: 转职路上起了一阵风。
+  statement: 我做事习惯先制定详细计划，再严格执行。
+  loadings:
+    D6: 1.0
+  reverse: true
+  discriminates:
+  - qa_sre
+  - backend
+  - security
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d6_03
+  chapter: followup
+  type: likert7
+  flavor: 转职路上起了一阵风。
+  statement: 我喜欢在没有标准答案的问题上探索。
+  loadings:
+    D6: 1.0
+  reverse: false
+  discriminates:
+  - security
+  - qa_sre
+  - research_assistant
+  - phd
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d6_04
+  chapter: followup
+  type: likert7
+  flavor: 转职路上起了一阵风。
+  statement: 严格的规范和检查清单能让我把事情做得更好。
+  loadings:
+    D6: 1.0
+  reverse: true
+  discriminates:
+  - qa_sre
+  - bank_tech
+  - agent_dev
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d6_05
+  chapter: followup
+  type: likert7
+  flavor: 转职路上起了一阵风。
+  statement: 需求经常变化的项目，我也能适应得很好。
+  loadings:
+    D6: 1.0
+  reverse: false
+  discriminates:
+  - agent_dev
+  - soe_tech
+  - civil_service
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d6_06
+  chapter: followup
+  type: likert7
+  flavor: 转职路上起了一阵风。
+  statement: 我喜欢按部就班、一步一个脚印地推进工作。
+  loadings:
+    D6: 1.0
+  reverse: true
+  discriminates:
+  - bank_tech
+  - research_assistant
+  - soe_tech
+  - civil_service
+  core: false
+  modes: *id001
+  author: agent
+- id: p_int_ai
+  chapter: followup
+  type: likert7
+  flavor: 藏宝阁里有一个宝箱轻轻晃动。
+  statement: 我会主动关注最新的大模型论文和开源项目。
+  reverse: false
+  discriminates:
+  - agent_dev
+  - ai_pm
+  - pm
+  - llm_algo
+  core: false
+  interest_loadings:
+    ai: 1.0
+  modes: *id001
+  author: agent
+- id: p_int_systems
+  chapter: followup
+  type: likert7
+  flavor: 藏宝阁里有一个宝箱轻轻晃动。
+  statement: 我对操作系统、网络、分布式系统的原理很感兴趣。
+  reverse: false
+  discriminates:
+  - ai_infra
+  - systems
+  - backend
+  core: false
+  interest_loadings:
+    systems: 1.0
+  modes: *id001
+  author: agent
+- id: p_int_product_web
+  chapter: followup
+  type: likert7
+  flavor: 藏宝阁里有一个宝箱轻轻晃动。
+  statement: 用一个新 App 时，我会琢磨它为什么这样设计。
+  reverse: false
+  discriminates:
+  - pm
+  - ai_pm
+  - frontend
+  - solution_arch
+  core: false
+  interest_loadings:
+    product_web: 1.0
+  modes: *id001
+  author: agent
+- id: p_int_data
+  chapter: followup
+  type: likert7
+  flavor: 藏宝阁里有一个宝箱轻轻晃动。
+  statement: 我喜欢从一堆数据里分析出有价值的结论。
+  reverse: false
+  discriminates:
+  - data_dev
+  - rec_algo
+  core: false
+  interest_loadings:
+    data: 1.0
+  modes: *id001
+  author: agent
+- id: p_int_security
+  chapter: followup
+  type: likert7
+  flavor: 藏宝阁里有一个宝箱轻轻晃动。
+  statement: 看到安全漏洞的分析文章，我会读得津津有味。
+  reverse: false
+  discriminates:
+  - security
+  - systems
+  core: false
+  interest_loadings:
+    security: 1.0
+  modes: *id001
+  author: agent
+- id: p_int_game
+  chapter: followup
+  type: likert7
+  flavor: 藏宝阁里有一个宝箱轻轻晃动。
+  statement: 玩游戏时，我常常好奇它是怎么做出来的。
+  reverse: false
+  discriminates:
+  - gamedev
+  - frontend
+  core: false
+  interest_loadings:
+    game: 1.0
+  modes: *id001
+  author: agent
+- id: p_int_finance
+  chapter: followup
+  type: likert7
+  flavor: 藏宝阁里有一个宝箱轻轻晃动。
+  statement: 我对股票、交易和金融市场的运作方式很感兴趣。
+  reverse: false
+  discriminates:
+  - quant_dev
+  - bank_tech
+  - ai_infra
+  core: false
+  interest_loadings:
+    finance: 1.0
+  modes: *id001
+  author: agent
+- id: p_int_public
+  chapter: followup
+  type: likert7
+  flavor: 藏宝阁里有一个宝箱轻轻晃动。
+  statement: 用技术让公共服务变得更好，对我很有意义。
+  reverse: false
+  discriminates:
+  - civil_service
+  - soe_tech
+  core: false
+  interest_loadings:
+    public: 1.0
+  modes: *id001
+  author: agent
+- id: p_int_research
+  chapter: followup
+  type: likert7
+  flavor: 藏宝阁里有一个宝箱轻轻晃动。
+  statement: 我享受读论文、做研究、写论文的过程。
+  reverse: false
+  discriminates:
+  - phd
+  - research_assistant
+  - industry_researcher
+  - faculty_postdoc
+  - llm_algo
+  core: false
+  interest_loadings:
+    research: 1.0
+  modes: *id001
+  author: agent
+- id: p_sc_01
+  chapter: followup
+  type: scenario
+  flavor: 警钟突然响起。
+  statement: 你的项目上线后出了严重故障，你更想做的是？
+  options:
+  - value: A
+    label: 第一时间定位根因并修复
+    loadings:
+      D4: -0.3
+      D6: -0.3
+  - value: B
+    label: 建立监控和预案，保证不再发生
+    loadings:
+      D6: -0.7
+      D1: -0.3
+  - value: C
+    label: 安抚受影响的用户并协调各方
+    loadings:
+      D3: 0.7
+  - value: D
+    label: 借机重新设计整个系统
+    loadings:
+      D6: 0.5
+      D2: 0.3
+  discriminates:
+  - qa_sre
+  - backend
+  - solution_arch
+  - pm
+  core: false
+  modes: *id001
+  author: agent
+- id: p_sc_02
+  chapter: followup
+  type: scenario
+  flavor: 学院的选课告示更新了。
+  statement: 毕业前只能再选一门课，你会选？
+  options:
+  - value: A
+    label: 高级机器学习理论
+    loadings:
+      D2: -0.6
+    interest_loadings:
+      ai: 0.3
+      research: 0.2
+  - value: B
+    label: 分布式系统实践
+    loadings:
+      D4: -0.4
+    interest_loadings:
+      systems: 0.3
+  - value: C
+    label: 用户体验设计
+    loadings:
+      D4: 0.6
+      D3: 0.3
+    interest_loadings:
+      product_web: 0.3
+  - value: D
+    label: 公共管理导论
+    loadings:
+      D3: 0.4
+      D1: -0.4
+    interest_loadings:
+      public: 0.3
+  discriminates:
+  - llm_algo
+  - ai_infra
+  - ai_pm
+  - civil_service
+  - phd
+  - research_assistant
+  core: false
+  modes: *id001
+  author: agent
+- id: p_sc_03
+  chapter: followup
+  type: scenario
+  flavor: 炼成的魔像没有按预期行动。
+  statement: 一个模型上线后效果不如预期，你更想？
+  options:
+  - value: A
+    label: 去读最新论文，找新方法
+    loadings:
+      D2: -0.6
+  - value: B
+    label: 分析数据和日志，找出问题
+    loadings:
+      D2: 0.2
+    interest_loadings:
+      data: 0.3
+  - value: C
+    label: 优化推理速度和成本
+    loadings:
+      D4: -0.6
+  - value: D
+    label: 和用户聊聊，重新定义需求
+    loadings:
+      D3: 0.6
+      D4: 0.4
+  discriminates:
+  - llm_algo
+  - rec_algo
+  - ai_infra
+  - ai_pm
+  - data_dev
+  - industry_researcher
+  core: false
+  modes: *id001
+  author: agent
+- id: p_sc_04
+  chapter: followup
+  type: scenario
+  flavor: 两封邀请函同时送到了你手上。
+  statement: 如果只能从下面选一个去处，你更倾向？
+  options:
+  - value: A
+    label: 知名研究院，做前沿研究
+    loadings:
+      D2: -0.6
+    interest_loadings:
+      research: 0.3
+  - value: B
+    label: 银行科技部门，稳定而规范
+    loadings:
+      D1: -0.6
+      D6: -0.5
+    interest_loadings:
+      finance: 0.3
+  - value: C
+    label: 离家近的央企，节奏平衡
+    loadings:
+      D1: -0.7
+    interest_loadings:
+      public: 0.2
+  - value: D
+    label: 高校实验室科研助理，先积累再决定
+    loadings:
+      D2: -0.4
+      D1: -0.3
+    interest_loadings:
+      research: 0.3
+  discriminates:
+  - industry_researcher
+  - bank_tech
+  - soe_tech
+  - research_assistant
+  - phd
+  core: false
+  modes: *id001
+  author: agent
+- id: p_sc_05
+  chapter: followup
+  type: scenario
+  flavor: 一位重要的领主请你去议事。
+  statement: 被派去和一位重要客户开会，你最期待的是？
+  options:
+  - value: A
+    label: 了解他的业务痛点
+    loadings:
+      D3: 0.6
+      D4: 0.4
+  - value: B
+    label: 现场演示一套技术方案
+    loadings:
+      D3: 0.5
+      D5: 0.5
+  - value: C
+    label: 搞清楚他系统的技术细节
+    loadings:
+      D3: -0.3
+      D4: -0.4
+  - value: D
+    label: 尽快结束，回去写代码
+    loadings:
+      D3: -0.7
+  discriminates:
+  - solution_arch
+  - pm
+  - backend
+  - agent_dev
+  core: false
+  modes: *id001
+  author: agent

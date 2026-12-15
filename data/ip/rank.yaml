@@ -1,0 +1,15 @@
+id: rank
+role: rec_algo
+name: 寻花蜂 · Rank
+subject: a round fuzzy honeybee with tiny glasses
+pose: hovering and pointing at flowers
+prop: a basket of flowers sorted by size
+main_color: '#EAB308'
+accent_color: '#1F2937'
+catchphrase: 每朵花，都有最适合它的人。
+skills:
+- 精准匹配
+- 召回花海
+- 排序之舞
+persona: 勤快敏锐的小蜜蜂，擅长在花海里为每个人找到最合适的那一朵。
+track_color: '#7C3AED'

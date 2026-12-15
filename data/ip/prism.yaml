@@ -1,0 +1,15 @@
+id: prism
+role: ai_pm
+name: 瞭望狐獴 · Prism
+subject: an attentive meerkat standing tall
+pose: looking into the distance with one paw shading eyes
+prop: a crystal prism splitting light into icons of people
+main_color: '#38BDF8'
+accent_color: '#FDE047'
+catchphrase: 用户真正想要的是……
+skills:
+- 需求洞察
+- 场景折射
+- 跨界翻译
+persona: 敏锐的瞭望者，总在观察人们的需要，再把 AI 的能力折射成解决方案。
+track_color: '#EA580C'

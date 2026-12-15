@@ -1,0 +1,15 @@
+id: query
+role: data_dev
+name: 矿脉松鼠 · Query
+subject: a lively squirrel with a bar-chart shaped tail
+pose: hugging a glowing acorn
+prop: a glowing data acorn and a tiny mining cart
+main_color: '#84CC16'
+accent_color: '#78350F'
+catchphrase: 数据不会说谎，只会沉默。
+skills:
+- 数据囤积
+- 洞察萃取
+- 实时管道
+persona: 机灵的收集者，善于从成堆的数据坚果里找出最有价值的那颗。
+track_color: '#0D9488'

@@ -1,0 +1,51 @@
+id: data_dev
+name: 数据开发与数据分析
+track: C
+track_name: 私企专项技术
+subfields: 数仓、实时计算、数据治理、商业分析
+portrait: 喜欢从数据里找规律，兼顾业务
+ip: query
+trait_target:
+  D1: -0.1
+  D2: 0.4
+  D3: 0.1
+  D4: 0.1
+  D5: 0.0
+  D6: -0.3
+trait_weight:
+  D1: 1.0
+  D2: 1.4
+  D3: 1.0
+  D4: 1.0
+  D5: 1.0
+  D6: 1.4
+interest_weight:
+  data: 1.0
+  finance: 0.3
+gates: []
+feasibility: []
+bonus: []
+tiebreak_priority: 9
+knowledge:
+  summary: 把原始数据变成可信、可用的信息，支撑业务决策。
+  daily_work:
+  - 建设数据仓库与数据管道
+  - 开发报表与分析模型
+  - 回答业务提出的数据问题
+  core_skills:
+  - SQL
+  - 大数据处理框架
+  - 数据建模
+  - 统计与业务分析
+  growth_path:
+  - 数据开发 / 分析师
+  - 资深数据工程师
+  - 数据平台或分析负责人
+  thresholds:
+  - 重视 SQL、数据处理能力与业务理解。
+  starter_quests:
+  - 用公开数据完成一份分析报告
+  - 搭一个小型数据管道
+  - 学习一个主流大数据框架
+  updated_at: 2026-12
+  sources: []

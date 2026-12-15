@@ -1,0 +1,55 @@
+id: solution_arch
+name: 解决方案架构师（技术售前）
+track: D
+track_name: 私企产品与方案
+subfields: 云与 AI 解决方案、客户技术咨询、方案设计
+portrait: 技术广度强，乐于面对客户
+ip: bridge
+trait_target:
+  D1: 0.1
+  D2: 0.8
+  D3: 0.9
+  D4: 0.4
+  D5: 0.8
+  D6: 0.2
+trait_weight:
+  D1: 1.0
+  D2: 1.0
+  D3: 1.4
+  D4: 1.0
+  D5: 1.4
+  D6: 1.0
+interest_weight:
+  systems: 0.4
+  ai: 0.4
+  product_web: 0.4
+gates: []
+feasibility:
+- if: C3 == 'none'
+  factor: 0.9
+  advice: 争取一段面向客户的技术类实习
+bonus: []
+tiebreak_priority: 15
+knowledge:
+  summary: 理解客户的业务难题，设计技术方案并帮助客户落地。
+  daily_work:
+  - 与客户沟通需求
+  - 设计技术方案与演示
+  - 支持项目交付
+  core_skills:
+  - 广泛的技术知识
+  - 方案设计
+  - 表达与演示
+  - 客户沟通
+  growth_path:
+  - 解决方案架构师
+  - 资深架构师
+  - 行业解决方案负责人
+  thresholds:
+  - 重视技术广度、表达能力与客户沟通经验。
+  starter_quests:
+  - 为一个真实场景写一份技术方案
+  - 练习一次十分钟的技术演示
+  - 考一个主流云厂商的入门认证
+  updated_at: 2026-12
+  sources: []

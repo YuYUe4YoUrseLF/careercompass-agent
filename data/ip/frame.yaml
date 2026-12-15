@@ -1,0 +1,15 @@
+id: frame
+role: gamedev
+name: 造梦水獭 · Frame
+subject: a joyful otter
+pose: floating on its back holding a game controller
+prop: floating pixel blocks forming a mini level
+main_color: '#06B6D4'
+accent_color: '#F472B6'
+catchphrase: 先稳住 60 帧。
+skills:
+- 关卡编织
+- 物理引擎
+- 帧率守护
+persona: 快乐的造梦师，把玩耍变成创作，把创意变成可以玩的世界。
+track_color: '#0D9488'

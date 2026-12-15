@@ -1,0 +1,60 @@
+id: industry_researcher
+name: 企业研究院与科研院所研究员
+track: F
+track_name: 学术科研
+subfields: 企业 AI 实验室、研究院、国家科研院所
+portrait: 想做研究，也希望研究接近产业
+ip: insight
+trait_target:
+  D1: 0.2
+  D2: -0.6
+  D3: -0.3
+  D4: -0.1
+  D5: -0.6
+  D6: 0.4
+trait_weight:
+  D1: 1.0
+  D2: 1.4
+  D3: 1.0
+  D4: 1.0
+  D5: 1.4
+  D6: 1.0
+interest_weight:
+  research: 0.8
+  ai: 0.6
+gates: []
+feasibility:
+- if: C1 in ('ug_low', 'ug_high')
+  factor: 0.85
+  advice: 本科阶段先争取研究经历，或考虑继续深造
+- if: C1 == 'master'
+  factor: 0.95
+  advice: 用论文或高质量研究项目证明研究能力
+- if: C2 in ('none', 'project')
+  factor: 0.9
+  advice: 争取产出一篇论文
+bonus: []
+tiebreak_priority: 21
+knowledge:
+  summary: 在企业研究院或科研院所做贴近产业的前沿研究。
+  daily_work:
+  - 跟踪前沿并提出研究问题
+  - 设计实验与原型
+  - 推动研究成果转化
+  core_skills:
+  - 研究能力
+  - 工程实现能力
+  - 论文写作
+  - 跨团队协作
+  growth_path:
+  - 研究员
+  - 资深研究员
+  - 研究方向负责人
+  thresholds:
+  - 招聘更看重研究经历与论文，硕士和博士占比高。
+  starter_quests:
+  - 找一位工业界研究员聊聊工作内容
+  - 把一个研究想法做成可演示的原型
+  - 投稿一篇论文或技术报告
+  updated_at: 2026-12
+  sources: []

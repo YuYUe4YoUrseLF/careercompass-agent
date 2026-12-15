@@ -1,0 +1,58 @@
+id: quant_dev
+name: 量化开发工程师
+track: C
+track_name: 私企专项技术
+subfields: 交易系统、低延迟开发、量化研究支持
+portrait: 数学与工程俱强，追求极致与高回报
+ip: alpha
+trait_target:
+  D1: 0.7
+  D2: 0.1
+  D3: -0.6
+  D4: -0.6
+  D5: -0.5
+  D6: 0.0
+trait_weight:
+  D1: 1.4
+  D2: 1.0
+  D3: 1.0
+  D4: 1.4
+  D5: 1.0
+  D6: 1.0
+interest_weight:
+  finance: 1.0
+  systems: 0.6
+  data: 0.4
+gates: []
+feasibility:
+- if: C4 == 'weak'
+  factor: 0.7
+  advice: 数学与算法是硬门槛，先系统补基础
+- if: C4 == 'ok'
+  factor: 0.85
+  advice: 多刷算法题并参加竞赛
+bonus: []
+tiebreak_priority: 12
+knowledge:
+  summary: 开发高性能交易与研究系统，让策略又快又稳地运行。
+  daily_work:
+  - 开发低延迟交易系统
+  - 搭建回测与研究平台
+  - 优化系统性能与稳定性
+  core_skills:
+  - C++ 与 Python
+  - 算法与数据结构
+  - 概率统计
+  - Linux 与网络性能
+  growth_path:
+  - 量化开发工程师
+  - 资深开发 / 研究员
+  - 技术负责人
+  thresholds:
+  - 重视算法竞赛、数学基础与 C++ 能力。
+  starter_quests:
+  - 实现一个简单的回测框架
+  - 参加算法竞赛并持续刷题
+  - 学习一种低延迟编程技巧
+  updated_at: 2026-12
+  sources: []

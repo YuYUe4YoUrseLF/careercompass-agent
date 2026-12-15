@@ -1,0 +1,15 @@
+id: ledger
+role: bank_tech
+name: 镇账貔貅 · Ledger
+subject: a cute auspicious pixiu creature, original design
+pose: sitting on a large ledger book
+prop: a ledger book with glowing balanced numbers
+main_color: '#CA8A04'
+accent_color: '#065F46'
+catchphrase: 每一分钱都要对得上。
+skills:
+- 账务一致
+- 风控结界
+- 核心守护
+persona: 严谨可靠的守账神兽，对每一笔账都一丝不苟。
+track_color: '#DC2626'

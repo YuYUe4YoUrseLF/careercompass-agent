@@ -1,0 +1,15 @@
+id: insight
+role: industry_researcher
+name: 破晓渡鸦 · Insight
+subject: a clever raven wearing a small explorer scarf
+pose: perched on a stack of papers, head tilted
+prop: a small telescope and a glowing idea crystal
+main_color: '#312E81'
+accent_color: '#C7D2FE'
+catchphrase: 研究要落地，才会发光。
+skills:
+- 前沿侦察
+- 原型验证
+- 产研贯通
+persona: 聪明的侦察者，既能看见远方的前沿，也懂得把发现带回现实。
+track_color: '#3730A3'

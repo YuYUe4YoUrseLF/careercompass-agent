@@ -1,0 +1,55 @@
+id: faculty_postdoc
+name: 高校教职与博士后
+track: F
+track_name: 学术科研
+subfields: 博士后、高校讲师与研究员
+portrait: 志在学术生涯，喜欢教学与带学生
+ip: professor
+trait_target:
+  D1: -0.3
+  D2: -0.9
+  D3: 0.2
+  D4: -0.2
+  D5: -0.8
+  D6: 0.1
+trait_weight:
+  D1: 1.0
+  D2: 1.4
+  D3: 1.4
+  D4: 1.0
+  D5: 1.0
+  D6: 1.0
+interest_weight:
+  research: 1.0
+gates:
+- if: C1 != 'phd'
+  reason: 仅对博士在读开放
+feasibility:
+- if: C2 in ('none', 'project')
+  factor: 0.8
+  advice: 学术岗位高度看重代表性成果，优先产出论文
+bonus: []
+tiebreak_priority: 22
+knowledge:
+  summary: 在高校做研究、教书育人，带领团队开拓学术方向。
+  daily_work:
+  - 开展科研与申请项目
+  - 授课与指导学生
+  - 学术服务与交流
+  core_skills:
+  - 独立研究能力
+  - 论文与项目申请写作
+  - 教学表达
+  - 团队指导
+  growth_path:
+  - 博士后
+  - 讲师 / 助理教授
+  - 副教授 / 教授
+  thresholds:
+  - 重视研究成果与导师匹配，以目标院校要求为准。
+  starter_quests:
+  - 梳理自己的代表性成果与研究叙事
+  - 了解目标院校的人才招聘要求
+  - 尝试一次课程助教或学术报告
+  updated_at: 2026-12
+  sources: []

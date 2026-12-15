@@ -1,0 +1,61 @@
+id: phd
+name: 继续读博深造
+track: F
+track_name: 学术科研
+subfields: 国内外博士项目，计算机及交叉方向
+portrait: 原理驱动，能忍受慢反馈，追求学术影响
+ip: paper
+trait_target:
+  D1: -0.1
+  D2: -0.9
+  D3: -0.5
+  D4: -0.2
+  D5: -0.8
+  D6: 0.3
+trait_weight:
+  D1: 1.0
+  D2: 1.4
+  D3: 1.0
+  D4: 1.0
+  D5: 1.4
+  D6: 1.0
+interest_weight:
+  research: 1.0
+  ai: 0.3
+gates:
+- if: C6 in ('never', 'in_phd') or C1 == 'phd'
+  reason: 不考虑读博或已在读博
+feasibility:
+- if: C2 == 'none'
+  factor: 0.9
+  advice: 尽快加入实验室，体验真实的科研节奏
+- if: C4 == 'weak'
+  factor: 0.8
+  advice: 补齐数学基础
+bonus:
+- if: C6 == 'decided'
+  value: 0.05
+tiebreak_priority: 19
+knowledge:
+  summary: 用数年时间在一个方向上做出原创研究，成为该领域的专家。
+  daily_work:
+  - 阅读文献与提出问题
+  - 设计实验与理论分析
+  - 撰写论文与学术交流
+  core_skills:
+  - 数学与专业基础
+  - 文献阅读与写作
+  - 实验设计
+  - 持续专注
+  growth_path:
+  - 博士生
+  - 博士后 / 研究员
+  - 教职或工业界研究岗
+  thresholds:
+  - 重视研究成果与导师匹配，以目标院校要求为准。
+  starter_quests:
+  - 和一位目标导师的学生聊聊真实的读博生活
+  - 完成一个小课题并写成报告
+  - 精读目标方向近两年的代表论文
+  updated_at: 2026-12
+  sources: []
