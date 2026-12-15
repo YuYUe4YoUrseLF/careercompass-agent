@@ -122,7 +122,7 @@ function QuestInner() {
 
       <AnimatePresence mode="wait">
         {interlude ? (
-          <motion.section key={`i-${interlude.title}`} {...motionProps} className="sticker mt-10 grid gap-6 p-8 text-center">
+          <motion.section key={`i-${question.id}`} {...motionProps} className="sticker mt-10 grid gap-6 p-8 text-center">
             <h1 className="display text-4xl">{interlude.title}</h1>
             <Ping>{interlude.text}</Ping>
             <button type="button" autoFocus className="btn btn-gold mx-auto" onClick={() => setInterlude(null)}>

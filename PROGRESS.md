@@ -1,16 +1,16 @@
 # PROGRESS
 能力自检：shell ✅ / 网络（pip、npm 镜像）✅ / LLM Key ❌ / 生图 ❌ / 浏览器（本机 google-chrome）✅
-当前 Phase：P5 Web 前端
+当前 Phase：P6 IP 资产管线 / P7 评测
 
 ## 已完成
 - [x] P0 初始化
 - [x] P1 数据层 —— 验收报告 /home/claude/reviews/P1.md，已全部处理
 - [x] P2 计分引擎 —— 验收报告 /home/claude/reviews/P2.md（结论「不通过」的原因：旧提交上 gamedev 校准 10.05%）。已调参并重跑全量校准，结果见 `evals/reports/calibration-*.md`；变异体问题已用独立 oracle 测试覆盖
 - [x] P3 LLM 层、LangGraph、命令行 —— 验收报告 /home/claude/reviews/P3.md，13 项重要问题已修复（见 DECISIONS.md）
-- [x] P4 API 与 MCP —— 验收进行中
+- [x] P4 API 与 MCP —— 验收报告 /home/claude/reviews/P4.md，已修复（见 DECISIONS.md）
 
 ## 进行中
-- [ ] P5 Web 前端
+- [x] P5 Web 前端 —— Playwright E2E（390×844）通过；验收进行中
 
 ## 阻塞
 - （无）

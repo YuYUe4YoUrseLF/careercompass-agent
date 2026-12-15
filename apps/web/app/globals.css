@@ -31,6 +31,7 @@ body {
   background-size: 28px 28px;
 }
 
+@layer components {
 /* sticker / trading-card surface: ink outline + hard offset shadow */
 .sticker {
   background: #fffaf0;
@@ -65,6 +66,8 @@ body {
   cursor: not-allowed;
 }
 
+}
+
 :focus-visible {
   outline: 3px solid var(--color-gold);
   outline-offset: 3px;
@@ -80,6 +83,7 @@ body {
   font-weight: 400;
 }
 
+@layer components {
 /* report markdown */
 .report h2 {
   font-family: var(--font-display);
@@ -100,6 +104,8 @@ body {
 }
 .report strong {
   color: var(--color-ink);
+}
+
 }
 
 @media (prefers-reduced-motion: reduce) {
