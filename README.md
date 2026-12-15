@@ -118,6 +118,18 @@ python evals/run_eval.py --offline                 # 不需要 Key
 python evals/run_eval.py --all --max-usd 6         # 合成人格、重测、报告忠实度、注入防御
 ```
 
+## 端到端测试
+
+先按「快速开始」启动后端（:8000）和前端（:3000），然后：
+
+```bash
+cd apps/web
+pnpm exec playwright install chromium   # 或设置 PLAYWRIGHT_CHROME=/path/to/chrome 使用本机 Chrome
+pnpm test:e2e
+```
+
+测试以 390×844 手机视口完成一次完整的标准试炼，检查结果页、海报下载和职业图鉴。
+
 ## 项目结构
 
 ```text
