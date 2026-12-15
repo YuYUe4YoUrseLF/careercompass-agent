@@ -5,6 +5,10 @@ from pathlib import Path
 
 import yaml
 
+if len(sys.argv) != 2 or sys.argv[1].startswith("-"):
+    sys.exit(
+        f"usage: python scripts/datagen/{Path(__file__).name} <output folder>   (writes YAML files there, overwriting existing ones)"
+    )
 OUT = Path(sys.argv[1])
 ALL = ["quick", "standard", "deep"]
 STD = ["standard", "deep"]

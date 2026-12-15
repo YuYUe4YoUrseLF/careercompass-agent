@@ -64,23 +64,20 @@ export default function ClassesPage() {
               <h2 id={`t-${list[0].track}`} className="headline mb-5 text-[24px]">
                 <TrackLabel name={track} color={list[0].track_color} />
               </h2>
-              <ul className="grid grid-flow-row-dense items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {list.map((c) => {
-                  const k = c.knowledge;
                   const isOpen = open === c.id;
                   return (
-                    <li
-                      key={c.id}
-                      id={c.id}
-                      className={`scroll-mt-20 rounded-[18px] bg-white ${isOpen ? "sm:col-span-2 lg:col-span-3" : ""}`}
-                    >
+                    <li key={c.id} id={c.id} className="scroll-mt-20">
                       <button
                         type="button"
                         data-card
                         aria-expanded={isOpen}
-                        aria-controls={`k-${c.id}`}
+                        aria-controls={`k-${list[0].track}`}
                         onClick={() => setOpen(isOpen ? null : c.id)}
-                        className="flex w-full items-start gap-4 rounded-[18px] p-5 text-left"
+                        className={`flex w-full items-start gap-4 rounded-[18px] bg-white p-5 text-left ring-accent transition-shadow ${
+                          isOpen ? "ring-2" : ""
+                        }`}
                       >
                         <Token glyph={c.ip.glyph} color={c.ip.main_color} art={c.ip.art} size={48} label={c.ip.name} />
                         <span className="min-w-0 flex-1">
@@ -91,29 +88,38 @@ export default function ClassesPage() {
                           ›
                         </span>
                       </button>
-                      {isOpen && (
-                        <div id={`k-${c.id}`} className="grid gap-x-12 border-t border-line/60 px-5 pb-6 pt-1 lg:grid-cols-2">
-                          <div>
-                            <p className="mt-5">{k.summary}</p>
-                            <Section title="日常工作" items={k.daily_work} />
-                            <Section title="核心技能" items={k.core_skills} />
-                          </div>
-                          <div>
-                            <Section title="成长路径" items={k.growth_path} />
-                            <Section title="门槛提示" items={k.thresholds} />
-                            <Section title="入门任务" items={k.starter_quests} />
-                            <p className="mt-5 text-[14px] text-ink-2">
-                              代表形象：{c.ip.name}「{c.ip.catchphrase}」
-                              <br />
-                              资料更新：{k.updated_at}，以官方公告和招聘要求为准
-                            </p>
-                          </div>
-                        </div>
-                      )}
                     </li>
                   );
                 })}
               </ul>
+              {/* details open below the track's cards, so no card moves under the pointer or the keyboard focus */}
+              <div id={`k-${list[0].track}`} aria-live="polite">
+                {list
+                  .filter((c) => c.id === open)
+                  .map((c) => {
+                    const k = c.knowledge;
+                    return (
+                      <div key={c.id} className="mt-4 grid gap-x-12 rounded-[18px] bg-white px-6 pb-6 pt-1 lg:grid-cols-2">
+                        <div>
+                          <h3 className="mt-5 text-[19px] font-semibold tracking-tight">{c.name}</h3>
+                          <p className="mt-2">{k.summary}</p>
+                          <Section title="日常工作" items={k.daily_work} />
+                          <Section title="核心技能" items={k.core_skills} />
+                        </div>
+                        <div>
+                          <Section title="成长路径" items={k.growth_path} />
+                          <Section title="门槛提示" items={k.thresholds} />
+                          <Section title="入门任务" items={k.starter_quests} />
+                          <p className="mt-5 text-[14px] text-ink-2">
+                            代表形象：{c.ip.name}「{c.ip.catchphrase}」
+                            <br />
+                            资料更新：{k.updated_at}，以官方公告和招聘要求为准
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
             </section>
           ))}
         </div>

@@ -279,7 +279,7 @@ def back_cmd(session_id: str, offline: Annotated[bool, typer.Option()] = False) 
     with store.session_lock(session_id):
         s = store.load(session_id)
         if s is None or s.done:
-            _emit({"type": "error", "message": f"{NOT_FOUND}或{FINISHED}"})
+            _emit({"type": "error", "message": NOT_FOUND if s is None else FINISHED})
             raise typer.Exit(1)
         s = go_back(s, rt)
         store.update_existing(s)

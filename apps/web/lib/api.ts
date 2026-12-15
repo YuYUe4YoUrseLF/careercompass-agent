@@ -30,7 +30,6 @@ export type Result = {
     name: string;
     glyph: string;
     catchphrase: string;
-    skills: string[];
     abilities: string[];
     main_color: string;
     accent_color: string;
@@ -78,7 +77,7 @@ export type ClassInfo = {
     updated_at: string;
     sources: string[];
   };
-  ip: { id: string; name: string; glyph: string; catchphrase: string; skills: string[]; main_color: string; art: string | null };
+  ip: { id: string; name: string; glyph: string; catchphrase: string; main_color: string; art: string | null };
 };
 
 export class ApiError extends Error {

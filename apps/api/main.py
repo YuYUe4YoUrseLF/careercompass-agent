@@ -275,7 +275,6 @@ def classes() -> dict:
                     "name": ip.name,
                     "glyph": ip.glyph,
                     "catchphrase": ip.catchphrase,
-                    "skills": ip.skills,
                     "main_color": ip.main_color,
                     "accent_color": ip.accent_color,
                     "art": art_url(ip.id),

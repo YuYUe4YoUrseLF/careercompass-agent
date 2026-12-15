@@ -1,6 +1,6 @@
 # PROGRESS
 能力自检：shell ✅ / 网络（pip、npm 镜像）✅ / LLM Key ❌ / 生图 ❌ / 浏览器（本机 google-chrome）✅
-当前 Phase：按用户要求改名「职向 CareerCompass」、换成职业规划主题、界面改为苹果式简约风格；修复最终复验 N1–N10；等待新一轮验收（/home/claude/reviews/REDESIGN.md）
+当前 Phase：按用户要求改名「职向 CareerCompass」、换成职业规划主题、界面改为苹果式简约风格；修复最终复验 N1–N10；新一轮验收 REDESIGN.md 与复验 RECHECK.md 的问题均已修复
 
 ## 已完成（每个阶段都由独立的验收智能体检查，报告在 /home/claude/reviews/）
 - [x] P0 初始化 —— `7f2d1ea`
