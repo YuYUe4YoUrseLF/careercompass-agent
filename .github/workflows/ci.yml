@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    env:
+      CAREERQUEST_TRACE: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CJK fonts (poster tests)
+        run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+      - name: Install
+        run: uv venv && uv pip install -e ".[dev,eval]"
+      - name: Lint
+        run: .venv/bin/ruff check . && .venv/bin/ruff format --check .
+      - name: Validate data
+        run: .venv/bin/python -m careerquest.kb validate
+      - name: Unit, property and API tests
+        run: .venv/bin/pytest -q -m "not slow"
+      - name: MCP smoke test
+        run: .venv/bin/python scripts/mcp_smoke.py --mode quick --seed 1
+      - name: Offline evaluation (quick)
+        run: .venv/bin/python evals/run_eval.py --offline --quick
+      - name: Assets
+        run: .venv/bin/python scripts/check_assets.py
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [python, web]
+    env:
+      CAREERQUEST_TRACE: "0"
+      CAREERQUEST_DB: /tmp/e2e.sqlite3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+      - run: uv venv && uv pip install -e .
+      - name: Start API
+        run: (.venv/bin/uvicorn apps.api.main:app --port 8000 &) && sleep 5 && curl -fsS localhost:8000/api/health
+      - name: Build and start web
+        working-directory: apps/web
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          (pnpm start &) && sleep 5
+      - name: Playwright
+        working-directory: apps/web
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm test:e2e

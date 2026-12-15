@@ -249,3 +249,29 @@ def test_cli_classes_and_validate():
     r = CliRunner().invoke(app, ["classes"])
     assert r.exit_code == 0 and "八爪调度师" in r.output
     assert CliRunner().invoke(app, ["validate"]).exit_code == 0
+
+
+def test_cli_step_commands(tmp_path, monkeypatch):
+    """Stateless start/answer/back/result commands used by the Agent Skill."""
+    monkeypatch.setenv("CAREERQUEST_DB", str(tmp_path / "steps.sqlite3"))
+    runner = CliRunner()
+    ev = json.loads(runner.invoke(app, ["start", "--mode", "quick", "--offline"]).output)
+    sid = ev["session_id"]
+    bad = runner.invoke(app, ["answer", sid, "zz", "1", "--offline"])
+    assert bad.exit_code == 1 and json.loads(bad.output)["type"] == "error"
+    pol = random_policy(random.Random(3))
+    answers = []
+    for _ in range(60):
+        if ev["type"] == "result":
+            break
+        q = ev["payload"]["question"] if ev["type"] == "transition" else ev["payload"]
+        val = pol(KB.questions.get(q["id"]), q["id"], answers)
+        from careerquest.scoring.types import Answer
+
+        answers.append(Answer(question_id=q["id"], value=val))
+        r = runner.invoke(app, ["answer", "--offline", sid, q["id"], "--", json.dumps(val, ensure_ascii=False)])
+        assert r.exit_code == 0, r.output
+        ev = json.loads(r.output)
+    assert ev["type"] == "result" and ev["payload"]["report_md"]
+    res = json.loads(runner.invoke(app, ["result", sid, "--offline"]).output)
+    assert res["payload"]["role"]["id"] == ev["payload"]["role"]["id"]

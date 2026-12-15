@@ -1,0 +1,10 @@
+.venv
+.git
+apps/web
+data/runtime
+evals/personas/*.jsonl
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.hypothesis
+.env

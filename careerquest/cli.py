@@ -196,6 +196,96 @@ def _play_json(mode: str, rt: Runtime) -> None:
             out.flush()
 
 
+# ----------------------------------------------------------------------------- stateless step commands
+def _emit(obj: dict) -> None:
+    sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
+
+
+def _step_event(state, rt: Runtime) -> dict:
+    ev = event(state, rt)
+    if state.done:
+        ev["payload"]["report_md"] = state.report_md
+    return {"session_id": state.session_id, **ev}
+
+
+@app.command()
+def start(
+    mode: Annotated[str, typer.Option(help="quick | standard | deep")] = "standard",
+    offline: Annotated[bool, typer.Option(help="不调用大模型")] = False,
+) -> None:
+    """（供 Agent 调用）开始一次测评，输出第一个事件的 JSON。会话保存在本地 SQLite。"""
+    from careerquest import store
+
+    if mode not in ("quick", "standard", "deep"):
+        _emit({"type": "error", "message": "mode must be quick, standard or deep"})
+        raise typer.Exit(2)
+    rt = _runtime(offline)
+    s = new_session(mode, rt)  # type: ignore[arg-type]
+    store.save(s)
+    _emit(_step_event(s, rt))
+
+
+@app.command()
+def answer(
+    session_id: str,
+    question_id: str,
+    value: Annotated[str, typer.Argument(help="JSON 值：整数、字符串（加引号）或字符串列表")],
+    offline: Annotated[bool, typer.Option(help="不调用大模型")] = False,
+) -> None:
+    """（供 Agent 调用）提交一个答案，输出下一个事件的 JSON。
+
+    值为负数时用 ``--`` 分隔：``careerquest answer SID g1 -- -2``。
+    """
+    from careerquest import store
+
+    rt = _runtime(offline)
+    with store.session_lock(session_id):
+        s = store.load(session_id)
+        if s is None:
+            _emit({"type": "error", "message": "session not found"})
+            raise typer.Exit(1)
+        try:
+            parsed = json.loads(value)
+        except ValueError:
+            parsed = value  # allow bare option values such as master
+        try:
+            s = submit(s, question_id, parsed, rt)
+        except AnswerError as e:
+            _emit({"type": "error", "message": str(e)[:200], "current": _step_event(s, rt)})
+            raise typer.Exit(1) from e
+        store.update_existing(s)
+    _emit(_step_event(s, rt))
+
+
+@app.command("back")
+def back_cmd(session_id: str, offline: Annotated[bool, typer.Option()] = False) -> None:
+    """（供 Agent 调用）返回上一题。"""
+    from careerquest import store
+
+    rt = _runtime(offline)
+    with store.session_lock(session_id):
+        s = store.load(session_id)
+        if s is None or s.done:
+            _emit({"type": "error", "message": "session not found or already finished"})
+            raise typer.Exit(1)
+        s = go_back(s, rt)
+        store.update_existing(s)
+    _emit(_step_event(s, rt))
+
+
+@app.command()
+def result(session_id: str, offline: Annotated[bool, typer.Option()] = False) -> None:
+    """（供 Agent 调用）输出已完成测评的结果与报告。"""
+    from careerquest import store
+
+    rt = _runtime(offline)
+    s = store.load(session_id)
+    if s is None or not s.done:
+        _emit({"type": "error", "message": "session not found or not finished"})
+        raise typer.Exit(1)
+    _emit(_step_event(s, rt))
+
+
 @app.command()
 def classes() -> None:
     """列出 22 个职业与对应 IP。"""
