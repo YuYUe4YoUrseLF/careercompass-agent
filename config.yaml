@@ -1,0 +1,21 @@
+scoring:
+  alpha: 0.6
+  beta: 0.6
+  epsilon: 0.03
+  max_followups: {quick: 3, standard: 6, deep: 6}
+  max_clarifications: 2
+  open_delta_cap: 0.15
+  rank_weights: [1.0, 0.7, 0.4]
+  feasibility_floor: 0.6
+  bonus_cap: 0.05
+  discriminates_boost: 1.2
+llm:
+  enabled_if_key: true
+  temperature: {narrator: 0.8, parser: 0.0, report: 0.7}
+  max_tokens: {narrator: 600, parser: 500, report: 1600}
+  max_retries: 2
+  timeout_s: 30
+budget:
+  per_session_usd: 0.05
+  daily_usd: 3.0
+  rate_limit_per_ip_per_hour: 10
