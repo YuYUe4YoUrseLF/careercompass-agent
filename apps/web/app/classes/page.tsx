@@ -64,7 +64,7 @@ export default function ClassesPage() {
               <h2 id={`t-${list[0].track}`} className="headline mb-5 text-[24px]">
                 <TrackLabel name={track} color={list[0].track_color} />
               </h2>
-              <ul className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid grid-flow-row-dense items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {list.map((c) => {
                   const k = c.knowledge;
                   const isOpen = open === c.id;

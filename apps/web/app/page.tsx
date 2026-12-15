@@ -71,8 +71,8 @@ export default function Home() {
         </div>
         <p className="mt-4 text-[14px] text-ink-2">标准版约 8 分钟；快速版约 3 分钟，结果更粗略</p>
         <div className="mt-2 flex flex-col items-center text-[14px]">
-          <Link href="/quest?mode=deep" className="link">
-            深度版：比标准版多两道开放题（需要服务器配置大模型）
+          <Link href="/quest?mode=deep" className="link text-balance text-center">
+            深度版：多两道开放题，需要配置大模型
           </Link>
           {resumeId && (
             <Link href="/quest?resume=1" className="link">

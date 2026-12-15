@@ -41,16 +41,16 @@ DIMENSION_LABELS: dict[str, tuple[str, str, str]] = {
     "D6": ("序·变", "秩序", "变化"),
 }
 
-INTEREST_LABELS: dict[str, tuple[str, str]] = {
-    "ai": ("AI 与大模型", "会思考的水晶"),
-    "systems": ("系统与性能", "齿轮心脏"),
-    "product_web": ("产品与用户体验", "彩绘画布"),
-    "data": ("数据与商业分析", "数据矿石"),
-    "security": ("安全与攻防", "加密之锁"),
-    "game": ("游戏与图形", "游戏卡带"),
-    "finance": ("金融与交易", "金色算盘"),
-    "public": ("公共事务与社会价值", "官府印章"),
-    "research": ("学术研究", "古老卷轴"),
+INTEREST_LABELS: dict[str, tuple[str, str]] = {  # (name, label in the field-ranking question)
+    "ai": ("AI 与大模型", "人工智能与大模型"),
+    "systems": ("系统与性能", "系统与基础设施"),
+    "product_web": ("产品与用户体验", "产品、交互与前端"),
+    "data": ("数据与商业分析", "数据与分析"),
+    "security": ("安全与攻防", "网络安全"),
+    "game": ("游戏与图形", "游戏"),
+    "finance": ("金融与交易", "金融科技"),
+    "public": ("公共事务与社会价值", "公共服务与政务"),
+    "research": ("学术研究", "学术研究"),
 }
 
 TRACKS: dict[str, dict[str, str]] = {

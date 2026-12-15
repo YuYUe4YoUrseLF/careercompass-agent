@@ -411,7 +411,7 @@ def compose_report_text(state: SessionState, rt: Runtime) -> Iterator[str]:
         role_name=role.name,
         updated_at=role.knowledge.updated_at,
         role_card=role.knowledge.model_dump(exclude={"sources"}),
-        skills="；".join(f"{s}（{a}）" for s, a in zip(ip.skills, ip.abilities, strict=True)),
+        skills="；".join(dict.fromkeys([*ip.abilities, *role.knowledge.core_skills])),
         conditions_summary=f"{DEGREE_LABELS.get(c1, '未知')}；"
         + "；".join(f"{k}={v}" for k, v in cond.items()),
         trait_scores={d: round(v, 2) for d, v in state.trait_scores.items()},

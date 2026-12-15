@@ -51,7 +51,7 @@ def _ask(ev: dict) -> object:
             )
         )
     prog = ev["progress"]
-    console.print(f"[dim]经验值 {prog['answered']}/{prog['total_estimate']}  ·  输入 b 返回上一题[/dim]")
+    console.print(f"[dim]进度 {prog['answered']}/{prog['total_estimate']}  ·  输入 b 返回上一题[/dim]")
     if p.get("flavor"):
         console.print(f"[italic grey50]{p['flavor']}[/italic grey50]")
     console.print(f"[bold]{p['statement']}[/bold]")
@@ -294,7 +294,7 @@ def result(session_id: str, offline: Annotated[bool, typer.Option()] = False) ->
     rt = _runtime(offline)
     s = store.load(session_id)
     if s is None or not s.done:
-        _emit({"type": "error", "message": f"{NOT_FOUND}或{NOT_FINISHED}"})
+        _emit({"type": "error", "message": NOT_FOUND if s is None else NOT_FINISHED})
         raise typer.Exit(1)
     _emit(_step_event(s, rt))
 

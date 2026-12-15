@@ -11,9 +11,9 @@ import { api, savedSession, type Result } from "@/lib/api";
 
 function Stat({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
   return (
-    <div>
-      <dd className={`text-[28px] font-semibold tracking-tight sm:text-[34px] ${mono ? "tabular-nums" : ""}`}>{value}</dd>
+    <div className="flex flex-col-reverse">
       <dt className="mt-1 text-[14px] text-ink-2">{label}</dt>
+      <dd className={`text-[28px] font-semibold tracking-tight sm:text-[34px] ${mono ? "tabular-nums" : ""}`}>{value}</dd>
     </div>
   );
 }
@@ -196,11 +196,11 @@ export default function ResultPage() {
         </div>
       </section>
 
-      <section aria-label="方向报告" className="mx-auto max-w-[44rem] px-5 py-16 sm:py-20">
+      <section aria-label="方向报告" className="mx-auto max-w-3xl px-5 py-16 sm:py-20">
         <Report sessionId={id} />
       </section>
 
-      <section className="mx-auto max-w-[44rem] px-5 pb-20">
+      <section className="mx-auto max-w-3xl px-5 pb-20">
         <details className="group border-t border-line/70 pt-4">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-medium">
             Agent 的决策记录
@@ -221,7 +221,6 @@ export default function ResultPage() {
         </details>
 
         <div className="mt-10 border-t border-line/70 pt-6 text-[14px] text-ink-2">
-          <p>{r.disclaimer}</p>
           {!confirmDelete ? (
             <button ref={deleteButton} type="button" className="link" onClick={() => setConfirmDelete(true)}>
               删除我的答题记录
@@ -232,7 +231,7 @@ export default function ResultPage() {
               <button ref={confirmButton} type="button" className="btn btn-secondary text-alert" onClick={remove}>
                 确认删除
               </button>
-              <button type="button" className="link" onClick={() => setConfirmDelete(false)}>
+              <button type="button" className="link min-w-11 justify-center px-2" onClick={() => setConfirmDelete(false)}>
                 取消
               </button>
             </div>

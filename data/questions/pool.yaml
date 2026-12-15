@@ -274,7 +274,7 @@
   chapter: followup
   type: likert7
   flavor: ''
-  statement: 一天里如果有太多沟通，我会觉得很累。
+  statement: 沟通少一些、能整块专注的日子，我的状态最好。
   loadings:
     D3: 1.0
   reverse: true
@@ -860,7 +860,7 @@
       D3: -0.3
       D4: -0.4
   - value: D
-    label: 早点结束，回去专心写代码
+    label: 把需求带回去，专心把方案做扎实
     loadings:
       D3: -0.7
   discriminates:

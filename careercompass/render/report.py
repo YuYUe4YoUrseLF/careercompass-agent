@@ -88,9 +88,9 @@ def weak_dimensions(u: dict[str, float], role: Role, n: int = 2) -> list[str]:
         need = pos if t > 0 else neg
         if x * t <= 0:
             you = pos if x > 0 else neg if x < 0 else "中间"
-            text = f"「{name}」：这个职业更常需要{need}，而你目前更偏向{you}，可以有意识地多积累相关经历"
+            text = f"「{neg}与{pos}」：这个职业更常需要{need}，而你目前更偏向{you}，可以有意识地多积累相关经历"
         elif abs(x) < abs(t) - MIN_TARGET:
-            text = f"「{name}」：你和这个职业都偏向{need}，但这个职业对此要求更高，值得继续加强"
+            text = f"「{neg}与{pos}」：你和这个职业都偏向{need}，但这个职业对此要求更高，值得继续加强"
         else:
             continue
         gaps.append((role.trait_weight[d] * abs(t - x), d, text))
@@ -129,7 +129,7 @@ def offline_report(
         ip=ip,
         gene_code=gene_code,
         evidence=evidence,
-        skills=list(zip(ip.skills, ip.abilities, strict=True)),
+        skills=list(dict.fromkeys([*ip.abilities, *role.knowledge.core_skills]))[:4],
         weak=weak_dimensions(u, role),
         quests=list(dict.fromkeys(quests))[:5],
         disclaimer=DISCLAIMER,

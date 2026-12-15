@@ -1,6 +1,6 @@
 ---
 name: careercompass
-description: Run the CareerCompass (职向) career-direction assessment for a computer-science student (bachelor, master or PhD) in Chinese, one question at a time, and present the single resulting career direction with its report. Use when the user asks which CS job direction suits them, wants a 求职方向 / 职业方向 测评, or mentions 码途转职所 or CareerCompass.
+description: Run the CareerCompass (职向) career-direction assessment for a computer-science student (bachelor, master or PhD) in Chinese, one question at a time, and present the single resulting career direction with its report. Use when the user asks which CS job direction suits them, wants a 求职方向 / 职业方向 测评, or mentions 职向 or CareerCompass.
 ---
 
 # 职向 CareerCompass 职业方向测评

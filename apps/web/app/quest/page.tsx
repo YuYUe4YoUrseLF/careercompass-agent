@@ -188,9 +188,12 @@ function QuestInner() {
         <h1 className="headline text-[28px]">暂时无法开始</h1>
         <p className="mt-3 text-ink-2">{error}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <button type="button" className="btn btn-primary" onClick={() => location.reload()}>
-            重试
-          </button>
+          {/* retrying only helps when the server was unreachable or busy, not for a bad request */}
+          {!error.includes("参数不正确") && (
+            <button type="button" className="btn btn-primary" onClick={() => location.reload()}>
+              重试
+            </button>
+          )}
           <Link href="/" className="btn btn-secondary">
             回到首页
           </Link>
@@ -218,7 +221,7 @@ function QuestInner() {
       <div className="pt-3">
         <ProgressLine value={prog.answered} max={prog.total_estimate} />
         <div className="mt-1 flex items-center justify-between text-[14px]">
-          <button type="button" className="link" onClick={back} disabled={busy || prog.answered === 0}>
+          <button type="button" className="link min-w-11 pr-2" onClick={back} disabled={busy || prog.answered === 0}>
             上一题
           </button>
           <span className="text-ink-2">{prog.chapter_name}</span>

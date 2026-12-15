@@ -10,7 +10,7 @@
   --color-line: #d2d2d7;
   --color-fill: #e8e8ed;
   --color-accent: #0071e3;
-  --color-accent-hover: #0077ed;
+  --color-accent-hover: #0066cc; /* darker on hover keeps white text >= 4.5:1 */
   --color-accent-soft: #e8f1fc;
   --color-link: #0066cc; /* links: >= 4.5:1 on white and on mist */
   --color-alert: #c4291c;
