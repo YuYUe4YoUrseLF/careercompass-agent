@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Ping } from "@/components/Ping";
 import { Token } from "@/components/Token";
+import { TrackLabel } from "@/components/TrackLabel";
 import { api, savedSession, type ClassInfo } from "@/lib/api";
 
 const MODES = [
@@ -16,9 +17,11 @@ export default function Home() {
   const [classes, setClasses] = useState<ClassInfo[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [resumeId, setResumeId] = useState<string | null>(null);
+  const [deleted, setDeleted] = useState(false);
 
   useEffect(() => {
     setResumeId(savedSession.get());
+    setDeleted(new URLSearchParams(window.location.search).get("deleted") === "1");
     api
       .classes()
       .then((r) => setClasses(r.classes))
@@ -37,6 +40,11 @@ export default function Home() {
   return (
     <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-start">
       <section className="grid gap-7 pt-4">
+        {deleted && (
+          <p role="status" className="rounded-xl border-2 border-ink bg-paper-deep px-3 py-2 text-sm">
+            你的答题记录和结果已经删除。
+          </p>
+        )}
         <Ping>转职季到了，冒险者。回答一些问题，我来帮你找到最适合的转职方向。本科、硕士、博士都可以来。</Ping>
         <h1 className="display text-5xl leading-tight sm:text-6xl">
           码途转职所
@@ -54,23 +62,23 @@ export default function Home() {
             >
               <span>
                 <span className="display block text-2xl">{m.title}</span>
-                <span className="text-sm text-ink-soft">{m.note}</span>
+                <span className={`text-sm ${m.primary ? "text-ink" : "text-ink-soft"}`}>{m.note}</span>
               </span>
-              <span className="pixel shrink-0 text-sm">{m.time}</span>
+              <span className="shrink-0 text-sm font-semibold">{m.time}</span>
             </Link>
           ))}
           {resumeId && (
-            <Link href="/quest?resume=1" className="text-center text-sm underline">
+            <Link href="/quest?resume=1" className="link justify-center text-sm">
               继续上次没答完的试炼
             </Link>
           )}
         </div>
-        <p className="text-sm leading-relaxed text-ink-soft">
-          结果仅供参考，不构成职业建议。答题记录只用于生成你的结果，可以在结果页一键删除。
-          <Link href="/about" className="ml-1 underline">
+        <div className="text-sm leading-relaxed text-ink-soft">
+          <p>结果仅供参考，不构成职业建议。答题记录只用于生成你的结果，可以在结果页一键删除。</p>
+          <Link href="/about" className="link -ml-1 text-ink">
             了解测评方法
           </Link>
-        </p>
+        </div>
       </section>
 
       <section aria-labelledby="codex" className="sticker p-5">
@@ -78,7 +86,7 @@ export default function Home() {
           <h2 id="codex" className="display text-2xl">
             22 种转职方向
           </h2>
-          <Link href="/classes" className="text-sm underline">
+          <Link href="/classes" className="link text-sm">
             查看图鉴
           </Link>
         </div>
@@ -87,13 +95,15 @@ export default function Home() {
         <div className="mt-4 grid gap-4">
           {tracks.map(([name, list]) => (
             <div key={name}>
-              <h3 className="mb-2 text-sm font-semibold" style={{ color: list[0].track_color }}>
-                {name}
+              <h3 className="mb-2 text-sm font-semibold">
+                <TrackLabel name={name} color={list[0].track_color} />
               </h3>
               <ul className="flex flex-wrap gap-2">
                 {list.map((c) => (
-                  <li key={c.id} title={`${c.name}：${c.ip.name}`}>
-                    <Token glyph={c.ip.glyph} color={c.ip.main_color} art={c.ip.art} size={44} label={c.ip.name} />
+                  <li key={c.id}>
+                    <Link href={`/classes#${c.id}`} title={`${c.name}：${c.ip.name}`} className="block rounded-full">
+                      <Token glyph={c.ip.glyph} color={c.ip.main_color} art={c.ip.art} size={44} label={`${c.name}：${c.ip.name}`} />
+                    </Link>
                   </li>
                 ))}
               </ul>

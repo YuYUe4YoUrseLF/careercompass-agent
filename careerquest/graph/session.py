@@ -23,7 +23,7 @@ from careerquest.scoring.planner import core_sequence
 from careerquest.scoring.types import Answer, AnswerValue, parse_clarify_id
 
 from .build import CHAPTER_NAMES, AnswerError, Runtime, build_graph
-from .nodes.llm_tasks import _account, llm_allowed, meta, sanitize_user_text
+from .nodes.llm_tasks import MIN_OPEN_CHARS, _account, llm_allowed, meta, sanitize_user_text
 from .state import Mode, SessionState
 
 __all__ = [
@@ -215,6 +215,77 @@ def public_trace(trace: list[str], winner: str, rt: Runtime) -> list[str]:
     return [pattern.sub(sub, line) for line in trace]
 
 
+_MODE_NAMES = {"quick": "快速", "standard": "标准", "deep": "深度"}
+
+
+def humanize_trace(lines: list[str], rt: Runtime, winner: str | None = None) -> list[str]:
+    """Turn the (aliased) internal trace into short Chinese sentences for the result page.
+
+    Runs of "next core question" collapse into one line; unknown lines are kept as they are.
+    """
+    names = {r.id: r.name for r in rt.kb.roles.values()}
+    names["你的职业"] = rt.kb.roles[winner].name if winner else "你的职业"
+
+    def role(x: str) -> str:
+        return names.get(x, x)
+
+    out: list[str] = []
+    core_run = 0
+
+    def flush() -> None:
+        nonlocal core_run
+        if core_run:
+            out.append(f"出题：依次出了 {core_run} 道核心题")
+            core_run = 0
+
+    for line in lines:
+        if line.startswith("core: next question"):
+            core_run += 1
+            continue
+        flush()
+        if m := re.match(r"intake: mode=(\w+) \(requested (\w+)\), llm=(\w+)", line):
+            text = f"开场：{_MODE_NAMES.get(m[1], m[1])}模式，大模型{'已开启' if m[3] == 'on' else '未开启（离线运行）'}"
+            if m[1] != m[2]:
+                text += f"；你选择的{_MODE_NAMES.get(m[2], m[2])}模式需要大模型，已自动调整"
+            out.append(text)
+        elif m := re.match(r"followup: Δ=([0-9.]+) between (\S+) and (\S+) ->", line):
+            out.append(
+                f"追问：{role(m[2])}与{role(m[3])}的匹配分只差 {float(m[1]):.3f}，"
+                f"低于判定阈值 {rt.kb.config.scoring.epsilon:.2f}，追加一道最能区分它们的题"
+            )
+        elif line.startswith("clarify:"):
+            out.append("澄清：两道意思相反的题你都给出了强烈同意，请你在两句话中选出更像你的一句")
+        elif m := re.match(r"resolve: (.+) -> (\S+)", line):
+            how = "领先优势足够" if "margin" in m[1] else "追问用尽后仍很接近，按固定的平局规则"
+            out.append(f"结算：{how}，锁定{role(m[2])}")
+        elif line.startswith("back:"):
+            out.append("返回：撤销了上一次作答")
+        elif line.startswith("parser: offline"):
+            out.append("开放题：离线模式下不计分")
+        elif "shorter than" in line:
+            out.append(f"开放题：回答少于 {MIN_OPEN_CHARS} 字，不计分")
+        elif line.startswith("parser: failed"):
+            out.append("开放题：大模型解析失败，这题不计分")
+        elif "evidence discarded" in line:
+            out.append("开放题：回答被判定为无关或可疑内容，未采用")
+        elif m := re.search(r"-> (\d+) evidence kept, (\d+) dropped", line):
+            out.append(f"开放题：采用 {m[1]} 条证据，舍弃 {m[2]} 条无法在原文中找到依据的证据")
+        elif m := re.match(r"narrator: (\d+)/(\d+) flavors accepted for (.+)", line):
+            out.append(f"旁白：为「{m[3]}」生成 {m[2]} 句，采用 {m[1]} 句")
+        elif line.startswith("narrator: failed"):
+            out.append("旁白：生成失败，改用题库自带文本")
+        elif line.startswith("llm: disabled"):
+            out.append("预算：大模型费用已达上限，切换为离线模式")
+        elif line.startswith("report: generated"):
+            out.append("报告：由大模型撰写")
+        elif line.startswith("report:"):
+            out.append("报告：大模型输出未通过校验或调用失败，改用离线模板")
+        else:
+            out.append(line)
+    flush()
+    return out
+
+
 def result_payload(state: SessionState, rt: Runtime) -> dict:
     assert state.result_role
     kb = rt.kb
@@ -260,7 +331,7 @@ def result_payload(state: SessionState, rt: Runtime) -> dict:
         "advice": win.get("advice", []),
         "warnings": (["你的回答较为单一，结果可能不够准确。"] if state.single_response_style else []),
         "notices": state.notices,
-        "trace": public_trace(state.trace, role.id, rt),
+        "trace": humanize_trace(public_trace(state.trace, role.id, rt), rt, role.id),
         "mode": state.mode,
         "usage": state.usage.model_dump(),
         "disclaimer": DISCLAIMER,

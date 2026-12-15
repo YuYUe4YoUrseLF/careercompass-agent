@@ -84,7 +84,8 @@ _HITS_LOCK = threading.Lock()
 
 def _rate_limit(request: Request) -> None:
     """Per client IP, counts session creations only (B14). In-memory, so per process."""
-    limit = KB.config.budget.rate_limit_per_ip_per_hour
+    # CAREERQUEST_RATE_LIMIT overrides config.yaml (e.g. for end-to-end tests that start many sessions)
+    limit = int(os.getenv("CAREERQUEST_RATE_LIMIT") or KB.config.budget.rate_limit_per_ip_per_hour)
     ip = request.client.host if request.client else "unknown"
     now = time.time()
     with _HITS_LOCK:
@@ -114,8 +115,23 @@ class AnswerIn(BaseModel):
 def _load(session_id: str):
     s = store.load(session_id)
     if s is None:
-        raise HTTPException(404, "session not found")
+        raise HTTPException(404, NOT_FOUND)
     return s
+
+
+NOT_FOUND = "找不到这次测评：它可能已被删除，或链接有误。"
+FINISHED = "这次测评已经完成，请查看结果页。"
+NOT_FINISHED = "这次测评还没有完成，请先答完所有题目。"
+
+
+def _answer_error(e: Exception) -> str:
+    """User-facing (Chinese) message for a rejected answer; the English detail stays in the server log."""
+    msg = str(e)
+    if msg.startswith("expected an answer to"):
+        return "这道题已经不是当前题目（可能在另一个页面答过了），请刷新到当前题目。"
+    if "already finished" in msg:
+        return FINISHED
+    return "这个回答的格式不对，请重新作答。（" + _short(msg, 120) + "）"
 
 
 def _short(msg: str, limit: int = 200) -> str:
@@ -154,13 +170,13 @@ def answer(session_id: str, body: AnswerIn) -> dict:
     with store.session_lock(session_id):
         s = _load(session_id)
         if s.done:
-            raise HTTPException(409, "this session is already finished")
+            raise HTTPException(409, FINISHED)
         try:
             s = submit(s, body.question_id, body.value, RT)
         except AnswerError as e:
-            raise HTTPException(400, _short(str(e))) from e
+            raise HTTPException(400, _answer_error(e)) from e
         if not store.update_existing(s):
-            raise HTTPException(404, "session not found")
+            raise HTTPException(404, NOT_FOUND)
     return {"session_id": s.session_id, "event": event(s, RT)}
 
 
@@ -169,10 +185,10 @@ def back(session_id: str) -> dict:
     with store.session_lock(session_id):
         s = _load(session_id)
         if s.done:
-            raise HTTPException(409, "this session is already finished")
+            raise HTTPException(409, FINISHED)
         s = go_back(s, RT)
         if not store.update_existing(s):
-            raise HTTPException(404, "session not found")
+            raise HTTPException(404, NOT_FOUND)
     return {"session_id": s.session_id, "event": event(s, RT)}
 
 
@@ -180,14 +196,14 @@ def back(session_id: str) -> dict:
 def result(session_id: str) -> dict:
     s = _load(session_id)
     if not s.done:
-        raise HTTPException(409, "session not finished")
+        raise HTTPException(409, NOT_FINISHED)
     return result_payload(s, RT)
 
 
 @app.get("/api/sessions/{session_id}/report")
 def report(session_id: str) -> EventSourceResponse:
     if not _load(session_id).done:
-        raise HTTPException(409, "session not finished")
+        raise HTTPException(409, NOT_FINISHED)
 
     def gen():
         # one report generation per session at a time: a second request waits, then reads the cache,
@@ -195,7 +211,7 @@ def report(session_id: str) -> EventSourceResponse:
         with store.session_lock(session_id):
             s = store.load(session_id)
             if s is None:
-                yield {"event": "error", "data": json.dumps({"message": "session not found"})}
+                yield {"event": "error", "data": json.dumps({"message": NOT_FOUND})}
                 return
             if s.report_md:
                 text = s.report_md
@@ -221,15 +237,18 @@ def report(session_id: str) -> EventSourceResponse:
 
 
 @app.get("/api/sessions/{session_id}/poster.png")
-def poster(session_id: str) -> Response:
+def poster(session_id: str, download: bool = False) -> Response:
     s = _load(session_id)
     if not s.done:
-        raise HTTPException(409, "session not finished")
+        raise HTTPException(409, NOT_FINISHED)
     png = render_poster(result_payload(s, RT))
     return Response(
         png,
         media_type="image/png",
-        headers={"Content-Disposition": f'inline; filename="careerquest-{s.result_role}.png"'},
+        headers={
+            "Content-Disposition": f"{'attachment' if download else 'inline'}; "
+            f'filename="careerquest-{s.result_role}.png"'
+        },
     )
 
 
@@ -237,7 +256,7 @@ def poster(session_id: str) -> Response:
 def delete(session_id: str) -> dict:
     with store.session_lock(session_id):
         if not store.delete(session_id):
-            raise HTTPException(404, "session not found")
+            raise HTTPException(404, NOT_FOUND)
     return {"deleted": True}
 
 

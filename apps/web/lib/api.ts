@@ -68,7 +68,16 @@ export type ClassInfo = {
   track_color: string;
   subfields: string;
   portrait: string;
-  knowledge: { summary: string; daily_work: string[]; core_skills: string[]; thresholds: string[]; updated_at: string };
+  knowledge: {
+    summary: string;
+    daily_work: string[];
+    core_skills: string[];
+    growth_path: string[];
+    thresholds: string[];
+    starter_quests: string[];
+    updated_at: string;
+    sources: string[];
+  };
   ip: { id: string; name: string; glyph: string; catchphrase: string; skills: string[]; main_color: string; art: string | null };
 };
 
@@ -114,6 +123,7 @@ export const api = {
   remove: (id: string) => call<{ deleted: boolean }>(`/api/sessions/${id}`, { method: "DELETE" }),
   classes: () => call<{ tracks: Record<string, { name: string; color: string }>; classes: ClassInfo[] }>("/api/classes"),
   posterUrl: (id: string) => `${API_BASE}/api/sessions/${id}/poster.png`,
+  posterDownloadUrl: (id: string) => `${API_BASE}/api/sessions/${id}/poster.png?download=1`,
   reportUrl: (id: string) => `${API_BASE}/api/sessions/${id}/report`,
   artUrl: (path: string | null) => (path ? `${API_BASE}${path}` : null),
 };

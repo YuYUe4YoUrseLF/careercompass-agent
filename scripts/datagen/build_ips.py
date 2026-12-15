@@ -354,7 +354,7 @@ GLYPH = {
     "exploit": "猬",
     "frame": "獭",
     "alpha": "豹",
-    "prism": "獴",
+    "prism": "望",
     "roadmap": "狸",
     "bridge": "象",
     "grid": "熊",
@@ -363,7 +363,7 @@ GLYPH = {
     "paper": "鲸",
     "lab": "萤",
     "insight": "鸦",
-    "professor": "鸮",
+    "professor": "鹰",
 }
 OUT.mkdir(parents=True, exist_ok=True)
 for i, r, t, name, subj, pose, prop, mc, ac, cp, sk, persona in IPS:

@@ -58,6 +58,7 @@ jobs:
     env:
       CAREERQUEST_TRACE: "0"
       CAREERQUEST_DB: /tmp/e2e.sqlite3
+      CAREERQUEST_RATE_LIMIT: "1000"
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5

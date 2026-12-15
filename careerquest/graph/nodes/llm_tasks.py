@@ -194,6 +194,9 @@ def parse_open_answer(state: SessionState, kb: KnowledgeBase, llm: LLMClient, q:
     except LLMError as e:
         _account(state, e.usage)
         state.trace.append(f"parser: failed, open answer {q.id} ignored")
+        note = "这道开放题暂时没能被理解，不计入结果；其他题目不受影响。"
+        if note not in state.notices:
+            state.notices.append(note)
         return
     _account(state, usage)
     bad_flags = {"injection_attempt", "off_topic", "too_short"} & set(out.flags)

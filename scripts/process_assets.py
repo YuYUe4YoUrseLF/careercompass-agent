@@ -90,13 +90,29 @@ def _save_small(im: Image.Image, path: Path) -> None:
         im.quantize(colors=256, method=Image.Quantize.FASTOCTREE).save(path, format="PNG")
 
 
-def placeholder_svg(glyph: str, name: str, color: str) -> str:
+def placeholder_svg(glyph: str, name: str, color: str, role_name: str = "") -> str:
+    """Placeholder card: the glyph on a tinted coin, with the character's and the class's names below.
+
+    Text is ink-coloured so it stays readable for pale character colours (WCAG AA on the tint).
+    """
+    from html import escape
+
+    short = escape(name.split(" · ")[0])
+    label = escape(f"{name}（{role_name}）" if role_name else name)
+    sub = (
+        f'<text x="128" y="300" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" '
+        f'font-size="20" fill="#5b5475">{escape(role_name)}</text>'
+        if role_name
+        else ""
+    )
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" '
-        f'aria-label="{name}"><circle cx="128" cy="128" r="120" fill="{color}" fill-opacity="0.18" stroke="{color}" '
-        f'stroke-width="8"/><text x="128" y="128" text-anchor="middle" dominant-baseline="central" '
-        f'font-family="ZCOOL KuaiLe, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="120" fill="{color}">'
-        f"{glyph}</text></svg>\n"
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 320" width="256" height="320" role="img" '
+        f'aria-label="{label}"><circle cx="128" cy="124" r="116" fill="{color}" fill-opacity="0.35" '
+        f'stroke="#262046" stroke-width="6"/><text x="128" y="124" text-anchor="middle" '
+        f'dominant-baseline="central" font-family="ZCOOL KuaiLe, PingFang SC, Noto Sans CJK SC, sans-serif" '
+        f'font-size="116" fill="#262046">{escape(glyph)}</text><text x="128" y="272" text-anchor="middle" '
+        f'font-family="ZCOOL KuaiLe, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="28" '
+        f'fill="#262046">{short}</text>{sub}</svg>\n'
     )
 
 
@@ -115,7 +131,10 @@ def process(ip_dir: Path = IP_DIR) -> dict[str, str]:
         else:
             status[ip.id] = "placeholder"
         (ip_dir / "placeholder" / f"{ip.id}.svg").write_text(
-            placeholder_svg(ip.glyph, ip.name, ip.main_color), encoding="utf-8"
+            placeholder_svg(
+                ip.glyph, ip.name, ip.main_color, kb.roles[ip.role].name if ip.role in kb.roles else ""
+            ),
+            encoding="utf-8",
         )
     return status
 

@@ -49,9 +49,16 @@ export default function ResultPage() {
     return (
       <div className="mx-auto mt-16 max-w-md">
         <Ping>{error}</Ping>
-        <Link href="/" className="btn mt-6">
-          回到首页
-        </Link>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href="/" className="btn">
+            回到首页
+          </Link>
+          {error.includes("还没有完成") && (
+            <Link href={`/quest?s=${encodeURIComponent(id)}`} className="btn btn-gold">
+              回去答完
+            </Link>
+          )}
+        </div>
       </div>
     );
   }
@@ -62,7 +69,9 @@ export default function ResultPage() {
       <aside className="grid gap-6 lg:sticky lg:top-6">
         <ResultCard r={r} />
         <div className="grid grid-cols-2 gap-3">
-          <a className="btn btn-gold col-span-2" href={api.posterUrl(id)} download={`careerquest-${r.role.id}.png`}>
+          {/* the API answers ?download=1 with Content-Disposition: attachment, which works across origins
+              (the download attribute is ignored for cross-origin links) */}
+          <a className="btn btn-gold col-span-2" href={api.posterDownloadUrl(id)}>
             下载结果海报
           </a>
           <button type="button" className="btn" onClick={copyLink}>
@@ -93,9 +102,9 @@ export default function ResultPage() {
         </div>
 
         <details className="rounded-2xl border-2 border-dashed border-ink/40 p-4">
-          <summary className="cursor-pointer font-semibold">Agent 思考过程</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Agent 的决策记录</summary>
           <p className="mt-2 text-sm text-ink-soft">
-            转职所的 Agent 每一步做了什么决定。其他候选职业只以代号显示。
+            转职所的 Agent 每一步做了什么决定。其他候选职业只以代号显示，你的回答原文不会出现在这里。
           </p>
           <ol className="mt-3 grid list-decimal gap-1 pl-5 text-sm">
             {r.trace.map((t, i) => (
@@ -109,7 +118,7 @@ export default function ResultPage() {
         <div className="text-sm text-ink-soft">
           <p>{r.disclaimer}</p>
           {!confirmDelete ? (
-            <button type="button" className="mt-2 underline" onClick={() => setConfirmDelete(true)}>
+            <button type="button" className="link mt-1" onClick={() => setConfirmDelete(true)}>
               删除我的答题记录
             </button>
           ) : (
@@ -118,7 +127,7 @@ export default function ResultPage() {
               <button type="button" className="btn" onClick={remove} style={{ borderColor: "var(--color-alert)" }}>
                 确认删除
               </button>
-              <button type="button" className="underline" onClick={() => setConfirmDelete(false)}>
+              <button type="button" className="link" onClick={() => setConfirmDelete(false)}>
                 取消
               </button>
             </div>

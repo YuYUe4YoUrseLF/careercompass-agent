@@ -65,12 +65,31 @@ body {
   opacity: 0.45;
   cursor: not-allowed;
 }
+.btn[aria-pressed="true"] {
+  background: var(--color-gold);
+}
+
+/* text link / quiet action with a 44px touch target */
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.25rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-gold);
-  outline-offset: 3px;
+  /* ink ring with a gold halo: >= 3:1 against parchment, cream and gold surfaces */
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgb(217 163 43 / 0.55);
 }
 
 .pixel {
@@ -115,4 +134,11 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* headings that receive focus programmatically (so screen readers announce a new question) show no ring */
+.quiet-focus:focus,
+.quiet-focus:focus-visible {
+  outline: none;
+  box-shadow: none;
 }

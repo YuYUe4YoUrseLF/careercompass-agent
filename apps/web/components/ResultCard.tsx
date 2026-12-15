@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import type { Result } from "@/lib/api";
 import { Token } from "./Token";
+import { TrackLabel } from "./TrackLabel";
 
 /** The class card. Flips once from its back (the guild crest) to its face: the page's single reveal. */
 export function ResultCard({ r }: { r: Result }) {
@@ -21,8 +22,8 @@ export function ResultCard({ r }: { r: Result }) {
           style={{ background: r.role.track_color }}
         >
           <div className="rounded-[16px] bg-[#fffaf0] px-5 pb-6 pt-5 text-center">
-            <p className="text-sm font-semibold" style={{ color: r.role.track_color }}>
-              {r.role.track_name}
+            <p className="text-sm font-semibold">
+              <TrackLabel name={r.role.track_name} color={r.role.track_color} />
             </p>
             <div className="my-4 flex justify-center">
               <Token glyph={r.ip.glyph} color={r.ip.main_color} art={r.ip.art} size={168} label={r.ip.name} />
@@ -33,11 +34,11 @@ export function ResultCard({ r }: { r: Result }) {
             <dl className="mt-5 grid grid-cols-3 gap-2 border-t-2 border-dashed border-ink/25 pt-4 text-center">
               <div>
                 <dt className="text-xs text-ink-soft">基因码</dt>
-                <dd className="pixel text-base">{r.gene_code}</dd>
+                <dd className="pixel text-lg">{r.gene_code}</dd>
               </div>
               <div>
                 <dt className="text-xs text-ink-soft">契合度</dt>
-                <dd className="pixel text-base">{r.fit_percent}%</dd>
+                <dd className="pixel text-lg">{r.fit_percent}%</dd>
               </div>
               <div>
                 <dt className="text-xs text-ink-soft">把握</dt>

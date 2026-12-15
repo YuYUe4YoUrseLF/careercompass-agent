@@ -65,6 +65,9 @@ def test_full_flow_result_report_poster_delete(client):
         and png.headers["content-type"] == "image/png"
         and png.content[:4] == b"\x89PNG"
     )
+    assert png.headers["content-disposition"].startswith("inline")
+    dl = client.get(f"/api/sessions/{sid}/poster.png?download=1")
+    assert dl.headers["content-disposition"].startswith("attachment")
     assert client.delete(f"/api/sessions/{sid}").json() == {"deleted": True}
     assert client.get(f"/api/sessions/{sid}").status_code == 404
     assert client.delete(f"/api/sessions/{sid}").status_code == 404
@@ -236,3 +239,13 @@ def test_mcp_smoke_script():
     )
     assert out.returncode == 0, out.stderr[-2000:]
     assert "MCP SMOKE OK" in out.stdout
+
+
+def test_errors_are_chinese_and_poster_can_be_downloaded(client):
+    r = client.get("/api/sessions/nope/result")
+    assert r.status_code == 404 and "找不到" in r.json()["detail"]
+    sid = client.post("/api/sessions", json={"mode": "quick"}).json()["session_id"]
+    r = client.get(f"/api/sessions/{sid}/result")
+    assert r.status_code == 409 and "还没有完成" in r.json()["detail"]
+    r = client.post(f"/api/sessions/{sid}/answers", json={"question_id": "zzz", "value": 1})
+    assert r.status_code == 400 and "不是当前题目" in r.json()["detail"]

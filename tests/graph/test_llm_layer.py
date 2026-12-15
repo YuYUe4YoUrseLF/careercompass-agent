@@ -345,3 +345,27 @@ def test_tracing_never_raises(tmp_path, monkeypatch):
     monkeypatch.setenv("CAREERQUEST_TRACE_FILE", str(tmp_path / "dir_that_is_a_file"))
     (tmp_path / "dir_that_is_a_file").mkdir()
     tracing.record({"x": 1})
+
+
+def test_humanized_trace_is_chinese_and_hides_ids():
+    from careerquest.graph.session import humanize_trace
+
+    s, rt = _finished(None)
+    pub = result_payload(s, rt)["trace"]
+    assert pub[0].startswith("开场：")
+    assert any(line.startswith("出题：依次出了") for line in pub)
+    assert pub[-1].startswith("结算：") and KB.roles[s.result_role].name in pub[-1]
+    # no raw question ids or English keywords leak
+    qids = set(KB.questions)
+    assert not any(q in line.split() for line in pub for q in qids)
+    assert not any(k in line for line in pub for k in ("core:", "followup:", "resolve:", "intake:"))
+    lines = humanize_trace(
+        [
+            "core: next question c1",
+            "core: next question c2",
+            "followup: Δ=0.010 between 你的职业 and 候选A -> p1",
+        ],
+        rt,
+    )
+    assert lines[0] == "出题：依次出了 2 道核心题"
+    assert lines[1].startswith("追问：你的职业与候选A的匹配分只差 0.010")
