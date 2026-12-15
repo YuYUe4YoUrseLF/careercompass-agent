@@ -15,9 +15,12 @@ COPY pyproject.toml uv.lock README.md ./
 COPY careerquest ./careerquest
 COPY apps/__init__.py ./apps/__init__.py
 COPY apps/api ./apps/api
+# install exactly the versions pinned in uv.lock, then the project itself
 RUN pip install --no-cache-dir uv \
-    && uv pip install --system --no-cache -r pyproject.toml \
-    && uv pip install --system --no-cache --no-deps -e .
+    && uv export --frozen --no-dev --no-emit-project --no-hashes -o /tmp/requirements.txt \
+    && uv pip install --system --no-cache -r /tmp/requirements.txt \
+    && uv pip install --system --no-cache --no-deps -e . \
+    && rm /tmp/requirements.txt
 COPY config.yaml ./
 COPY data ./data
 COPY prompts ./prompts
@@ -27,5 +30,5 @@ COPY assets ./assets
 RUN useradd --create-home --uid 10001 app && mkdir -p /app/data/runtime && chown -R app /app/data/runtime
 USER app
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD curl -fsS http://localhost:8000/api/health || exit 1
+HEALTHCHECK --interval=10s --timeout=5s --start-period=5s --retries=3 CMD curl -fsS http://localhost:8000/api/health || exit 1
 CMD ["uvicorn", "apps.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -15,7 +15,9 @@ export function Token({
   size?: number;
   label: string;
 }) {
-  const src = api.artUrl(art ?? null);
+  const full = api.artUrl(art ?? null);
+  // small tokens use the 256px avatar produced next to every full portrait
+  const src = full && size <= 128 ? full.replace("/assets/ip/full/", "/assets/ip/avatar/") : full;
   if (src) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={src} alt={label} width={size} height={size} className="object-contain" style={{ width: size, height: size }} />;

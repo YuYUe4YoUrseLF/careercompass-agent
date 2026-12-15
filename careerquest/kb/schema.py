@@ -240,15 +240,71 @@ class IPCharacter(_Strict):
         return v
 
     def image_prompt(self) -> str:
+        """B10.3 template with the B10.2 proportions added (see DECISIONS.md, 2026-12-15).
+
+        ``with {PROP} as its signature prop`` instead of ``holding {PROP}`` because several poses already hold
+        something; colour names follow the hex codes because most image models ignore bare hex values.
+        """
         return (
-            f"A cute chibi 3D vinyl toy figure of {self.subject}, {self.pose}, holding {self.prop}, "
-            f"main color {self.main_color}, accent color {self.accent_color}, "
+            f"A cute chibi 3D vinyl toy figure of {self.subject}, {self.pose}, "
+            f"with {self.prop} as its signature prop, "
+            "about 2.5 heads tall, big expressive eyes, friendly confident expression, "
+            f"main color {color_name(self.main_color)} ({self.main_color}), "
+            f"accent color {color_name(self.accent_color)} ({self.accent_color}), "
             "matte soft-touch material with subtle hand-painted texture, "
             "soft studio three-point lighting from top-left, gentle rim light, "
-            "3/4 front view, full body, centered, figure fills 70% of frame height, "
-            "plain solid background #F5F1EA, square 1:1, high detail, clean silhouette, "
-            "original character design, no text, no logo, no watermark"
+            "3/4 front view, eye-level camera, 50mm lens, full body, centered, "
+            "figure fills 70% of frame height, "
+            "plain solid background #F5F1EA, no ground plane, no cast shadow, square 1:1, "
+            "high detail, clean silhouette, original character design, no text, no logo, no watermark"
         )
+
+
+_COLOR_NAMES = {
+    "black": (17, 24, 39),
+    "charcoal gray": (55, 65, 81),
+    "slate gray": (100, 116, 139),
+    "silver gray": (203, 213, 225),
+    "off-white": (248, 250, 252),
+    "cream": (255, 247, 237),
+    "red": (220, 38, 38),
+    "crimson": (190, 18, 60),
+    "coral": (228, 87, 46),
+    "orange": (234, 88, 12),
+    "tangerine": (251, 146, 60),
+    "amber": (217, 119, 6),
+    "golden yellow": (250, 204, 21),
+    "pale yellow": (253, 230, 138),
+    "brown": (120, 53, 15),
+    "olive green": (101, 163, 13),
+    "green": (22, 163, 74),
+    "mint": (134, 239, 172),
+    "teal": (13, 148, 136),
+    "cyan": (34, 211, 238),
+    "sky blue": (56, 189, 248),
+    "blue": (37, 99, 235),
+    "navy": (30, 58, 138),
+    "indigo": (55, 48, 163),
+    "purple": (124, 58, 237),
+    "lavender": (196, 181, 253),
+    "magenta": (192, 38, 211),
+    "pink": (236, 72, 153),
+    "light pink": (251, 207, 232),
+    "dark green": (6, 95, 70),
+    "light blue": (147, 197, 253),
+    "light cyan": (165, 243, 252),
+    "peach": (253, 186, 116),
+    "lime green": (132, 204, 22),
+    "deep indigo": (49, 46, 129),
+}
+
+
+def color_name(hex_color: str) -> str:
+    """Nearest plain colour name for a #RRGGBB value (for image prompts)."""
+    r, g, b = (int(hex_color[i : i + 2], 16) for i in (1, 3, 5))
+    return min(
+        _COLOR_NAMES, key=lambda n: sum((a - c) ** 2 for a, c in zip(_COLOR_NAMES[n], (r, g, b), strict=True))
+    )
 
 
 # --------------------------------------------------------------------------- config

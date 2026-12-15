@@ -1,25 +1,52 @@
 # 码途转职所 CareerQuest
 
-一个以 RPG「毕业转职」为世界观、会主动追问的求职方向测评 Agent。面向计算机类本科生、硕士生和博士生，8 分钟左右锁定**唯一**一个最适合的职业方向，并生成职业 IP 角色、转职报告和分享海报。
+一个以 RPG「毕业转职」为世界观、会主动追问的求职方向测评 Agent。面向计算机类本科生、硕士生和博士生，大约 8 分钟锁定**唯一**一个最适合的职业方向，并生成职业 IP 角色、转职报告和分享海报。
 
-[![CI](https://github.com/<your-name>/careerquest-agent/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+[![CI](https://github.com/<your-name>/careerquest-agent/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Demo](https://img.shields.io/badge/在线_Demo-部署后填写-lightgrey)
 
-> 演示 GIF：按 [docs/RECORDING.md](docs/RECORDING.md) 录制后放在这里。
+> 演示 GIF：按 [docs/RECORDING.md](docs/RECORDING.md) 录制后放在这里（命令行答题 + 结果海报）。
 >
 > English: [README_EN.md](README_EN.md)
 
 ## 22 种转职方向
 
-| 赛道 | 职业（IP 角色） |
-| --- | --- |
-| 私企 AI 技术 | Agent 与大模型应用开发（八爪调度师）、大模型算法工程师（炼丹狐）、AI Infra 工程师（熔炉獾）、搜索推荐广告算法工程师（寻花蜂） |
-| 私企工程技术 | 后端与分布式工程师（承重龟）、前端与客户端工程师（幻彩变色龙）、系统底层与嵌入式工程师（地心鼹鼠）、测试开发与 SRE（守夜犬） |
-| 私企专项技术 | 数据开发与数据分析（矿脉松鼠）、安全工程师（白帽刺猬）、游戏开发工程师（造梦水獭）、量化开发工程师（闪电猎豹） |
-| 私企产品与方案 | AI 产品经理（瞭望狐獴）、产品经理（筑巢河狸）、解决方案架构师（架桥小象） |
-| 体制内 | 央国企技术岗（守塔熊猫）、国有银行与金融机构科技岗（镇账貔貅）、公务员与选调生（青羽仙鹤） |
-| 学术科研 | 继续读博深造（深潜鲸）、高校科研助理（萤火虫）、企业研究院与科研院所研究员（破晓渡鸦）、高校教职与博士后（执卷猫头鹰） |
+下面是占位头像；按 [assets/ip/PROMPTS.md](assets/ip/PROMPTS.md) 生成 IP 形象并运行 `python scripts/process_assets.py process` 后，网页和海报会自动换成正式形象（README 中的图片路径改为 `assets/ip/avatar/<id>.png` 即可）。
 
-IP 形象目前使用占位卡，生图 Prompt 见 [assets/ip/PROMPTS.md](assets/ip/PROMPTS.md)。
+**私企 AI 技术**
+
+| <img src="assets/ip/placeholder/octo.svg" width="88" alt="八爪调度师 · Octo"> | <img src="assets/ip/placeholder/loss.svg" width="88" alt="炼丹狐 · Loss"> | <img src="assets/ip/placeholder/kernel.svg" width="88" alt="熔炉獾 · Kernel"> | <img src="assets/ip/placeholder/rank.svg" width="88" alt="寻花蜂 · Rank"> |
+| :---: | :---: | :---: | :---: |
+| Agent 与大模型应用开发 | 大模型算法工程师 | AI Infra 工程师 | 搜索推荐广告算法工程师 |
+
+**私企工程技术**
+
+| <img src="assets/ip/placeholder/shell.svg" width="88" alt="承重龟 · Shell"> | <img src="assets/ip/placeholder/pixel.svg" width="88" alt="幻彩变色龙 · Pixel"> | <img src="assets/ip/placeholder/root.svg" width="88" alt="地心鼹鼠 · Root"> | <img src="assets/ip/placeholder/watchdog.svg" width="88" alt="守夜犬 · Watchdog"> |
+| :---: | :---: | :---: | :---: |
+| 后端与分布式工程师 | 前端与客户端工程师 | 系统底层与嵌入式工程师 | 测试开发与 SRE |
+
+**私企专项技术**
+
+| <img src="assets/ip/placeholder/query.svg" width="88" alt="矿脉松鼠 · Query"> | <img src="assets/ip/placeholder/exploit.svg" width="88" alt="白帽刺猬 · Exploit"> | <img src="assets/ip/placeholder/frame.svg" width="88" alt="造梦水獭 · Frame"> | <img src="assets/ip/placeholder/alpha.svg" width="88" alt="闪电猎豹 · Alpha"> |
+| :---: | :---: | :---: | :---: |
+| 数据开发与数据分析 | 安全工程师 | 游戏开发工程师 | 量化开发工程师 |
+
+**私企产品与方案**
+
+| <img src="assets/ip/placeholder/prism.svg" width="88" alt="瞭望狐獴 · Prism"> | <img src="assets/ip/placeholder/roadmap.svg" width="88" alt="筑巢河狸 · Roadmap"> | <img src="assets/ip/placeholder/bridge.svg" width="88" alt="架桥小象 · Bridge"> |
+| :---: | :---: | :---: |
+| AI 产品经理 | 产品经理（互联网与 B 端） | 解决方案架构师（技术售前） |
+
+**体制内**
+
+| <img src="assets/ip/placeholder/grid.svg" width="88" alt="守塔熊猫 · Grid"> | <img src="assets/ip/placeholder/ledger.svg" width="88" alt="镇账貔貅 · Ledger"> | <img src="assets/ip/placeholder/seal.svg" width="88" alt="青羽仙鹤 · Seal"> |
+| :---: | :---: | :---: |
+| 央国企技术岗 | 国有银行与金融机构科技岗 | 公务员与选调生 |
+
+**学术科研**
+
+| <img src="assets/ip/placeholder/paper.svg" width="88" alt="深潜鲸 · Paper"> | <img src="assets/ip/placeholder/lab.svg" width="88" alt="萤火虫 · Lab"> | <img src="assets/ip/placeholder/insight.svg" width="88" alt="破晓渡鸦 · Insight"> | <img src="assets/ip/placeholder/professor.svg" width="88" alt="执卷猫头鹰 · Professor"> |
+| :---: | :---: | :---: | :---: |
+| 继续读博深造 | 高校科研助理 | 企业研究院与科研院所研究员 | 高校教职与博士后 |
 
 ## 为什么它不只是一个问卷
 
@@ -27,7 +54,7 @@ IP 形象目前使用占位卡，生图 Prompt 见 [assets/ip/PROMPTS.md](assets
 | --- | --- | --- |
 | 出题 | 固定题序 | 核心题之后，前两名分数接近时按区分度追问；答案自相矛盾时请你澄清 |
 | 回答 | 只有选择题 | 量表、情境、宝箱排序、开放题；开放题由大模型抽取证据，并逐字校验原文 |
-| 判定 | 简单加总 | 性格倾向 × 兴趣领域 × 现实条件三层模型；学历与意愿参与门槛判断 |
+| 判定 | 简单加总 | 性格倾向 × 兴趣领域 × 现实条件三层模型；意愿和学历阶段是硬门槛 |
 | 可信度 | 无验证 | 独立 oracle 测试、分布校准、门槛与确定性检查、代理研究、合成人格评测脚本 |
 
 核心原则：**大模型只负责理解与表达，判定由确定性计分引擎完成**。同一组答案永远得到同一个结果。
@@ -55,32 +82,35 @@ flowchart TD
 
 ## 评测结果
 
-以下数字由 `scripts/calibrate.py` 与 `evals/run_eval.py --offline` 实际运行得到（2026-12-15），完整报告见 [evals/reports/](evals/reports/)。
+数字来自 2026-12-15 的实际运行：oracle 比对来自 `tests/scoring/test_oracle.py`，分布校准来自 `scripts/calibrate.py`，其余来自 `evals/run_eval.py --offline` 和 `scripts/epsilon_study.py`。完整报告见 [evals/reports/](evals/reports/)。
 
 | 指标 | 结果 |
 | --- | --- |
 | 计分引擎与独立 oracle 实现比对 | 300 份随机答卷逐项一致；追问选题、平局规则各 160 份一致 |
-| 分布校准（3 × 10,000 份随机答卷） | 标准模式各职业占比 1.97%–9.79%，快速模式 1.92%–9.71%，均在规格区间内 |
+| 分布校准（3 × 10,000 份随机答卷） | 标准模式各职业占比 1.97%–9.79%，快速模式 1.92%–9.71%，均在 1.5%–10% 的要求内 |
 | 门槛正确性 | 3,000 个随机会话，违规 0 次 |
 | 确定性 | 300 个会话重算，不一致 0 次 |
 | 代理研究 Top-1 / 同赛道（模拟作答，660 人） | 79.1% / 89.2% |
-| 合成人格命中率、重测稳定性、报告忠实度、注入防御 | 待运行（需要 API Key，命令见下） |
+| 合成人格命中率、重测稳定性、报告忠实度、注入防御、延迟与成本 | 待运行（需要 API Key，命令见下） |
 
-代理研究的作答者由职业原型加噪声模拟，存在自证循环，只用于回归监控，**不等于**真实准确率。另外，它显示自适应追问相对随机追问只提升 0.5 个百分点，作为已知问题记录在 `DECISIONS.md` 和评测报告中。
+代理研究的作答者由职业原型加噪声模拟，存在自证循环，只用于回归监控，**不等于**真实准确率。它还显示自适应追问相对随机追问的提升很小（5 个种子平均 +0.8 个百分点；只看触发追问的会话，相对不追问 +4.4 个百分点），作为已知问题记录在评测报告和 `DECISIONS.md` 中。
+
+![代理研究混淆矩阵](evals/reports/2026-12-15-proxy-confusion.png)
 
 ## 快速开始
 
 ```bash
-# 1. 安装（Python 3.11+）
-uv venv && uv pip install -e ".[dev]"
+# 1. 安装（Python 3.11+，需要 uv：https://docs.astral.sh/uv/）
+uv sync --extra dev --extra eval     # 按 uv.lock 安装到 .venv
+source .venv/bin/activate            # Windows：.venv\Scripts\activate；也可以不激活，在命令前加 uv run
 
 # 2. 命令行试玩（不需要任何 Key）
 careerquest play --offline
 careerquest play --offline --auto-answer 1   # 自动作答演示
 
-# 3. Web 版
-uvicorn apps.api.main:app --port 8000            # 后端
-cd apps/web && pnpm install && pnpm build && pnpm start   # 前端 http://localhost:3000
+# 3. Web 版（两个终端）
+uvicorn apps.api.main:app --port 8000                        # 后端
+cd apps/web && pnpm install && pnpm build && pnpm start      # 前端 http://localhost:3000
 
 # 4. 一键启动（需要 Docker）
 docker compose up --build
@@ -105,18 +135,29 @@ docker compose up --build
 
 也可以用 `python -m careerquest.mcp_server --http --port 8765` 以 Streamable HTTP 方式运行。工具：`start_quest`、`answer`、`get_result`、`list_classes`。
 
-**Agent Skill**：[skills/careerquest/SKILL.md](skills/careerquest/SKILL.md) 让任何能执行命令的 Agent 通过 `careerquest start / answer / back / result` 逐题带用户完成测评。
+**Agent Skill**：[skills/careerquest/SKILL.md](skills/careerquest/SKILL.md) 让任何能执行命令的 Agent 通过 `careerquest start / answer / back / result` 逐题带用户完成测评，Agent 只转述题目、提交用户自己的回答。
 
 ## 成本
 
-以 DeepSeek `deepseek-flash` 2026 年 12 月的价格估算（价格会变动，以服务商价格页为准）：一次深度模式测评约 0.01 美元；一次完整评测（330 份人格 × 两轮作答 + 报告评审）约 2.4–4.7 美元。每次会话和每天都有预算上限（`config.yaml`），超出后自动切换为离线模式。
+以 DeepSeek `deepseek-flash` 2026 年 12 月的价格估算（高峰时段输入每百万 tokens 0.30 美元、输出 1.20 美元，非高峰减半）。价格会变动，以[官方价格页](https://api-docs.deepseek.com/quick_start/pricing)为准；接入 Key 并运行 `--all` 评测后，下表会换成实测值。
+
+| 场景 | 估算 tokens | 高峰费用 | 非高峰费用 |
+| --- | --- | --- | --- |
+| 一次用户测评（深度模式：7 次旁白 + 2 次开放题解析 + 1 次报告） | 输入约 1.5 万，输出约 4,400 | 约 0.01 美元 | 约 0.005 美元 |
+| 一次完整评测（330 份人格 × 两轮作答 + 报告 + 忠实度评审） | 输入约 1,000 万，输出约 140 万 | 约 4.7 美元 | 约 2.4 美元 |
+| CI 离线评测 | 0 | 0 | 0 |
+
+每次会话和每天都有预算上限（`config.yaml`），超出后自动切换为离线模式。
 
 ## 运行完整评测
 
 ```bash
 python evals/run_eval.py --offline                 # 不需要 Key
-python evals/run_eval.py --all --max-usd 6         # 合成人格、重测、报告忠实度、注入防御
+python evals/run_eval.py --all --max-usd 6         # 合成人格、重测、报告忠实度、注入防御、延迟与成本
+python scripts/epsilon_study.py                     # 追问效果的多种子研究
 ```
+
+`--all` 中任何一项调用失败过多时，该指标会标为「无效」并以非零状态退出，不会写出看起来达标的数字。
 
 ## 端到端测试
 
@@ -128,7 +169,7 @@ pnpm exec playwright install chromium   # 或设置 PLAYWRIGHT_CHROME=/path/to/c
 pnpm test:e2e
 ```
 
-测试以 390×844 手机视口完成一次完整的标准试炼，检查结果页、海报下载和职业图鉴。
+测试以 390×844 手机视口完成一次完整的标准试炼，检查每一屏没有横向滚动、刷新后进度不丢、结果页、海报真实下载和职业图鉴。E2E 会创建多个会话，可以设置 `CAREERQUEST_RATE_LIMIT=1000` 启动后端以放宽限流。
 
 ## 项目结构
 
@@ -143,6 +184,16 @@ AGENTS.md      完整规格与执行协议     DECISIONS.md   所有偏离规格
 ## 部署说明
 
 API 按单进程部署（会话级锁在进程内）。需要多进程时，请把 `careerquest/store.py` 的会话锁改为数据库行锁。
+
+## Roadmap
+
+- [ ] 生成并挑选 23 个 IP 形象，替换占位头像
+- [ ] 接入 API Key，运行合成人格、重测、报告忠实度和注入防御评测，把真实数字写进本页
+- [ ] 人工标注至少 60 条开放回答，评测开放题解析准确率
+- [ ] 为每个职业补充真实的 JD 和官方公告来源（`knowledge.sources`）
+- [ ] 用项目反应理论（IRT）校准题目区分度，按期望信息增益选择追问题
+- [ ] 部署在线 Demo，录制演示 GIF
+- [ ] 收集真实用户的「准不准」反馈，用于校准
 
 ## 贡献与许可
 

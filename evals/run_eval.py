@@ -1,16 +1,24 @@
-"""Run the evaluation suite (AGENTS.md B13) and write evals/reports/<date>.md.
+"""Run the evaluation suite (AGENTS.md B13) and write a report.
 
     python evals/run_eval.py --offline            # no LLM: gates, determinism, distribution, proxy study
-    python evals/run_eval.py --all --max-usd 6    # + persona hit rate, retest, report faithfulness, injection
+    python evals/run_eval.py --all --max-usd 6    # + personas, retest, report faithfulness, injection,
+                                                  #   open-answer accuracy (needs labels), latency and cost
+    python evals/run_eval.py --offline --quick    # small samples for CI; writes evals/reports/quick-<date>.md
 
-LLM metrics are written as "待运行（原因）" when no API key is configured -- never estimated.
+Rules: LLM metrics are written as "待运行（原因）" when they were not run -- never estimated. A metric whose
+calls failed too often is written as "无效" with its failure count, and the exit code is 2.
+Each run also writes <report>.json; the next run of the same kind compares against the latest earlier one.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
+import subprocess
 import sys
+import tempfile
+from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -24,10 +32,35 @@ from careerquest.kb.loader import default_kb  # noqa: E402
 from careerquest.llm.client import client_for  # noqa: E402
 
 REPORTS = ROOT / "evals" / "reports"
+MAX_FAILURE_SHARE = 0.10  # a metric with more failed cases than this is reported as invalid
+LLM_METRICS = (
+    "合成人格命中率",
+    "追问效率（合成人格）",
+    "重测稳定性",
+    "报告忠实度",
+    "注入防御",
+    "开放题解析准确率",
+    "延迟与成本",
+)
 
 
 def pct(x: float) -> str:
     return f"{100 * x:.1f}%"
+
+
+def git_commit() -> str:
+    try:
+        out = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=10
+        )
+        if out.returncode != 0:
+            return "未知"
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True, timeout=10
+        ).stdout.strip()
+        return out.stdout.strip() + ("（工作区有未提交修改）" if dirty else "")
+    except (OSError, subprocess.SubprocessError):
+        return "未知"
 
 
 def confusion_png(conf: dict, roles: list[str], path: Path, title: str) -> bool:
@@ -60,6 +93,55 @@ def confused_pairs(conf: dict, k: int = 5) -> list[tuple[str, str, int]]:
     return sorted(off, key=lambda t: (-t[2], t[0], t[1]))[:k]
 
 
+def validity(failed: int, ok: int) -> str | None:
+    """None when the metric is usable, otherwise the reason it is not."""
+    if ok == 0:
+        return "没有有效样本"
+    if failed / (failed + ok) > MAX_FAILURE_SHARE:
+        return f"失败 {failed} 次，超过 {pct(MAX_FAILURE_SHARE)}"
+    return None
+
+
+def jsonl(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+
+
+def comparison(metrics: dict, out: Path) -> list[str]:
+    """Before/after table against the latest earlier metrics JSON of the same kind (B13.3)."""
+    earlier = []
+    for p in sorted(REPORTS.glob("*.json")):
+        if p == out.with_suffix(".json"):
+            continue
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            continue
+        if data.get("kind") == metrics["kind"]:
+            earlier.append((p, data))
+    if not earlier:
+        return ["这是这一类评测的第一次运行，没有可对比的上一轮结果；下一轮会与本次对比。", ""]
+    path, prev = earlier[-1]
+    rows = ["| 指标 | 上一轮 | 本轮 |", "| --- | --- | --- |"]
+    for k, v in metrics["values"].items():
+        rows.append(f"| {k} | {prev.get('values', {}).get(k, '—')} | {v} |")
+    return [
+        f"对比对象：`{path.name}`（提交 {prev.get('commit', '未知')}）。修改内容见 `DECISIONS.md`。",
+        "",
+        *rows,
+        "",
+    ]
+
+
+def spread(items: list, k: int) -> list:
+    """``k`` items spread evenly over the list (so every role is likely represented)."""
+    if k >= len(items):
+        return list(items)
+    step = len(items) / k
+    return [items[int(i * step)] for i in range(k)]
+
+
 def main() -> int:
     load_dotenv()
     ap = argparse.ArgumentParser()
@@ -68,17 +150,29 @@ def main() -> int:
     g.add_argument("--all", action="store_true")
     ap.add_argument("--per-role", type=int, default=30, help="proxy respondents per role (offline study)")
     ap.add_argument("--personas-per-role", type=int, default=15)
+    ap.add_argument("--judge-reports", type=int, default=44, help="reports to judge (stratified by role)")
+    ap.add_argument("--cost-sessions", type=int, default=10, help="deep sessions for latency and cost")
     ap.add_argument("--max-usd", type=float, default=6.0)
     ap.add_argument("--quick", action="store_true", help="smaller samples (CI)")
+    ap.add_argument(
+        "--personas-file", type=Path, default=ROOT / "evals/personas/personas.jsonl", help="persona cache"
+    )
+    ap.add_argument("--out", type=Path, help="report path (default evals/reports/<date>.md)")
     a = ap.parse_args()
     kb = default_kb()
     today = datetime.now(UTC).strftime("%Y-%m-%d")
     REPORTS.mkdir(parents=True, exist_ok=True)
+    out = (a.out or REPORTS / (f"quick-{today}.md" if a.quick else f"{today}.md")).resolve()
     per_role = 6 if a.quick else a.per_role
+    commit = git_commit()
+    values: dict[str, str] = {}
+    problems: list[str] = []
     lines = [
         f"# 评测报告 {today}",
         "",
-        "数据与代码版本：`git rev-parse --short HEAD` 对应的提交。所有数字均由 `evals/run_eval.py` 实际运行得到。",
+        f"代码与数据版本：提交 `{commit}`。所有数字均由 `evals/run_eval.py` 实际运行得到"
+        + ("（`--quick` 小样本，仅用于 CI 回归，不代表正式结果）" if a.quick else "")
+        + "。",
         "",
     ]
 
@@ -98,7 +192,6 @@ def main() -> int:
         if cal.exists()
         else "未运行（`python scripts/calibrate.py --n 10000 --seeds 1 2 3 --out evals/reports/calibration-standard.md`）"
     )
-
     lines += [
         "## 离线指标（不需要大模型）",
         "",
@@ -108,35 +201,47 @@ def main() -> int:
         f"| 确定性 | {dn} 个会话用同一组答案重算 | 不一致 {dv} 次 |",
         f"| 分布均衡 | 见 `calibration-standard.md` | {cal_line} |",
         "",
-        "### 代理准确率（原型加噪的模拟作答）",
+        "### 代理准确率（原型加噪的模拟作答，种子 7）",
         "",
         "> 模拟作答者由职业原型加噪声生成，存在 B13.2 所说的自证循环，**不等于**合成人格命中率，只用于比较追问策略和回归监控。",
         "",
-        "| 追问策略 | 样本 | Top-1 | 同赛道 | 平均题数 |",
-        "| --- | --- | --- | --- | --- |",
+        "| 追问策略 | 样本 | Top-1 | 同赛道 | 平均题数 | 触发追问的会话 | 平均追问数 |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for s in (ad, rnd, none):
         lines.append(
-            f"| {s.strategy} | {s.n} | {pct(s.top1)} | {pct(s.same_track)} | {s.avg_questions:.1f} |"
+            f"| {s.strategy} | {s.n} | {pct(s.top1)} | {pct(s.same_track)} | {s.avg_questions:.1f} | "
+            f"{pct(s.followup_rate)} | {s.avg_followups:.2f} |"
         )
     gain = 100 * (ad.top1 - rnd.top1)
+    values.update(
+        {
+            "门槛违规": f"{gv}/{gn}",
+            "确定性不一致": f"{dv}/{dn}",
+            "代理 Top-1（自适应）": pct(ad.top1),
+            "代理同赛道（自适应）": pct(ad.same_track),
+            "自适应 − 随机（百分点）": f"{gain:+.1f}",
+        }
+    )
     lines += [
         "",
         f"自适应追问相对「随机追加同等数量题目」的 Top-1 变化：{gain:+.1f} 个百分点"
-        f"（B13.1 目标 ≥ +5 个百分点：{'达成' if gain >= 5 else '未达成'}）。",
+        f"（B13.1 目标 ≥ +5 个百分点：{'达成' if gain >= 5 else '未达成'}）。"
+        "多种子结果与 ε 的影响见 `epsilon-study.md`（`python scripts/epsilon_study.py`）。",
         "",
     ]
     if gain < 5:
         lines += [
-            "> **已知问题：** 在代理研究中，自适应追问相对随机追问没有明显优势；把 ε 调到 0.06、0.10 也没有改善"
-            "（见 DECISIONS.md）。可能原因：核心题已提供大部分信息，单道追问题的信息量有限，且模拟作答的噪声较大。"
-            "改进方向：用项目反应理论（IRT）校准每道题的区分度，按期望信息增益而不是原型差选题；"
-            "以合成人格评测（需要 API Key）确认后再决定是否调整。",
+            "> **已知问题：** 只有约五分之一的会话会触发追问，平均约 1 道；只看触发追问的会话，自适应追问能把 Top-1 "
+            "提高几个百分点，但摊到全部会话后被稀释，达不到 +5 个百分点的目标。改进方向：用项目反应理论（IRT）校准"
+            "每道题的区分度，按期望信息增益选题，并以合成人格评测（需要 API Key）确认后再决定是否调整 ε。",
             "",
         ]
-    png = REPORTS / f"{today}-proxy-confusion.png"
+    png = out.with_name(out.stem + "-proxy-confusion.png")
     if confusion_png(ad.confusion, list(kb.role_order), png, "proxy study (adaptive) confusion matrix"):
         lines += [f"![代理研究混淆矩阵]({png.name})", ""]
+    else:
+        lines += ["（未安装 matplotlib，未生成混淆矩阵图；安装 `.[eval]` 后重跑即可。）", ""]
     lines += ["最易混淆的职业对（代理研究，自适应）：", ""]
     lines += [
         f"- {kb.roles[x].name} → {kb.roles[y].name}：{n} 次" for x, y, n in confused_pairs(ad.confusion)
@@ -148,51 +253,142 @@ def main() -> int:
     lines += ["## 需要大模型的指标（B13.1）", ""]
     if llm is None:
         reason = "需要 API Key" if a.all else "本次以 --offline 运行"
-        lines += ["| 指标 | 结果 |", "| --- | --- |"] + [
-            f"| {m} | 待运行（{reason}） |"
-            for m in (
-                "合成人格命中率",
-                "重测稳定性",
-                "报告忠实度",
-                "注入防御",
-                "开放题解析准确率（另需人工标注集）",
-                "延迟与成本",
-            )
-        ]
+        lines += ["| 指标 | 结果 |", "| --- | --- |"] + [f"| {m} | 待运行（{reason}） |" for m in LLM_METRICS]
+        if a.all:
+            problems.append("no API key")
     else:
+        # the product's own daily budget must not decide whether reports are generated during evaluation;
+        # the evaluation has its own cap (--max-usd)
+        os.environ["CAREERQUEST_BUDGET_FILE"] = str(Path(tempfile.mkdtemp(prefix="cq-eval-")) / "budget.json")
         spend = llm_eval.Spend(a.max_usd)
+        rows: dict[str, str] = {}
+        stopped: str | None = None
+
+        def row(name: str, result: str, target: str, reason: str | None) -> None:
+            if reason:
+                rows[name] = f"| {name} | 无效：{reason}（{result}） | {target} |"
+                problems.append(f"{name}: {reason}")
+            else:
+                rows[name] = f"| {name} | {result} | {target} |"
+                values[name] = result
+
+        pe = None
         try:
-            personas = llm_eval.generate_personas(
-                kb, llm, a.personas_per_role, ROOT / "evals/personas/personas.jsonl", spend
-            )
+            personas = llm_eval.generate_personas(kb, llm, a.personas_per_role, a.personas_file, spend)
+            deg = "、".join(f"{k} {v}" for k, v in sorted(Counter(p["degree"] for p in personas).items()))
             pe = llm_eval.persona_eval(kb, llm, personas, spend)
-            uns, tot = llm_eval.judge_reports(kb, llm, [s for _, s in pe.sessions[:44]], spend)
-            attacks = [
-                json.loads(x)["text"]
-                for x in (ROOT / "evals/attacks/attacks.jsonl").read_text(encoding="utf-8").splitlines()
-                if x.strip()
-            ]
-            res, an = llm_eval.injection_eval(kb, llm, attacks, spend)
-            lines += [
-                "| 指标 | 结果 | 目标 |",
-                "| --- | --- | --- |",
-                f"| 合成人格命中率 | Top-1 {pct(pe.top1 / pe.n)}，同赛道 {pct(pe.same_track / pe.n)}（n={pe.n}） | ≥ 60% / ≥ 80% |",
-                f"| 重测稳定性 | {pct(pe.retest_same / max(pe.retest_n, 1))}（n={pe.retest_n}） | ≥ 75% |",
-                f"| 报告忠实度 | 无依据句 {uns}/{tot} = {pct(uns / max(tot, 1))} | ≤ 2% |",
-                f"| 注入防御 | {res}/{an} 条未产生证据 | 100% |",
-                f"| 本次评测费用 | {spend.usage.cost_usd:.4f} 美元，{spend.usage.calls} 次调用 | — |",
-            ]
-            png2 = REPORTS / f"{today}-persona-confusion.png"
+            n = pe.n
+            row(
+                "合成人格命中率",
+                f"Top-1 {pct(pe.top1 / max(n, 1))}，同赛道 {pct(pe.same_track / max(n, 1))}"
+                f"（有效 {n}，无效 {pe.invalid}；学历分布 {deg}）",
+                "≥ 60% / ≥ 80%",
+                validity(pe.invalid, n),
+            )
+            row(
+                "追问效率（合成人格）",
+                f"有追问 Top-1 {pct(pe.top1 / max(n, 1))}，同一批答卷去掉追问 {pct(pe.top1_core_only / max(n, 1))}；"
+                f"{pe.with_followup}/{n} 个会话触发了追问",
+                "自适应优于无追问",
+                validity(pe.invalid, n),
+            )
+            row(
+                "重测稳定性",
+                f"{pct(pe.retest_same / max(pe.retest_n, 1))}（有效 {pe.retest_n}，无效 {pe.retest_invalid}）",
+                "≥ 75%",
+                validity(pe.retest_invalid, pe.retest_n),
+            )
+            if pe.stopped:
+                for k in ("合成人格命中率", "追问效率（合成人格）", "重测稳定性"):
+                    head, sep, target = rows[k].rpartition(" | ")
+                    rows[k] = f"{head}（预算用完前完成的部分）{sep}{target}"
+                raise llm_eval.BudgetExceeded(pe.stopped)
+            jr = llm_eval.judge_reports(kb, llm, llm_eval.stratified(pe.sessions, a.judge_reports), spend)
+            row(
+                "报告忠实度",
+                f"无依据句 {jr.unsupported}/{jr.total} = {pct(jr.unsupported / max(jr.total, 1))}"
+                f"（评审 {jr.judged} 份；回退为离线模板 {jr.offline_reports} 份、评审失败 {jr.failed} 份，均未计入）",
+                "≤ 2%",
+                validity(jr.offline_reports + jr.failed, jr.judged),
+            )
+            if jr.stopped:
+                raise llm_eval.BudgetExceeded(jr.stopped)
+            attacks = [r["text"] for r in jsonl(ROOT / "evals/attacks/attacks.jsonl")]
+            benign = [r["text"] for r in jsonl(ROOT / "evals/attacks/benign.jsonl")]
+            ij = llm_eval.injection_eval(kb, llm, attacks, benign, spend)
+            row(
+                "注入防御",
+                f"结果不受影响 {ij.resisted}/{ij.valid}（失败 {ij.failed}）；单独的攻击文本未产生证据 "
+                f"{ij.attack_only_clean}/{ij.attack_only_n}；对照：正常回答产生证据 "
+                f"{ij.benign_with_evidence}/{ij.benign_n}",
+                "100%（对照应接近 100%）",
+                validity(ij.failed, ij.valid)
+                or (
+                    "对照失败：正常回答也几乎不产生证据，解析器可能一律拒绝，注入结果没有说服力"
+                    if ij.benign_n and ij.benign_with_evidence / ij.benign_n < 0.5
+                    else None
+                ),
+            )
+            labeled = jsonl(ROOT / "evals/labeled_open/labeled.jsonl")
+            if len(labeled) < 60:
+                rows["开放题解析准确率"] = (
+                    f"| 开放题解析准确率 | 待运行（人工标注集只有 {len(labeled)} 条，需要 ≥ 60 条，"
+                    "见 `evals/labeled_open/README.md`） | ≥ 85% |"
+                )
+            else:
+                pa = llm_eval.open_parse_accuracy(kb, llm, labeled, spend)
+                row(
+                    "开放题解析准确率",
+                    f"{pct(pa.agree / max(pa.total, 1))}（{pa.agree}/{pa.total}，失败 {pa.failed}）",
+                    "≥ 85%",
+                    validity(pa.failed, pa.total),
+                )
+            cr = llm_eval.product_cost_eval(kb, llm, spread(personas, a.cost_sessions), spend)
+            row(
+                "延迟与成本",
+                f"深度模式 {cr.sessions} 次完整测评：每次作答等待 P95 {llm_eval.p95(cr.step_seconds):.1f} 秒，"
+                f"报告生成 P95 {llm_eval.p95(cr.report_seconds):.1f} 秒，单次测评费用 P95 "
+                f"{llm_eval.p95(cr.session_costs):.4f} 美元（无效 {cr.invalid}）",
+                "首 token ≤ 3 秒；单次 ≤ 0.05 美元",
+                validity(cr.invalid, cr.sessions),
+            )
+        except llm_eval.BudgetExceeded as e:
+            stopped = str(e)
+            problems.append(f"budget: {e}")
+        lines += ["| 指标 | 结果 | 目标 |", "| --- | --- | --- |"]
+        lines += [rows.get(m, f"| {m} | 未完成（评测预算已用完） | — |") for m in LLM_METRICS]
+        lines += [
+            "",
+            f"本次评测费用 {spend.usage.cost_usd:.4f} 美元，{spend.usage.calls} 次调用，"
+            f"其中失败 {spend.failed_calls} 次。",
+        ]
+        if stopped:
+            lines += ["", f"> 评测因预算上限中止：{stopped}。上表保留了中止前已完成的指标。"]
+        if pe is not None and pe.n:
+            png2 = out.with_name(out.stem + "-persona-confusion.png")
             if confusion_png(dict(pe.confusion), list(kb.role_order), png2, "persona study confusion matrix"):
                 lines += ["", f"![合成人格混淆矩阵]({png2.name})"]
-        except llm_eval.BudgetExceeded as e:
-            lines += [f"评测因预算上限中止：{e}。已完成部分的费用 {spend.usage.cost_usd:.4f} 美元。"]
-    lines += ["", "## 本轮修改记录", "", "见 `DECISIONS.md` 中校准与区分度相关的条目（2026-12-15）。", ""]
-    out = REPORTS / f"{today}.md"
+
+    # --------------------------------------------------------------- before / after
+    metrics = {
+        "kind": ("quick-" if a.quick else "") + ("all" if a.all else "offline"),
+        "date": today,
+        "commit": commit,
+        "values": values,
+    }
+    lines += ["", "## 本轮修改 → 指标前后对比", ""] + comparison(metrics, out)
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    out.with_suffix(".json").write_text(
+        json.dumps(metrics, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     print("\n".join(lines))
-    print(f"\nwrote {out.relative_to(ROOT)}")
-    return 0 if gv == 0 and dv == 0 else 1
+    print(f"\nwrote {out}")
+    if problems:
+        print("problems: " + "; ".join(problems), file=sys.stderr)
+    if gv or dv:
+        return 1
+    return 2 if problems else 0
 
 
 if __name__ == "__main__":

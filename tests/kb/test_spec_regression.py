@@ -133,16 +133,29 @@ def test_condition_option_labels_match_b43():
                 assert f"`{o.value}` {o.label}" in block, (q.id, o.value, o.label)
 
 
+# props reworded so they read as noun phrases after "with ... as its signature prop" (DECISIONS.md 2026-12-15)
+PROP_OVERRIDES = {
+    "shell": "a shell shaped like a multi-layer server tower with tiny lights",
+    "exploit": "spines shaped like tiny keys and a padlock",
+}
+
+
 def test_ip_table_matches_b104():
     block = _section("### B10.4", "### B10.5")
     rows = {r[0].strip("`"): r for r in _rows(block)}
     assert set(rows) == set(KB.ips)
     for iid, ip in KB.ips.items():
         r = rows[iid]
-        assert r[2] == ip.name and r[3] == ip.subject and r[4] == ip.pose and r[5] == ip.prop
+        assert r[2] == ip.name and r[3] == ip.subject and r[4] == ip.pose
+        assert ip.prop == PROP_OVERRIDES.get(iid, r[5])
         assert r[6] == f"{ip.main_color} / {ip.accent_color}"
         assert r[7] == f"「{ip.catchphrase}」"
         assert r[8] == (" / ".join(ip.skills) if ip.skills else "—")
+
+
+def test_prop_overrides_are_documented():
+    decisions = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
+    assert all(p in decisions for p in PROP_OVERRIDES.values())
 
 
 def test_sources_never_fabricated():

@@ -3,7 +3,7 @@ role: backend
 name: 承重龟 · Shell
 subject: a calm green tortoise
 pose: standing firmly with arms crossed
-prop: its shell is a multi-layer server tower with tiny lights
+prop: a shell shaped like a multi-layer server tower with tiny lights
 main_color: '#16A34A'
 accent_color: '#A7F3D0'
 catchphrase: 先把流量扛住。

@@ -18,3 +18,6 @@ apps/web/playwright-report/
 evals/personas/*.jsonl
 !evals/personas/.gitkeep
 .DS_Store
+
+# small-sample CI evaluation output
+evals/reports/quick-*

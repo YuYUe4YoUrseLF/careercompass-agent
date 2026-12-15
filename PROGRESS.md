@@ -1,21 +1,18 @@
 # PROGRESS
 能力自检：shell ✅ / 网络（pip、npm 镜像）✅ / LLM Key ❌ / 生图 ❌ / 浏览器（本机 google-chrome）✅
-当前 Phase：全部阶段已实现，等待总验收
+当前 Phase：全部阶段已实现并逐阶段验收；最终复验见 /home/claude/reviews/FINAL.md
 
-## 已完成
-- [x] P0 初始化
-- [x] P1 数据层 —— 验收报告 /home/claude/reviews/P1.md，已全部处理
-- [x] P2 计分引擎 —— 验收报告 /home/claude/reviews/P2.md（结论「不通过」的原因：旧提交上 gamedev 校准 10.05%）。已调参并重跑全量校准，结果见 `evals/reports/calibration-*.md`；变异体问题已用独立 oracle 测试覆盖
-- [x] P3 LLM 层、LangGraph、命令行 —— 验收报告 /home/claude/reviews/P3.md，13 项重要问题已修复（见 DECISIONS.md）
-- [x] P4 API 与 MCP —— 验收报告 /home/claude/reviews/P4.md，已修复（见 DECISIONS.md）
-
-## 进行中
-- [x] P6 IP 资产管线 —— 23 个角色的生图 Prompt（assets/ip/PROMPTS.md）、处理与检查脚本；当前全部使用占位卡（本环境无法生图）
-- [x] P7 评测 —— 离线指标已运行（evals/reports/2026-12-15.md）；大模型指标脚本已就绪并用假模型测试，待配置 Key 后运行
-- [x] P5 Web 前端 —— Playwright E2E（390×844）通过；验收进行中
-
-- [x] P8 发布 —— Dockerfile、docker-compose、GitHub Actions、中英文 README、CONTRIBUTING；Docker 镜像在本环境无法构建（无法访问 Docker Hub），已用相同命令在干净环境中验证 API 与 standalone Web
-- [x] P9 Agent Skill —— skills/careerquest/SKILL.md + `careerquest start/answer/back/result`
+## 已完成（每个阶段都由独立的验收智能体检查，报告在 /home/claude/reviews/）
+- [x] P0 初始化 —— `7f2d1ea`
+- [x] P1 数据层 —— `a96705e`、`b72bd84`；验收 P1.md，已全部处理
+- [x] P2 计分引擎 —— `b72bd84`、`e09bcb0`；验收 P2.md（旧提交上 gamedev 校准 10.05%），已调参并重跑全量校准；变异体问题用独立 oracle 测试覆盖
+- [x] P3 LLM 层、LangGraph、命令行 —— `1db413d`、`e09bcb0`；验收 P3.md，13 项重要问题已修复
+- [x] P4 API 与 MCP —— `d00caa0`、`9bfb2f0`；验收 P4.md，已修复
+- [x] P5 Web 前端 —— `09c6b85`、`9b5f705`；验收 P5.md 的 2 项阻断（量表在 390px 溢出、刷新丢进度）和 11 项重要问题已修复，E2E 增加了逐屏溢出、刷新恢复、真实下载
+- [x] P6 IP 资产管线 —— `a38383b` 及本轮修复；验收 P67.md 的抠图与检查缺陷已修复并加回归测试；当前全部使用占位卡（本环境无法生图）
+- [x] P7 评测 —— `a38383b` 及本轮修复；验收 P67.md 的 2 项阻断（失败调用被算成成功、评审受产品日预算影响）已修复；离线指标已运行，大模型指标待配置 Key
+- [x] P8 发布 —— `8b4fd5e` 及本轮修复；验收 P89.md 的问题已修复。Docker 镜像在本环境无法构建（无法访问 Docker Hub），已用相同命令在干净环境中验证 API 与 Web
+- [x] P9 Agent Skill —— `8b4fd5e` 及本轮修复；已在全新克隆中按 SKILL.md 走完一次快速测评
 
 ## 阻塞
 - （无）
@@ -31,4 +28,6 @@
 - 接入 Langfuse（可选）
 - 运行 `python evals/run_eval.py --all --max-usd 6` 得到合成人格命中率、重测稳定性、报告忠实度、注入防御的真实数值
 - 人工标注 ≥60 条开放回答（evals/labeled_open/README.md）
-- 已知问题：代理研究中自适应追问相对随机追问只有 +0.5 个百分点（目标 +5），需要用合成人格评测确认，并考虑按期望信息增益或 IRT 重写选题
+- 已知问题：代理研究中自适应追问相对随机追问 5 个种子平均只有 +0.8 个百分点（目标 +5；见 evals/reports/epsilon-study.md），需要用合成人格评测确认，并考虑按期望信息增益或 IRT 重写选题
+- 确认生图工具的服务条款允许按 CC BY-NC 4.0 发布美术资产
+- 抽检约 10% 的合成人格，确认它们像真实学生

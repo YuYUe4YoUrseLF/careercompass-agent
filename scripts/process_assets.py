@@ -15,7 +15,7 @@ import io
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -37,8 +37,14 @@ def write_prompts(out: Path = IP_DIR / "PROMPTS.md") -> Path:
         f"```text\n{NEGATIVE}\n```",
         "",
         "**保持一致的做法：** 先生成 `ping`（NPC），选定一张后把它作为之后每个角色的风格参考图；"
-        "模型支持固定种子时使用同一个种子。每个角色生成 4 张候选，挑一张保存为 `assets/ip/raw/<id>.png`，"
+        "模型支持固定种子时统一使用种子 `20261215`。每个角色生成 4 张候选，挑一张保存为 `assets/ip/raw/<id>.png`，"
         "然后运行 `python scripts/process_assets.py process`。",
+        "",
+        "**原图要求：** 边长不小于 1024 像素；背景是纯色 #F5F1EA，没有地面、没有投影（投影会被当成角色的一部分，"
+        "导致缩放和对齐出错）；角色完整，不被画面边缘裁切。已经去好背景的透明 PNG 也可以直接放入 `raw/`。",
+        "",
+        "**挑选标准（B10.2）：** 约 2.5 头身、大眼睛、表情友好自信；主色和点缀色与设定一致；"
+        "道具清楚可辨；没有文字、Logo 或与已有作品相似的造型。",
         "",
         "美术资产由 AI 生成并经人工筛选，许可见 `assets/ip/LICENSE.md`。",
         "",
@@ -52,20 +58,56 @@ def write_prompts(out: Path = IP_DIR / "PROMPTS.md") -> Path:
     return out
 
 
-def _remove_background(im: Image.Image) -> Image.Image:
-    try:
-        from rembg import remove  # type: ignore[import-not-found]
+def _has_own_alpha(im: Image.Image) -> bool:
+    """True when the raw image already has a transparent background (most border pixels transparent)."""
+    if "A" not in im.getbands() and not (im.mode == "P" and "transparency" in im.info):
+        return False
+    a = im.convert("RGBA").getchannel("A")
+    w, h = a.size
+    border = [a.getpixel((x, y)) for x in range(0, w, max(1, w // 64)) for y in (0, h - 1)]
+    border += [a.getpixel((x, y)) for y in range(0, h, max(1, h // 64)) for x in (0, w - 1)]
+    return sum(v < 16 for v in border) >= 0.9 * len(border)
 
-        return Image.open(io.BytesIO(remove(_png_bytes(im)))).convert("RGBA")
-    except ImportError:
-        pass
-    # colour-key fallback, vectorised with Pillow: distance from the studio background becomes alpha
+
+def _color_key(im: Image.Image, lo: int = 10, hi: int = 22) -> Image.Image:
+    """Remove the plain studio background by flood-filling from the image border.
+
+    Only background-coloured pixels *connected to the border* become transparent, so a pale colour inside
+    the character (e.g. a cream accent) survives. Distance is the largest per-channel difference, which is
+    equally sensitive to every hue.
+    """
     rgb = im.convert("RGB")
-    diff = ImageChops.difference(rgb, Image.new("RGB", rgb.size, BG)).convert("L")
-    alpha = diff.point(lambda v: 0 if v < 10 else 255 if v > 22 else (v - 10) * 21)
+    d = ImageChops.difference(rgb, Image.new("RGB", rgb.size, BG)).split()
+    dist = ImageChops.lighter(ImageChops.lighter(d[0], d[1]), d[2])
+    mask = dist.point(lambda v: 128 if v <= hi else 0)  # 128 = background candidate
+    w, h = mask.size
+    px = mask.load()
+    seeds = [(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)]
+    for xy in seeds:
+        if px[xy] == 128:
+            ImageDraw.floodfill(mask, xy, 255, thresh=0)
+    background = mask.point(lambda v: 255 if v == 255 else 0)
+    ramp = dist.point(lambda v: 0 if v < lo else 255 if v > hi else (v - lo) * 255 // (hi - lo))
+    alpha = Image.composite(ramp, Image.new("L", rgb.size, 255), background)
     out = rgb.convert("RGBA")
     out.putalpha(alpha)
     return out
+
+
+def _remove_background(im: Image.Image, name: str = "") -> Image.Image:
+    if _has_own_alpha(im):
+        return im.convert("RGBA")
+    try:
+        from rembg import remove  # type: ignore[import-not-found]
+    except ImportError:
+        return _color_key(im)
+    try:
+        return Image.open(io.BytesIO(remove(_png_bytes(im)))).convert("RGBA")
+    except Exception as e:  # a broken model download or a bad image must not stop the whole batch
+        print(
+            f"[warn] rembg failed on {name or 'image'} ({e}); using the colour-key fallback", file=sys.stderr
+        )
+        return _color_key(im)
 
 
 def _png_bytes(im: Image.Image) -> bytes:
@@ -74,20 +116,30 @@ def _png_bytes(im: Image.Image) -> bytes:
     return buf.getvalue()
 
 
-def _fit(im: Image.Image, size: int, fill: float = 0.86) -> Image.Image:
-    bbox = im.getchannel("A").getbbox() or (0, 0, *im.size)
+def _fit(im: Image.Image, size: int, fill: float = 0.86, foot: float = 0.06) -> Image.Image:
+    """Scale the character so its height is ``fill`` of the canvas (width capped too), centred horizontally
+    and standing on a common baseline ``foot`` above the bottom edge, so every character lines up."""
+    bbox = im.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox() or (0, 0, *im.size)
     im = im.crop(bbox)
-    scale = fill * size / max(im.size)
+    scale = min(fill * size / im.height, fill * size / im.width)
     im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
     canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    canvas.paste(im, ((size - im.width) // 2, (size - im.height) // 2), im)
+    bottom = size - round(foot * size)
+    canvas.paste(im, ((size - im.width) // 2, bottom - im.height), im)
     return canvas
 
 
-def _save_small(im: Image.Image, path: Path) -> None:
+def _save_small(im: Image.Image, path: Path) -> bool:
+    """Save as PNG under MAX_BYTES, quantising with fewer colours if needed. Returns False if still too big."""
     im.save(path, format="PNG")
-    if path.stat().st_size > MAX_BYTES:  # quantise to a palette while keeping alpha
-        im.quantize(colors=256, method=Image.Quantize.FASTOCTREE).save(path, format="PNG")
+    for colors in (256, 128, 64, 32):
+        if path.stat().st_size <= MAX_BYTES:
+            return True
+        im.quantize(colors=colors, method=Image.Quantize.FASTOCTREE).save(path, format="PNG")
+    ok = path.stat().st_size <= MAX_BYTES
+    if not ok:
+        print(f"[warn] {path.name} is still {path.stat().st_size // 1024} KB (> 400 KB)", file=sys.stderr)
+    return ok
 
 
 def placeholder_svg(glyph: str, name: str, color: str, role_name: str = "") -> str:
@@ -124,7 +176,7 @@ def process(ip_dir: Path = IP_DIR) -> dict[str, str]:
     for ip in kb.ips.values():
         raw = ip_dir / "raw" / f"{ip.id}.png"
         if raw.exists():
-            im = _remove_background(Image.open(raw))
+            im = _remove_background(Image.open(raw), raw.name)
             _save_small(_fit(im, FULL), ip_dir / "full" / f"{ip.id}.png")
             _save_small(_fit(im, AVATAR), ip_dir / "avatar" / f"{ip.id}.png")
             status[ip.id] = "art"

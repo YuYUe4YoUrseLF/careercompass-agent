@@ -134,6 +134,11 @@ class ProxyResult:
     same_track: float
     avg_questions: float
     confusion: dict[tuple[str, str], int]
+    followup_rate: float = 0.0  # share of sessions with at least one follow-up question
+    avg_followups: float = 0.0
+    # per session, in a fixed order (same respondents for every strategy with the same seed):
+    # (true role, winner, number of follow-ups)
+    records: list[tuple[str, str, int]] = field(default_factory=list)
 
 
 def proxy_study(
@@ -141,8 +146,9 @@ def proxy_study(
 ) -> ProxyResult:
     rng = random.Random(seed)
     conf: Counter[tuple[str, str]] = Counter()
-    hits = same = questions = 0
+    hits = same = questions = with_followup = followups = 0
     n = 0
+    records: list[tuple[str, str, int]] = []
     with followup_strategy(strategy, kb, seed):
         for role in kb.role_list():
             for _ in range(per_role):
@@ -153,8 +159,18 @@ def proxy_study(
                 hits += win == role.id
                 same += kb.roles[win].track == role.track
                 questions += sum(1 for a in run.answers if not parse_clarify_id(a.question_id))
+                fu = sum(
+                    1
+                    for a in run.answers
+                    if not parse_clarify_id(a.question_id) and not kb.questions[a.question_id].core
+                )
+                followups += fu
+                with_followup += fu > 0
+                records.append((role.id, win, fu))
                 n += 1
-    return ProxyResult(strategy, n, hits / n, same / n, questions / n, dict(conf))
+    return ProxyResult(
+        strategy, n, hits / n, same / n, questions / n, dict(conf), with_followup / n, followups / n, records
+    )
 
 
 def gate_violations(kb: KnowledgeBase, n: int = 3000, seed: int = 0) -> tuple[int, int]:
@@ -179,3 +195,41 @@ def determinism_failures(kb: KnowledgeBase, n: int = 300, seed: int = 0) -> tupl
         again = decide(list(run.answers), kb, "standard")
         bad += again.winner != run.final.winner
     return bad, n
+
+
+@dataclass
+class FollowupStudy:
+    seeds: list[int]
+    gains_vs_random: list[float]  # Top-1 percentage points, one per seed
+    gains_vs_none: list[float]
+    triggered_rate: float  # share of sessions where adaptive asked at least one follow-up
+    triggered_gain_vs_none: float  # Top-1 points on those sessions only (paired respondents)
+    triggered_n: int
+
+
+def followup_study(kb: KnowledgeBase, seeds: list[int], per_role: int = 30) -> FollowupStudy:
+    """Adaptive vs random vs no follow-ups over several seeds, with the same respondents per seed."""
+    g_rand, g_none = [], []
+    trig = trig_ad = trig_none = 0
+    n_all = 0
+    for seed in seeds:
+        ad = proxy_study(kb, per_role, "adaptive", seed)
+        rnd = proxy_study(kb, per_role, "random", seed)
+        none = proxy_study(kb, per_role, "none", seed)
+        g_rand.append(100 * (ad.top1 - rnd.top1))
+        g_none.append(100 * (ad.top1 - none.top1))
+        for (role, win_a, fu), (role_n, win_n, _) in zip(ad.records, none.records, strict=True):
+            assert role == role_n
+            n_all += 1
+            if fu:
+                trig += 1
+                trig_ad += win_a == role
+                trig_none += win_n == role
+    return FollowupStudy(
+        seeds,
+        g_rand,
+        g_none,
+        trig / max(n_all, 1),
+        100 * (trig_ad - trig_none) / max(trig, 1),
+        trig,
+    )

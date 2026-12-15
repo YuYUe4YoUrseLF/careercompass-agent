@@ -21,6 +21,25 @@ SPEC = {"full": 1024, "avatar": 256}
 MAX_BYTES = 400 * 1024
 
 
+def alpha_problems(im: Image.Image) -> list[str]:
+    """Background must be gone (>= 90% of border pixels transparent) and a character must be there
+    (2%-90% of the canvas clearly opaque)."""
+    a = im.convert("RGBA").getchannel("A")
+    w, h = a.size
+    border = [a.getpixel((x, y)) for x in range(w) for y in (0, h - 1)]
+    border += [a.getpixel((x, y)) for y in range(h) for x in (0, w - 1)]
+    out = []
+    if sum(v < 16 for v in border) < 0.9 * len(border):
+        out.append("border is not transparent (background not removed?)")
+    hist = a.histogram()
+    opaque = sum(hist[129:]) / (w * h)
+    if opaque < 0.02:
+        out.append("is (almost) fully transparent: no character")
+    elif opaque > 0.9:
+        out.append("is (almost) fully opaque: background not removed")
+    return out
+
+
 def check(ip_dir: Path = IP_DIR) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     placeholders: list[str] = []
@@ -41,8 +60,8 @@ def check(ip_dir: Path = IP_DIR) -> tuple[list[str], list[str]]:
                 errors.append(f"{ip.id}: {kind} is {im.size}, expected {size}x{size}")
             if "A" not in im.getbands() and not (im.mode == "P" and "transparency" in im.info):
                 errors.append(f"{ip.id}: {kind} has no transparency")
-            elif im.convert("RGBA").getpixel((0, 0))[3] != 0:
-                errors.append(f"{ip.id}: {kind} corner is not transparent (background not removed?)")
+            else:
+                errors += [f"{ip.id}: {kind} {e}" for e in alpha_problems(im)]
             if p.stat().st_size > MAX_BYTES:
                 errors.append(f"{ip.id}: {kind} is {p.stat().st_size // 1024} KB (> 400 KB)")
     return errors, placeholders

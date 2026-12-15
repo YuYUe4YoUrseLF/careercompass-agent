@@ -5,7 +5,7 @@
 ## 开发环境
 
 ```bash
-uv venv && uv pip install -e ".[dev,eval]"
+uv sync --extra dev --extra eval && source .venv/bin/activate
 pytest -q -m "not slow"
 ruff check . && ruff format --check .
 python -m careerquest.kb validate

@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from careerquest.kb.loader import default_kb  # noqa: E402
 from careerquest.scoring.simulate import eligible_roles, random_policy, run_session  # noqa: E402
 
-LO, HI = 1.5, 10.0  # B7.8 (standard mode); quick mode is checked with --hi 12, see DECISIONS.md
+LO, HI = 1.5, 10.0  # B7.8, used for both standard and quick mode
 
 
 def calibrate(n: int, seed: int, mode: str) -> tuple[dict[str, float], dict[str, float], float]:
@@ -45,9 +45,7 @@ def main() -> int:
     ap.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3])
     ap.add_argument("--mode", default="standard", choices=["quick", "standard", "deep"])
     ap.add_argument("--out", type=Path)
-    ap.add_argument(
-        "--hi", type=float, default=HI, help="upper bound in percent (default 10; quick mode uses 12)"
-    )
+    ap.add_argument("--hi", type=float, default=HI, help="upper bound in percent (default 10, B7.8)")
     a = ap.parse_args()
     hi = a.hi
     lines = [

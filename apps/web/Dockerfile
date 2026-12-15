@@ -9,7 +9,7 @@ FROM node:22-alpine AS build
 WORKDIR /web
 RUN corepack enable
 ARG NEXT_PUBLIC_API_BASE=http://localhost:8000
-ENV NEXT_PUBLIC_API_BASE=$NEXT_PUBLIC_API_BASE NEXT_TELEMETRY_DISABLED=1
+ENV NEXT_PUBLIC_API_BASE=$NEXT_PUBLIC_API_BASE NEXT_TELEMETRY_DISABLED=1 NEXT_OUTPUT=standalone
 COPY --from=deps /web/node_modules ./node_modules
 COPY . .
 RUN pnpm build
