@@ -1,13 +1,14 @@
 # PROGRESS
 能力自检：shell ✅ / 网络（pip、npm 镜像）✅ / LLM Key ❌ / 生图 ❌ / 浏览器 待确认
-当前 Phase：P2 计分引擎
+当前 Phase：P3 Agent 编排、LLM 层与命令行
 
 ## 已完成
 - [x] P0 初始化
 - [x] P1 数据层（验收智能体审查后已按报告修复：/home/claude/reviews/P1.md）
 
 ## 进行中
-- [ ] P2 计分引擎
+- [x] P2 计分引擎（验收进行中）
+- [ ] P3 Agent 编排、LLM 层与命令行
 
 ## 阻塞
 - （无）

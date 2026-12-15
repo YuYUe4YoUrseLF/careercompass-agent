@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr
 
 CLARIFY_PREFIX = "clarify:"
 
@@ -14,12 +14,13 @@ CLARIFY_PREFIX = "clarify:"
 #   open      -> free text (str)
 #   clarify   -> id of the statement the user picked (question_id = "clarify:<qa>|<qb>")
 AnswerValue = int | str | list[str]
+_StrictValue = StrictInt | StrictStr | list[StrictStr]
 
 
 class Answer(BaseModel):
     model_config = ConfigDict(frozen=True)
-    question_id: str
-    value: AnswerValue
+    question_id: StrictStr
+    value: _StrictValue  # strict: True / 1.0 / "3" are rejected rather than coerced
 
 
 class Evidence(BaseModel):

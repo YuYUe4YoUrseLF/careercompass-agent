@@ -1,0 +1,214 @@
+"""Command line: ``careerquest play`` (interactive / auto / JSON-lines), ``classes`` and ``validate``."""
+
+from __future__ import annotations
+
+import json
+import random
+import sys
+from typing import Annotated
+
+import typer
+from dotenv import load_dotenv
+from rich.console import Console
+from rich.markdown import Markdown
+from rich.panel import Panel
+from rich.table import Table
+
+from careerquest.graph.session import AnswerError, Runtime, event, go_back, new_session, submit
+from careerquest.kb.loader import default_kb
+from careerquest.llm.client import client_from_env
+from careerquest.scoring.simulate import random_policy
+
+app = typer.Typer(add_completion=False, help="码途转职所 CareerQuest —— 计算机专业求职方向测评 Agent")
+console = Console()
+
+
+def _runtime(offline: bool) -> Runtime:
+    load_dotenv()
+    kb = default_kb()
+    llm = None if offline else client_from_env(kb.config.llm.timeout_s, kb.config.llm.max_retries)
+    return Runtime(kb=kb, llm=llm, compose_report=True)
+
+
+def _ask(ev: dict) -> object:
+    """Render one question and read a valid answer from the keyboard. Returns '__back__' to go back."""
+    p = ev["payload"]["question"] if ev["type"] == "transition" else ev["payload"]
+    if ev["type"] == "transition":
+        console.print(
+            Panel(
+                ev["payload"]["text"], title=f"[bold]{ev['payload']['chapter_name']}", border_style="yellow"
+            )
+        )
+    prog = ev["progress"]
+    console.print(f"[dim]经验值 {prog['answered']}/{prog['total_estimate']}  ·  输入 b 返回上一题[/dim]")
+    if p.get("flavor"):
+        console.print(f"[italic orange3]Ping：{p['flavor']}[/italic orange3]")
+    console.print(f"[bold]{p['statement']}[/bold]")
+    t = p["type"]
+    while True:
+        if t == "likert7":
+            console.print(
+                "  1 完全不像我  2 不像我  3 有点不像我  4 说不清  5 有点像我  6 像我  7 完全就是我"
+            )
+            raw = input("你的选择 (1-7)：").strip()
+            if raw.lower() == "b":
+                return "__back__"
+            if raw.isdigit() and 1 <= int(raw) <= 7:
+                return int(raw) - 4
+        elif t == "rank":
+            for i, o in enumerate(p["options"], 1):
+                console.print(f"  {i}. {o['label']}")
+            raw = input("按顺序输入三个编号，用空格分隔：").strip()
+            if raw.lower() == "b":
+                return "__back__"
+            parts = raw.split()
+            if (
+                len(parts) == 3
+                and all(x.isdigit() and 1 <= int(x) <= len(p["options"]) for x in parts)
+                and len(set(parts)) == 3
+            ):
+                return [p["options"][int(x) - 1]["value"] for x in parts]
+        elif t == "open":
+            raw = input("请输入你的回答（直接回车跳过）：")
+            if raw.strip().lower() == "b":
+                return "__back__"
+            return raw
+        else:  # condition / scenario / clarify
+            for i, o in enumerate(p["options"], 1):
+                console.print(f"  {i}. {o['label']}")
+            raw = input("你的选择：").strip()
+            if raw.lower() == "b":
+                return "__back__"
+            if raw.isdigit() and 1 <= int(raw) <= len(p["options"]):
+                return p["options"][int(raw) - 1]["value"]
+        console.print("[red]输入无效，请重试。[/red]")
+
+
+def _show_result(state, rt: Runtime) -> None:
+    r = event(state, rt)["payload"]
+    console.print(
+        Panel.fit(
+            f"[bold]{r['role']['name']}[/bold]  ·  {r['role']['track_name']}\n"
+            f"{r['ip']['name']}：「{r['ip']['catchphrase']}」\n"
+            f"职业基因码 [bold]{r['gene_code']}[/bold]  ·  契合度 {r['fit_percent']}%  ·  判定把握：{r['confidence']}",
+            title="[bold green]转职成功！",
+            border_style="green",
+        )
+    )
+    tbl = Table(show_header=False, box=None)
+    for d in r["dimensions"]:
+        v = d["value"]
+        bar = "█" * round(abs(v) * 10)
+        tbl.add_row(
+            d["name"],
+            d["neg"],
+            (bar if v < 0 else "").rjust(10),
+            "|",
+            (bar if v >= 0 else "").ljust(10),
+            d["pos"],
+        )
+    console.print(tbl)
+    for w in r["warnings"] + r["notices"]:
+        console.print(f"[yellow]{w}[/yellow]")
+    if state.report_md:
+        console.print(Markdown(state.report_md))
+    u = r["usage"]
+    if u["calls"]:
+        console.print(
+            f"[dim]本次 LLM 调用 {u['calls']} 次，输入 {u['input_tokens']} / 输出 {u['output_tokens']} tokens，"
+            f"约 {u['cost_usd']:.4f} 美元[/dim]"
+        )
+
+
+@app.command()
+def play(
+    mode: Annotated[str, typer.Option(help="quick | standard | deep")] = "standard",
+    offline: Annotated[bool, typer.Option(help="不调用大模型，仅用规则引擎与模板报告")] = False,
+    auto_answer: Annotated[int | None, typer.Option(help="用该随机种子自动作答（演示与测试）")] = None,
+    json_mode: Annotated[
+        bool, typer.Option("--json", help="JSON Lines 协议：stdout 输出事件，stdin 读取答案")
+    ] = False,
+) -> None:
+    """开始一次转职试炼。"""
+    if mode not in ("quick", "standard", "deep"):
+        raise typer.BadParameter("mode must be quick, standard or deep")
+    rt = _runtime(offline)
+    if json_mode:
+        _play_json(mode, rt)
+        return
+    state = new_session(mode, rt)  # type: ignore[arg-type]
+    console.print(
+        Panel(
+            "我是转职所所长 · 橘猫 Ping。回答下面的问题，我会帮你找到最适合的转职方向。\n"
+            "结果仅供参考，不构成职业建议。",
+            title="[bold]码途转职所",
+            border_style="orange3",
+        )
+    )
+    for n in state.notices:
+        console.print(f"[yellow]{n}[/yellow]")
+    policy = random_policy(random.Random(auto_answer)) if auto_answer is not None else None
+    while not state.done:
+        ev = event(state, rt)
+        if policy is not None:
+            qid = state.pending.question_id
+            val = policy(rt.kb.questions.get(qid), qid, state.answers)
+        else:
+            val = _ask(ev)
+            if val == "__back__":
+                state = go_back(state, rt)
+                continue
+        try:
+            state = submit(state, state.pending.question_id, val, rt)
+        except AnswerError as e:
+            console.print(f"[red]{e}[/red]")
+    _show_result(state, rt)
+
+
+def _play_json(mode: str, rt: Runtime) -> None:
+    """Line protocol for agents: each output line is an event; each input line is
+    {"question_id": ..., "value": ...} or {"action": "back"}."""
+    state = new_session(mode, rt)  # type: ignore[arg-type]
+    out = sys.stdout
+    while True:
+        ev = event(state, rt)
+        if state.done:
+            ev["payload"]["report_md"] = state.report_md
+        out.write(json.dumps(ev, ensure_ascii=False) + "\n")
+        out.flush()
+        if state.done:
+            return
+        line = sys.stdin.readline()
+        if not line:
+            return
+        try:
+            msg = json.loads(line)
+            if msg.get("action") == "back":
+                state = go_back(state, rt)
+            else:
+                state = submit(state, msg["question_id"], msg["value"], rt)
+        except (ValueError, KeyError, AnswerError) as e:
+            out.write(json.dumps({"type": "error", "message": str(e)}, ensure_ascii=False) + "\n")
+            out.flush()
+
+
+@app.command()
+def classes() -> None:
+    """列出 22 个职业与对应 IP。"""
+    kb = default_kb()
+    tbl = Table("赛道", "职业", "IP", "细分方向")
+    for r in kb.role_list():
+        tbl.add_row(r.track_name, r.name, kb.ips[r.ip].name, r.subfields)
+    console.print(tbl)
+
+
+@app.command()
+def validate() -> None:
+    """校验 data/ 下的 YAML 与覆盖要求。"""
+    from careerquest.kb.__main__ import main
+
+    raise typer.Exit(main(["validate"]))
+
+
+if __name__ == "__main__":
+    app()

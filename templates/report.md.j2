@@ -1,0 +1,47 @@
+## 转职宣言
+
+我是{{ ip.name }}。「{{ ip.catchphrase }}」欢迎你转职为 **{{ role.name }}**！你的职业基因码是 **{{ gene_code }}**。
+
+{{ role.knowledge.summary }}
+
+## 为什么是你
+
+{% if evidence %}
+{% for e in evidence %}
+- {{ e }}。
+{% endfor %}
+{% else %}
+- 你的整体作答倾向与「{{ role.portrait }}」这一画像最接近。
+{% endif %}
+
+## 你的技能树
+
+{% for s in ip.skills %}
+- **{{ s }}**：{{ role.knowledge.core_skills[loop.index0] if loop.index0 < role.knowledge.core_skills|length else role.knowledge.core_skills[-1] }}
+{% endfor %}
+
+## 前方的挑战
+
+{% for w in weak %}
+- {{ w }}。这不是缺点，只是需要你有意识地补强。
+{% endfor %}
+
+## 30 天新手任务
+
+{% for q in quests %}
+{{ loop.index }}. {{ q }}
+{% endfor %}
+
+## 门槛提示
+
+{% if role.knowledge.thresholds %}
+{% for t in role.knowledge.thresholds %}
+- {{ t }}
+{% endfor %}
+{% else %}
+- 暂无特别门槛提示。
+{% endif %}
+
+信息更新于 {{ role.knowledge.updated_at }}，以官方公告和招聘要求为准。
+
+{{ disclaimer }}

@@ -1,0 +1,39 @@
+"""Load versioned prompt files from prompts/ and render them with Jinja2.
+
+A prompt file has two sections, ``## system`` and ``## user``. Variables use ``{{ name }}``.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+
+from jinja2 import Environment, StrictUndefined
+
+PROMPTS = Path(__file__).resolve().parents[2] / "prompts"
+_ENV = Environment(undefined=StrictUndefined, autoescape=False, keep_trailing_newline=False)
+
+
+@dataclass(frozen=True)
+class Prompt:
+    name: str
+    version: str
+    system: str
+    user: str
+
+    def render(self, **kw: object) -> tuple[str, str]:
+        return _ENV.from_string(self.system).render(**kw).strip(), _ENV.from_string(self.user).render(
+            **kw
+        ).strip()
+
+
+@lru_cache(maxsize=32)
+def load_prompt(name: str, version: str = "v1") -> Prompt:
+    path = PROMPTS / f"{name}.{version}.md"
+    text = path.read_text(encoding="utf-8")
+    m = re.search(r"^## system\s*$(.*?)^## user\s*$(.*)", text, flags=re.S | re.M)
+    if not m:
+        raise ValueError(f"{path}: needs '## system' and '## user' sections")
+    return Prompt(name, version, m.group(1).strip(), m.group(2).strip())
