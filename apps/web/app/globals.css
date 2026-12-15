@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+/* Design tokens: a guild's class-change card on map parchment.
+   Parchment + indigo ink + guild gold; track colours only frame the class cards. */
+@theme {
+  --color-paper: #f1e7d3;
+  --color-paper-deep: #e6d8bc;
+  --color-ink: #262046;
+  --color-ink-soft: #5b5475;
+  --color-gold: #d9a32b;
+  --color-gold-deep: #a97a12;
+  --color-alert: #b4382f;
+  --font-display: "ZCOOL KuaiLe", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-body: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-pixel: "Silkscreen", ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  /* faint map grid, drawn once */
+  background-image:
+    linear-gradient(to right, rgb(38 32 70 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(38 32 70 / 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* sticker / trading-card surface: ink outline + hard offset shadow */
+.sticker {
+  background: #fffaf0;
+  border: 2px solid var(--color-ink);
+  border-radius: 18px;
+  box-shadow: 4px 5px 0 var(--color-ink);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.6rem 1.25rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background: #fffaf0;
+  box-shadow: 3px 3px 0 var(--color-ink);
+  font-weight: 600;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--color-ink);
+}
+.btn-gold {
+  background: var(--color-gold);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+.pixel {
+  font-family: var(--font-pixel);
+  letter-spacing: 0.02em;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+/* report markdown */
+.report h2 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  margin: 1.6rem 0 0.6rem;
+}
+.report p,
+.report li {
+  line-height: 1.85;
+}
+.report ul {
+  list-style: disc;
+  padding-left: 1.3rem;
+}
+.report ol {
+  list-style: decimal;
+  padding-left: 1.3rem;
+}
+.report strong {
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

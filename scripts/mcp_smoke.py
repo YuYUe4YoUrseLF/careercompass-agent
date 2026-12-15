@@ -23,9 +23,13 @@ from careerquest.scoring.simulate import random_policy  # noqa: E402
 from careerquest.scoring.types import Answer  # noqa: E402
 
 
+def _is_error(result) -> bool:
+    return bool(getattr(result, "is_error", None) or getattr(result, "isError", None))
+
+
 def _payload(result) -> dict:
-    if getattr(result, "structuredContent", None):
-        sc = result.structuredContent
+    sc = getattr(result, "structured_content", None) or getattr(result, "structuredContent", None)
+    if sc:
         return sc.get("result", sc) if isinstance(sc, dict) else sc
     for c in result.content:
         if getattr(c, "type", "") == "text":
@@ -48,6 +52,10 @@ async def run(mode: str, seed: int) -> dict:
         assert len(classes["classes"]) == 22
         ev = _payload(await session.call_tool("start_quest", {"mode": mode}))
         sid = ev["session_id"]
+        bad = await session.call_tool("answer", {"session_id": sid, "question_id": "nope", "value": 1})
+        assert _is_error(bad), "invalid answers must come back as MCP tool errors"
+        early = await session.call_tool("get_result", {"session_id": sid})
+        assert _is_error(early), "get_result before finishing must be a tool error"
         answers: list[Answer] = []
         steps = 0
         while ev["type"] != "result":

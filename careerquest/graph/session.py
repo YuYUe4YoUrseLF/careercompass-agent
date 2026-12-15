@@ -168,7 +168,12 @@ def question_payload(state: SessionState, rt: Runtime) -> dict:
 def event(state: SessionState, rt: Runtime) -> dict:
     """One event object ``{type, payload, progress}`` (B12.4); type is question / transition / clarify / result."""
     if state.done:
-        return {"type": "result", "payload": result_payload(state, rt), "progress": _progress(state, rt)}
+        return {
+            "type": "result",
+            "payload": result_payload(state, rt),
+            "progress": _progress(state, rt),
+            "notices": state.notices,
+        }
     p = state.pending
     assert p is not None
     qp = question_payload(state, rt)

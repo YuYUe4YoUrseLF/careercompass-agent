@@ -7,6 +7,7 @@ IP art: ``assets/ip/full/<ip>.png`` when present, otherwise a drawn placeholder 
 from __future__ import annotations
 
 import io
+import logging
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -16,6 +17,7 @@ from PIL import Image, ImageDraw, ImageFont
 from careerquest.kb.schema import DIMENSION_LABELS
 
 ROOT = Path(__file__).resolve().parents[2]
+log = logging.getLogger("careerquest.poster")
 W, H = 1080, 1920
 BG = "#F5F1EA"
 INK = "#1F2937"
@@ -29,19 +31,38 @@ FONT_CANDIDATES = [
 ]
 
 
-@lru_cache(maxsize=16)
-def font(size: int, weight: str = "Regular") -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+@lru_cache(maxsize=1)
+def font_path() -> str | None:
+    """First usable CJK font file, or None (posters then cannot render Chinese)."""
     custom = os.getenv("CAREERQUEST_FONT")
     paths = [custom] if custom else []
-    paths += [p.format(w=weight) for p in FONT_CANDIDATES]
+    paths += [p.format(w="Regular") for p in FONT_CANDIDATES]
     for p in paths:
         if p and Path(p).exists():
+            return p
+    return None
+
+
+@lru_cache(maxsize=16)
+def font(size: int, weight: str = "Regular") -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    base = font_path()
+    if base is None:
+        log.warning("no CJK font available; poster text will not render correctly")
+        return ImageFont.load_default(size)
+    candidates = [base.replace("Regular", weight), base] if "Regular" in base else [base]
+    for p in candidates:
+        if Path(p).exists():
             try:
                 # index 2 is Simplified Chinese in the Noto CJK collection
                 return ImageFont.truetype(p, size, index=2 if p.endswith(".ttc") and "Noto" in p else 0)
             except OSError:
                 continue
     return ImageFont.load_default(size)
+
+
+def poster_repo_url() -> str | None:
+    url = os.getenv("PUBLIC_REPO_URL", "").strip()
+    return url if url.startswith(("http://", "https://")) and "<" not in url else None
 
 
 def _hex(c: str) -> tuple[int, int, int]:
@@ -53,7 +74,8 @@ def _center(d: ImageDraw.ImageDraw, y: int, text: str, f, fill: str) -> None:
     d.text(((W - w) / 2, y), text, font=f, fill=fill)
 
 
-def _wrap(d: ImageDraw.ImageDraw, text: str, f, width: int) -> list[str]:
+def _wrap(d: ImageDraw.ImageDraw, text: str, f, width: int, max_lines: int = 2) -> list[str]:
+    """Greedy wrap, then rebalance so the last line is never a lone character; ellipsis if too long."""
     lines, cur = [], ""
     for ch in text:
         if d.textlength(cur + ch, font=f) > width:
@@ -61,7 +83,19 @@ def _wrap(d: ImageDraw.ImageDraw, text: str, f, width: int) -> list[str]:
             cur = ch
         else:
             cur += ch
-    return [*lines, cur] if cur else lines
+    if cur:
+        lines.append(cur)
+    if len(lines) == 2 and len(lines[1]) <= 3:
+        joined = lines[0] + lines[1]
+        cut = (len(joined) + 1) // 2
+        lines = [joined[:cut], joined[cut:]]
+    if len(lines) > max_lines:
+        lines = lines[:max_lines]
+        last = lines[-1]
+        while last and d.textlength(last + "…", font=f) > width:
+            last = last[:-1]
+        lines[-1] = last + "…"
+    return lines
 
 
 def ip_image(ip_id: str, glyph: str, main: str, size: int) -> Image.Image:
@@ -133,7 +167,10 @@ def render_poster(result: dict, repo_url: str | None = None) -> bytes:
         d.text((W - 70 - tw, y - 4), pos, font=font(30), fill=MUTED)
         d.rounded_rectangle((cx - bar_w, y + 6, cx + bar_w, y + 30), radius=12, fill="#E5DED3")
         x2 = cx + int(bar_w * v)
-        d.rounded_rectangle((min(cx, x2), y + 6, max(cx, x2) + 1, y + 30), radius=12, fill=track)
+        if abs(x2 - cx) >= 6:
+            d.rounded_rectangle(
+                (min(cx, x2), y + 6, max(cx, x2), y + 30), radius=min(12, abs(x2 - cx) // 2), fill=track
+            )
         d.line((cx, y, cx, y + 36), fill=INK, width=3)
         y += 58
     # skills
@@ -148,12 +185,12 @@ def render_poster(result: dict, repo_url: str | None = None) -> bytes:
         x += w + 30
     # one-line verdict
     y += 100
-    for line in _wrap(d, result["knowledge"]["summary"], font(34), W - 200)[:2]:
+    for line in _wrap(d, result["knowledge"]["summary"], font(34), W - 200):
         _center(d, y, line, font(34), INK)
         y += 52
     # footer
-    url = repo_url or os.getenv("PUBLIC_REPO_URL", "")
-    qr = _qr(url, 170) if url and "<" not in url else None
+    url = repo_url or poster_repo_url()
+    qr = _qr(url, 170) if url else None
     fy = H - 205
     d.line((60, fy - 30, W - 60, fy - 30), fill="#D6CEC2", width=2)
     if qr:

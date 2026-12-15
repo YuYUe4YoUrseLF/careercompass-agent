@@ -114,7 +114,7 @@ def test_finished_session_rejects_answers(client):
     sid, _ = finish(client, mode="quick", seed=1)
     assert (
         client.post(f"/api/sessions/{sid}/answers", json={"question_id": "c1", "value": "phd"}).status_code
-        == 400
+        == 409
     )
     assert client.post(f"/api/sessions/{sid}/back").status_code == 409
 
@@ -128,7 +128,99 @@ def test_rate_limit(client):
 def test_classes_and_assets(client):
     r = client.get("/api/classes").json()
     assert len(r["classes"]) == 22 and set(r["tracks"]) == set("ABCDEF")
-    assert client.get("/assets/ip/").status_code in (200, 404)  # directory listing not required
+    assert all("glyph" in c["ip"] and "art" in c["ip"] for c in r["classes"])
+    assert client.get("/assets/ip/raw/.gitkeep").status_code == 200
+    assert client.get("/assets/../careerquest/store.py").status_code == 404
+
+
+def test_health_reports_poster_capabilities(client):
+    h = client.get("/api/health").json()
+    assert {"poster_font", "poster_qr"} <= set(h)
+
+
+def test_body_size_limit(client):
+    sid = client.post("/api/sessions", json={}).json()["session_id"]
+    big = {"question_id": "c1", "value": "x" * 20000}
+    assert client.post(f"/api/sessions/{sid}/answers", json=big).status_code == 413
+
+
+def test_long_error_messages_are_truncated(client):
+    sid = client.post("/api/sessions", json={}).json()["session_id"]
+    r = client.post(f"/api/sessions/{sid}/answers", json={"question_id": "q" * 5000, "value": 1})
+    assert r.status_code == 400 and len(r.json()["detail"]) < 300
+
+
+def test_report_after_delete_does_not_resurrect(client):
+    sid, _ = finish(client, seed=6)
+    assert client.delete(f"/api/sessions/{sid}").status_code == 200
+    from careerquest import store
+
+    assert store.load(sid) is None
+
+
+def test_concurrent_report_requests_spend_once(monkeypatch):
+    import threading
+
+    import apps.api.main as m
+    from careerquest.llm.fake import FakeLLM
+
+    body = (
+        "## 转职宣言\n"
+        + "欢迎你，新同伴。" * 40
+        + "\n## 为什么是你\n- a\n## 你的技能树\n- b\n## 前方的挑战\n- c\n## 30 天新手任务\n1. d\n## 门槛提示\n- e"
+    )
+    llm = FakeLLM(
+        {"narrator": lambda *a: {"transition": "", "flavors": {}}, "report": lambda *a: body},
+        cost_per_call=0.0001,
+    )
+    monkeypatch.setattr(m, "RT", m.Runtime(kb=KB, llm=llm, compose_report=False))
+    m._HITS.clear()
+    c = TestClient(m.app)
+    sid, _ = finish(c, seed=2)
+    outs: list[str] = []
+
+    def hit():
+        with c.stream("GET", f"/api/sessions/{sid}/report") as r:
+            outs.append("".join(r.iter_text()))
+
+    ts = [threading.Thread(target=hit) for _ in range(4)]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+    assert sum(1 for call in llm.calls if call[0] == "report") == 1
+    assert all("转职宣言" in o for o in outs)
+
+
+def test_concurrent_answer_and_back_keep_consistent_state(client):
+    import threading
+
+    r = client.post("/api/sessions", json={"mode": "quick"}).json()
+    sid = r["session_id"]
+    client.post(f"/api/sessions/{sid}/answers", json={"question_id": "c1", "value": "master"})
+    codes: list[int] = []
+
+    def ans():
+        codes.append(
+            client.post(
+                f"/api/sessions/{sid}/answers", json={"question_id": "c2", "value": "none"}
+            ).status_code
+        )
+
+    def back():
+        codes.append(client.post(f"/api/sessions/{sid}/back").status_code)
+
+    ts = [threading.Thread(target=f) for f in (ans, back, ans, back)]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+    from careerquest import store
+
+    s = store.load(sid)
+    answered = [a.question_id for a in s.answers]
+    expected_next = {0: "c1", 1: "c2", 2: "c3"}[len(answered)]
+    assert s.pending.question_id == expected_next and 500 not in codes
 
 
 @pytest.mark.slow
