@@ -41,8 +41,7 @@ knowledge:
   - 后端工程师
   - 资深工程师
   - 架构师 / 技术负责人
-  thresholds:
-  - 重视计算机基础与项目经验。
+  thresholds: []
   starter_quests:
   - 实现一个带缓存与限流的服务
   - 读一本分布式系统经典教材的前几章

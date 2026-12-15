@@ -44,8 +44,7 @@ knowledge:
   - Agent 开发工程师
   - 高级工程师 / 技术负责人
   - AI 应用架构师
-  thresholds:
-  - 看重可运行的 Agent 项目与工程能力，开源作品和实习经历是重要加分项。
+  thresholds: []
   starter_quests:
   - 做一个带工具调用的 Agent Demo 并开源
   - 为它写一套评测集，记录每次改动的效果

@@ -27,7 +27,7 @@ gates: []
 feasibility:
 - if: C4 == 'weak'
   factor: 0.7
-  advice: 数学与算法是硬门槛，先系统补基础
+  advice: 数学与算法基础很关键，先系统补齐
 - if: C4 == 'ok'
   factor: 0.85
   advice: 多刷算法题并参加竞赛

@@ -41,8 +41,7 @@ knowledge:
   - 安全工程师
   - 资深安全研究员
   - 安全架构师或负责人
-  thresholds:
-  - 重视 CTF 等竞赛成绩和漏洞挖掘经历。
+  thresholds: []
   starter_quests:
   - 参加一次 CTF 比赛
   - 在合法靶场完成一组漏洞练习

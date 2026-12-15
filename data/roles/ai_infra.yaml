@@ -44,8 +44,7 @@ knowledge:
   - AI Infra 工程师
   - 资深系统工程师
   - AI 平台架构师
-  thresholds:
-  - 重视系统编程与性能优化经验，相关开源贡献是加分项。
+  thresholds: []
   starter_quests:
   - 读懂一个开源推理引擎的调度逻辑
   - 写一个简单的 CUDA 矩阵乘法并做性能对比

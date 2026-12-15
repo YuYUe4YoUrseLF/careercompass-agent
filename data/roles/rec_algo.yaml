@@ -44,8 +44,7 @@ knowledge:
   - 算法工程师
   - 资深算法工程师
   - 算法方向负责人
-  thresholds:
-  - 重视机器学习基础、竞赛或相关实习经历。
+  thresholds: []
   starter_quests:
   - 在公开数据集上实现一个双塔召回模型
   - 参加一次推荐类算法比赛

@@ -9,7 +9,7 @@ from pathlib import Path
 import yaml
 from pydantic import ValidationError
 
-from .expr import compile_expr
+from .expr import ExprError, compile_expr
 from .schema import Config, IPCharacter, Question, Role
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,8 +21,11 @@ class KnowledgeError(ValueError):
 
 
 def _load_yaml(path: Path) -> object:
-    with path.open(encoding="utf-8") as f:
-        return yaml.safe_load(f)
+    try:
+        with path.open(encoding="utf-8") as f:
+            return yaml.safe_load(f)
+    except (OSError, yaml.YAMLError) as e:
+        raise KnowledgeError(f"{path}: cannot read YAML: {e}") from e
 
 
 def _parse(model: type, raw: object, where: str):
@@ -67,7 +70,10 @@ def load_kb(data_dir: Path | None = None, config_path: Path | None = None) -> Kn
         if p.stem != r.id:
             raise KnowledgeError(f"{p}: file name must equal role id {r.id}")
         for rule in [*r.gates, *r.feasibility, *r.bonus]:
-            compile_expr(rule.if_)
+            try:
+                compile_expr(rule.if_)
+            except ExprError as e:
+                raise KnowledgeError(f"{p}: {e}") from e
         roles[r.id] = r
     questions: dict[str, Question] = {}
     for p in sorted((d / "questions").glob("*.yaml")):

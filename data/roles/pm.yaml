@@ -41,8 +41,7 @@ knowledge:
   - 产品经理
   - 高级产品经理
   - 产品总监
-  thresholds:
-  - 重视产品思维、实习经历与作品。
+  thresholds: []
   starter_quests:
   - 写一份完整的产品需求文档
   - 做一次真实的用户访谈

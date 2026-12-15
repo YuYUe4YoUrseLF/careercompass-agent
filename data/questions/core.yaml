@@ -107,7 +107,7 @@
   - value: never
     label: 完全不考虑
   - value: in_phd
-    label: 已在读博
+    label: 已在读
   core: true
   author: spec
   modes: *id001
@@ -121,7 +121,7 @@
   - value: tier1
     label: 一线城市
   - value: newtier1
-    label: 新一线城市
+    label: 新一线
   - value: hometown
     label: 家乡或指定城市
   - value: any
@@ -486,7 +486,7 @@
   - agent_dev
   - phd
   core: true
-  author: spec
+  author: agent
   modes: *id002
 - id: s2
   chapter: fate
@@ -524,7 +524,7 @@
   - civil_service
   - soe_tech
   core: true
-  author: spec
+  author: agent
   modes: *id002
 - id: s3
   chapter: fate
@@ -559,7 +559,7 @@
   - agent_dev
   - qa_sre
   core: true
-  author: spec
+  author: agent
   modes: *id002
 - id: o1
   chapter: trial
@@ -569,7 +569,7 @@
   core: true
   modes:
   - deep
-  author: spec
+  author: agent
 - id: o2
   chapter: trial
   type: open
@@ -578,4 +578,4 @@
   core: true
   modes:
   - deep
-  author: spec
+  author: agent

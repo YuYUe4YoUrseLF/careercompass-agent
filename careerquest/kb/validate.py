@@ -5,8 +5,9 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass, field
 
+from .expr import referenced_values
 from .loader import KnowledgeBase
-from .schema import DIMENSIONS, INTERESTS
+from .schema import DIMENSIONS, INTERESTS, TRACKS
 
 REQUIRED_PAIRS: tuple[tuple[str, str], ...] = (
     ("ai_pm", "pm"),
@@ -29,6 +30,22 @@ EXPECTED_ROLES = 22
 EXPECTED_IPS = 23
 MIN_POOL = 48
 MAX_STATEMENT_CHARS = 40
+MIN_PAIR_POWER = 0.3  # a tagged item only counts for a pair if its B7.5 power reaches this
+NPC_COLOR = "#FB923C"
+C8_SCORES = {"regular": -2, "some": 0, "intense": 2}
+
+
+def _direction(q, d: str) -> int:
+    """+1 if agreeing pushes towards the positive pole of d, -1 otherwise."""
+    w = q.loadings.get(d, 0.0)
+    return (1 if w > 0 else -1) * (-1 if q.reverse else 1)
+
+
+def _primary(q) -> str | None:
+    if q.type != "likert7" or not q.loadings:
+        return None
+    d, w = max(q.loadings.items(), key=lambda kv: abs(kv[1]))
+    return d if abs(w) >= 0.5 else None
 
 
 def statement_len(s: str) -> int:
@@ -95,16 +112,17 @@ def validate(kb: KnowledgeBase) -> Report:
     core_cnt: dict[str, int] = defaultdict(int)
     core_rev: dict[str, int] = defaultdict(int)
     all_cnt: dict[str, int] = defaultdict(int)
+    pool_dir: dict[str, list[int]] = defaultdict(list)
     for q in qs.values():
-        if q.type != "likert7":
+        d = _primary(q)
+        if d is None:
             continue
-        for d, w in q.loadings.items():
-            if abs(w) < 0.5:  # only count items whose primary target is this dimension
-                continue
-            all_cnt[d] += 1
-            if q.core:
-                core_cnt[d] += 1
-                core_rev[d] += int(q.reverse)
+        all_cnt[d] += 1
+        if q.core:
+            core_cnt[d] += 1
+            core_rev[d] += int(_direction(q, d) < 0)
+        else:
+            pool_dir[d].append(_direction(q, d))
     rep.info.append("dimension coverage (core / core-reverse / all):")
     for d in DIMENSIONS:
         rep.info.append(f"  {d}: {core_cnt[d]} / {core_rev[d]} / {all_cnt[d]}")
@@ -114,6 +132,13 @@ def validate(kb: KnowledgeBase) -> Report:
             rep.errors.append(f"{d}: no reverse-keyed core item")
         if all_cnt[d] < 9:
             rep.errors.append(f"{d}: only {all_cnt[d]} items in total (need >= 9)")
+        if len(pool_dir[d]) < 6 or pool_dir[d].count(1) != pool_dir[d].count(-1):
+            rep.errors.append(
+                f"{d}: pool needs >= 6 likert items split evenly between poles, got {pool_dir[d]}"
+            )
+    n_scen = sum(1 for q in qs.values() if not q.core and q.type == "scenario")
+    if n_scen < 3:
+        rep.errors.append(f"pool has {n_scen} scenario items (need >= 3)")
 
     # --- interest coverage: every interest needs >= 1 confirmation item
     for k in INTERESTS:
@@ -121,13 +146,55 @@ def validate(kb: KnowledgeBase) -> Report:
         if n < 1:
             rep.errors.append(f"interest {k}: no confirmation item")
 
-    # --- role pair discrimination
-    rep.info.append("required role-pair discriminators:")
+    # --- condition option values referenced by rules must exist
+    valid: dict[str, set[str]] = {
+        q.condition_id: {o.value for o in q.options}
+        for q in qs.values()
+        if q.type == "condition" and q.condition_id
+    }
+    for r in roles.values():
+        for rule in [*r.gates, *r.feasibility, *r.bonus]:
+            for var, lit in referenced_values(rule.if_):
+                if lit not in valid.get(var, set()):
+                    rep.errors.append(f"role {r.id}: rule {rule.if_!r} uses unknown value {lit!r} for {var}")
+        if sum(b.value for b in r.bonus) > kb.config.scoring.bonus_cap + 1e-9:
+            rep.errors.append(f"role {r.id}: bonuses sum above bonus_cap")
+    c8 = next((q for q in qs.values() if q.type == "condition" and q.condition_id == "C8"), None)
+    if c8 is not None:
+        if {o.value: o.score for o in c8.options} != C8_SCORES or c8.loadings != {"D1": 0.8}:
+            rep.errors.append("C8 must score regular -2 / some 0 / intense +2 with loadings {D1: 0.8}")
+
+    # --- IP track colors
+    for ip in ips.values():
+        want = (
+            NPC_COLOR
+            if ip.role is None
+            else TRACKS[roles[ip.role].track]["color"]
+            if ip.role in roles
+            else None
+        )
+        if want and ip.track_color.upper() != want.upper():
+            rep.errors.append(f"IP {ip.id}: track_color {ip.track_color} should be {want}")
+
+    # --- role pair discrimination: tagged AND actually discriminating (B7.5 power)
+    from careerquest.scoring.adaptive import _pair_power  # local import avoids a cycle
+
+    rep.info.append(f"required role-pair discriminators (tagged / tagged with power >= {MIN_PAIR_POWER}):")
     for a, b in REQUIRED_PAIRS:
-        n = sum(1 for q in qs.values() if a in q.discriminates and b in q.discriminates)
-        rep.info.append(f"  {a} / {b}: {n}")
-        if n < 2:
-            rep.errors.append(f"pair {a}/{b}: only {n} discriminating items (need >= 2)")
+        if a not in roles or b not in roles:
+            rep.errors.append(f"pair {a}/{b}: unknown role")
+            continue
+        tagged = [q for q in qs.values() if not q.core and a in q.discriminates and b in q.discriminates]
+        eff = [
+            q
+            for q in tagged
+            if _pair_power(q.model_copy(update={"discriminates": []}), a, b, kb) >= MIN_PAIR_POWER
+        ]
+        rep.info.append(f"  {a} / {b}: {len(tagged)} / {len(eff)}")
+        if len(eff) < 2:
+            rep.errors.append(
+                f"pair {a}/{b}: only {len(eff)} effective discriminating pool items (need >= 2)"
+            )
 
     # --- every role reachable by at least one discriminator
     for rid in roles:

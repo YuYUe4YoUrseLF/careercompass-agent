@@ -45,8 +45,7 @@ knowledge:
   - 解决方案架构师
   - 资深架构师
   - 行业解决方案负责人
-  thresholds:
-  - 重视技术广度、表达能力与客户沟通经验。
+  thresholds: []
   starter_quests:
   - 为一个真实场景写一份技术方案
   - 练习一次十分钟的技术演示

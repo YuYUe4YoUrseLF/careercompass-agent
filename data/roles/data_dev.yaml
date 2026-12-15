@@ -41,8 +41,7 @@ knowledge:
   - 数据开发 / 分析师
   - 资深数据工程师
   - 数据平台或分析负责人
-  thresholds:
-  - 重视 SQL、数据处理能力与业务理解。
+  thresholds: []
   starter_quests:
   - 用公开数据完成一份分析报告
   - 搭一个小型数据管道

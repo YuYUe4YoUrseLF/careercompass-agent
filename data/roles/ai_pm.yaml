@@ -41,8 +41,7 @@ knowledge:
   - AI 产品经理
   - 高级产品经理
   - 产品负责人
-  thresholds:
-  - 重视对 AI 的理解、产品作品与相关实习。
+  thresholds: []
   starter_quests:
   - 拆解三款 AI 产品并写分析
   - 用低代码或 API 做一个 AI 小产品

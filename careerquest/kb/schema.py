@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -226,9 +227,8 @@ class IPCharacter(_Strict):
     @field_validator("main_color", "accent_color", "track_color")
     @classmethod
     def _hex(cls, v: str) -> str:
-        if len(v) != 7 or not v.startswith("#"):
+        if not re.fullmatch(r"#[0-9A-Fa-f]{6}", v):
             raise ValueError(f"not a #RRGGBB color: {v}")
-        int(v[1:], 16)
         return v
 
     def image_prompt(self) -> str:
@@ -247,16 +247,16 @@ class IPCharacter(_Strict):
 
 
 class ScoringConfig(_Strict):
-    alpha: float = 0.6
-    beta: float = 0.6
-    epsilon: float = 0.03
-    max_followups: dict[str, int] = {"quick": 3, "standard": 6, "deep": 6}
-    max_clarifications: int = 2
-    open_delta_cap: float = 0.15
-    rank_weights: list[float] = [1.0, 0.7, 0.4]
-    feasibility_floor: float = 0.6
-    bonus_cap: float = 0.05
-    discriminates_boost: float = 1.2
+    alpha: float = Field(0.6, ge=0, le=1)
+    beta: float = Field(0.6, ge=0, le=1)
+    epsilon: float = Field(0.03, ge=0, le=0.5)
+    max_followups: dict[Literal["quick", "standard", "deep"], int] = {"quick": 3, "standard": 6, "deep": 6}
+    max_clarifications: int = Field(2, ge=0, le=10)
+    open_delta_cap: float = Field(0.15, ge=0, le=0.5)
+    rank_weights: list[float] = Field([1.0, 0.7, 0.4], min_length=1, max_length=9)
+    feasibility_floor: float = Field(0.6, ge=0, le=1)
+    bonus_cap: float = Field(0.05, ge=0, le=0.2)
+    discriminates_boost: float = Field(1.2, ge=1, le=3)
 
 
 class LLMConfig(_Strict):
@@ -268,9 +268,9 @@ class LLMConfig(_Strict):
 
 
 class BudgetConfig(_Strict):
-    per_session_usd: float = 0.05
-    daily_usd: float = 3.0
-    rate_limit_per_ip_per_hour: int = 10
+    per_session_usd: float = Field(0.05, ge=0)
+    daily_usd: float = Field(3.0, ge=0)
+    rate_limit_per_ip_per_hour: int = Field(10, ge=1)
 
 
 class Config(_Strict):

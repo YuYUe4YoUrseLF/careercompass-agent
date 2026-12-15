@@ -41,8 +41,7 @@ knowledge:
   - 测试开发 / SRE 工程师
   - 资深工程师
   - 质量或稳定性负责人
-  thresholds:
-  - 重视工程能力与细致严谨的工作方式。
+  thresholds: []
   starter_quests:
   - 给自己的项目补齐单元测试与 CI
   - 搭一套监控与告警

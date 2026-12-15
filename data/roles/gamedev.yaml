@@ -41,8 +41,7 @@ knowledge:
   - 游戏开发工程师
   - 资深 / 主程
   - 技术总监
-  thresholds:
-  - 重视可玩的作品与引擎使用经验。
+  thresholds: []
   starter_quests:
   - 用一个游戏引擎做一个完整的小游戏
   - 参加一次限时游戏开发活动

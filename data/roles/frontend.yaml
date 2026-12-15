@@ -41,8 +41,7 @@ knowledge:
   - 前端 / 客户端工程师
   - 资深工程师
   - 前端架构师或全栈负责人
-  thresholds:
-  - 重视作品与项目经验。
+  thresholds: []
   starter_quests:
   - 做一个上线可访问的个人作品
   - 学一次性能优化并记录前后对比

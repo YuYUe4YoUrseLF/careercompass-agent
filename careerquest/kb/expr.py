@@ -39,12 +39,37 @@ _ALLOWED = (
 )
 
 
+MAX_LEN = 300
+
+
 @lru_cache(maxsize=512)
 def compile_expr(src: str) -> ast.Expression:
+    if not isinstance(src, str) or len(src) > MAX_LEN:
+        raise ExprError(f"expression must be a string of at most {MAX_LEN} characters")
     try:
         tree = ast.parse(src, mode="eval")
-    except SyntaxError as e:  # pragma: no cover - message passthrough
-        raise ExprError(f"syntax error in {src!r}: {e.msg}") from e
+    except (SyntaxError, RecursionError, MemoryError, ValueError) as e:
+        raise ExprError(f"cannot parse {src!r}: {e}") from e
+    if not isinstance(tree.body, ast.Compare | ast.BoolOp | ast.UnaryOp):
+        raise ExprError(f"expression must be a comparison or boolean combination, got {src!r}")
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Compare):
+            for op, comp in zip(node.ops, node.comparators, strict=True):
+                if isinstance(op, ast.In | ast.NotIn) and not isinstance(
+                    comp, ast.Tuple | ast.List | ast.Set
+                ):
+                    raise ExprError(f"right side of 'in' must be a tuple/list/set literal in {src!r}")
+                if isinstance(op, ast.Eq | ast.NotEq) and not (
+                    isinstance(node.left, ast.Name) and isinstance(comp, ast.Constant)
+                ):
+                    raise ExprError(f"'==' / '!=' must compare a variable with a string literal in {src!r}")
+            if len(node.ops) != 1 or not isinstance(node.left, ast.Name):
+                raise ExprError(f"comparisons must look like `C1 == 'x'` or `C1 in ('x', 'y')` in {src!r}")
+        if isinstance(node, ast.BoolOp | ast.UnaryOp):
+            operands = node.values if isinstance(node, ast.BoolOp) else [node.operand]
+            for o in operands:
+                if not isinstance(o, ast.Compare | ast.BoolOp | ast.UnaryOp):
+                    raise ExprError(f"boolean operands must be comparisons in {src!r}")
     for node in ast.walk(tree):
         if not isinstance(node, _ALLOWED):
             raise ExprError(f"disallowed syntax {type(node).__name__} in {src!r}")
@@ -89,3 +114,14 @@ def _ev(node: ast.AST, env: Mapping[str, str]) -> object:
 def evaluate(src: str, env: Mapping[str, str]) -> bool:
     """Evaluate a rule expression against condition answers (missing vars are ``None``)."""
     return bool(_ev(compile_expr(src), env))
+
+
+def referenced_values(src: str) -> list[tuple[str, str]]:
+    """All (variable, literal) pairs compared in an expression -- used to validate option values."""
+    out: list[tuple[str, str]] = []
+    for node in ast.walk(compile_expr(src)):
+        if isinstance(node, ast.Compare) and isinstance(node.left, ast.Name):
+            for comp in node.comparators:
+                lits = comp.elts if isinstance(comp, ast.Tuple | ast.List | ast.Set) else [comp]
+                out.extend((node.left.id, c.value) for c in lits if isinstance(c, ast.Constant))
+    return out
