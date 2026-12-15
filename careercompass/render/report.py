@@ -84,11 +84,13 @@ def weak_dimensions(u: dict[str, float], role: Role, n: int = 2) -> list[str]:
         t, x = role.trait_target[d], u.get(d, 0.0)
         if abs(t) < MIN_TARGET:
             continue
-        name, neg, pos = DIMENSION_LABELS[d]
+        _name, neg, pos = DIMENSION_LABELS[d]
         need = pos if t > 0 else neg
         if x * t <= 0:
             you = pos if x > 0 else neg if x < 0 else "中间"
-            text = f"「{neg}与{pos}」：这个职业更常需要{need}，而你目前更偏向{you}，可以有意识地多积累相关经历"
+            text = (
+                f"「{neg}与{pos}」：这个职业更常需要{need}，而你目前更偏向{you}，可以有意识地多积累相关经历"
+            )
         elif abs(x) < abs(t) - MIN_TARGET:
             text = f"「{neg}与{pos}」：你和这个职业都偏向{need}，但这个职业对此要求更高，值得继续加强"
         else:
