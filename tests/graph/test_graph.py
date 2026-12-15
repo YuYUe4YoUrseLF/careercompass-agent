@@ -269,7 +269,9 @@ def test_cli_step_commands(tmp_path, monkeypatch):
         from careerquest.scoring.types import Answer
 
         answers.append(Answer(question_id=q["id"], value=val))
-        r = runner.invoke(app, ["answer", "--offline", sid, q["id"], "--", json.dumps(val, ensure_ascii=False)])
+        r = runner.invoke(
+            app, ["answer", "--offline", sid, q["id"], "--", json.dumps(val, ensure_ascii=False)]
+        )
         assert r.exit_code == 0, r.output
         ev = json.loads(r.output)
     assert ev["type"] == "result" and ev["payload"]["report_md"]
