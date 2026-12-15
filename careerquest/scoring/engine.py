@@ -41,11 +41,17 @@ def evidence_deltas(evidence: list[Evidence], cap: float) -> tuple[dict[str, flo
     return {k: clip(v) for k, v in dims.items()}, {k: clip(v) for k, v in ints.items()}
 
 
-def _primary_interest(role_interest: dict[str, float]) -> str:
-    return max(sorted(role_interest), key=lambda k: role_interest[k])
+def primary_interest(role_interest: dict[str, float]) -> str:
+    """First interest with the highest weight, in YAML (= spec table) order."""
+    return max(role_interest, key=lambda k: role_interest[k])
 
 
 def score(answers: list[Answer], kb: KnowledgeBase, evidence: list[Evidence] | None = None) -> ScoreResult:
+    """Score a set of answers. ``kb`` bundles the roles and the config (spec: ``score(answers, roles, config)``).
+
+    Inputs are expected to be validated by the caller (the agent graph validates every answer);
+    out-of-range likert values are clipped and unknown options ignored rather than raising.
+    """
     cfg = kb.config.scoring
     d_delta, i_delta = evidence_deltas(evidence or [], cfg.open_delta_cap)
     cond = conditions_from_answers(answers, kb)
@@ -72,7 +78,7 @@ def score(answers: list[Answer], kb: KnowledgeBase, evidence: list[Evidence] | N
         key=lambda rs: (
             -round(rs.total, 12),
             -round(rs.trait_fit, 12),
-            -round(i[_primary_interest(kb.roles[rs.role].interest_weight)], 12),
+            -round(i[primary_interest(kb.roles[rs.role].interest_weight)], 12),
             prio[rs.role],
         )
     )

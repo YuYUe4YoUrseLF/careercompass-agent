@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import re
 import uuid
 from collections.abc import Iterator
+from pathlib import Path
 
 from careerquest.kb.schema import DIMENSION_LABELS, INTEREST_LABELS, TRACKS
 from careerquest.llm.client import LLMError
@@ -21,7 +23,7 @@ from careerquest.scoring.planner import core_sequence
 from careerquest.scoring.types import Answer, AnswerValue, parse_clarify_id
 
 from .build import CHAPTER_NAMES, AnswerError, Runtime, build_graph
-from .nodes.llm_tasks import _account, llm_allowed
+from .nodes.llm_tasks import _account, llm_allowed, meta, sanitize_user_text
 from .state import Mode, SessionState
 
 __all__ = [
@@ -33,8 +35,22 @@ __all__ = [
     "event",
     "result_payload",
     "compose_report_text",
+    "collect_report",
+    "public_trace",
+    "art_url",
+    "REPORT_RESET",
 ]
 
+ROOT = Path(__file__).resolve().parents[2]
+REPORT_RESET = "\x00CAREERQUEST_REPORT_RESET\x00"  # stream control: discard everything received so far
+REQUIRED_HEADINGS = (
+    "## 转职宣言",
+    "## 为什么是你",
+    "## 你的技能树",
+    "## 前方的挑战",
+    "## 30 天新手任务",
+    "## 门槛提示",
+)
 LIKERT_SCALE = [
     {"value": -3, "label": "完全不像我"},
     {"value": -2, "label": "不像我"},
@@ -93,6 +109,15 @@ def go_back(state: SessionState, rt: Runtime) -> SessionState:
 
 
 # ----------------------------------------------------------------------------- payloads
+def art_url(ip_id: str) -> str | None:
+    """Public URL path of the IP portrait if one has been produced (assets/ip/full/<id>.png)."""
+    return (
+        f"/assets/ip/full/{ip_id}.png"
+        if (ROOT / "assets" / "ip" / "full" / f"{ip_id}.png").exists()
+        else None
+    )
+
+
 def _progress(state: SessionState, rt: Runtime) -> dict:
     answered = sum(1 for a in state.answers if not parse_clarify_id(a.question_id))
     total = len(core_sequence(rt.kb, state.mode)) + max(state.followups_used, 1 if not state.done else 0)
@@ -141,11 +166,19 @@ def question_payload(state: SessionState, rt: Runtime) -> dict:
 
 
 def event(state: SessionState, rt: Runtime) -> dict:
+    """One event object ``{type, payload, progress}`` (B12.4); type is question / transition / clarify / result."""
     if state.done:
         return {"type": "result", "payload": result_payload(state, rt), "progress": _progress(state, rt)}
     p = state.pending
     assert p is not None
     qp = question_payload(state, rt)
+    if p.kind == "clarify":
+        return {
+            "type": "clarify",
+            "payload": {**qp, "intro": p.transition or ""},
+            "progress": _progress(state, rt),
+            "notices": state.notices,
+        }
     if p.transition:
         return {
             "type": "transition",
@@ -158,8 +191,23 @@ def event(state: SessionState, rt: Runtime) -> dict:
             "progress": _progress(state, rt),
             "notices": state.notices,
         }
-    t = "clarify" if p.kind == "clarify" else "question"
-    return {"type": t, "payload": qp, "progress": _progress(state, rt), "notices": state.notices}
+    return {"type": "question", "payload": qp, "progress": _progress(state, rt), "notices": state.notices}
+
+
+def public_trace(trace: list[str], winner: str, rt: Runtime) -> list[str]:
+    """Trace for users: other roles become neutral aliases so only the winner is revealed (B7.9)."""
+    alias: dict[str, str] = {winner: "你的职业"}
+    letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    ids = sorted(rt.kb.roles, key=len, reverse=True)
+    pattern = re.compile(r"(?<![A-Za-z0-9_])(" + "|".join(re.escape(i) for i in ids) + r")(?![A-Za-z0-9_])")
+
+    def sub(m: re.Match) -> str:
+        rid = m.group(1)
+        if rid not in alias:
+            alias[rid] = f"候选{letters[len(alias) - 1]}"
+        return alias[rid]
+
+    return [pattern.sub(sub, line) for line in trace]
 
 
 def result_payload(state: SessionState, rt: Runtime) -> dict:
@@ -183,11 +231,14 @@ def result_payload(state: SessionState, rt: Runtime) -> dict:
         "ip": {
             "id": ip.id,
             "name": ip.name,
+            "glyph": ip.glyph,
             "catchphrase": ip.catchphrase,
             "skills": ip.skills,
+            "abilities": ip.abilities,
             "main_color": ip.main_color,
             "accent_color": ip.accent_color,
             "persona": ip.persona,
+            "art": art_url(ip.id),
         },
         "gene_code": state.gene_code,
         "fit_percent": state.fit_percent,
@@ -204,7 +255,7 @@ def result_payload(state: SessionState, rt: Runtime) -> dict:
         "advice": win.get("advice", []),
         "warnings": (["你的回答较为单一，结果可能不够准确。"] if state.single_response_style else []),
         "notices": state.notices,
-        "trace": state.trace,
+        "trace": public_trace(state.trace, role.id, rt),
         "mode": state.mode,
         "usage": state.usage.model_dump(),
         "disclaimer": DISCLAIMER,
@@ -219,8 +270,25 @@ def _ranking_detail(state: SessionState, rt: Runtime) -> list[dict]:
 
 
 # ----------------------------------------------------------------------------- report
+def report_is_valid(text: str, rt: Runtime, role_id: str) -> tuple[bool, str]:
+    body = text.strip()
+    if sum(1 for ch in body if not ch.isspace()) < 200:
+        return False, "too short"
+    missing = [h for h in REQUIRED_HEADINGS if h not in body]
+    if len(missing) > 1:
+        return False, f"missing sections {missing}"
+    if any(r.name in body for r in rt.kb.roles.values() if r.id != role_id):
+        return False, "mentions other roles"
+    return True, ""
+
+
 def compose_report_text(state: SessionState, rt: Runtime) -> Iterator[str]:
-    """Yield the report in chunks: streamed from the LLM when allowed, otherwise the offline template."""
+    """Yield the report in chunks.
+
+    With the LLM allowed, text is streamed as it arrives; if the stream breaks or the finished text fails
+    validation, :data:`REPORT_RESET` is yielded and the offline report follows. Consumers must discard
+    everything received before a reset (see :func:`collect_report`).
+    """
     assert state.result_role
     kb = rt.kb
     role = kb.roles[state.result_role]
@@ -239,17 +307,18 @@ def compose_report_text(state: SessionState, rt: Runtime) -> Iterator[str]:
     ip = kb.ips[role.ip]
     cond = condition_labels(state.answers, kb)
     c1 = next((str(a.value) for a in state.answers if a.question_id == "c1"), "")
+    quotes = list(dict.fromkeys(sanitize_user_text(e.quote)[:120] for e in state.evidence))[:3]
     evidence = top_evidence(state.answers, kb, role) + [
-        f"开放回答原文：「{e.quote}」" for e in state.evidence[:3]
+        f"开放回答原文：<user_answer>{q}</user_answer>" for q in quotes
     ]
-    card = role.knowledge.model_dump(exclude={"sources"})
-    system, user = load_prompt("report").render(
+    prompt = load_prompt("report")
+    system, user = prompt.render(
         ip_name=ip.name,
         ip_persona=ip.persona,
         role_name=role.name,
         updated_at=role.knowledge.updated_at,
-        role_card=card,
-        skills="、".join(ip.skills),
+        role_card=role.knowledge.model_dump(exclude={"sources"}),
+        skills="；".join(f"{s}（{a}）" for s, a in zip(ip.skills, ip.abilities, strict=True)),
         conditions_summary=f"{DEGREE_LABELS.get(c1, '未知')}；"
         + "；".join(f"{k}={v}" for k, v in cond.items()),
         trait_scores={d: round(v, 2) for d, v in state.trait_scores.items()},
@@ -261,7 +330,12 @@ def compose_report_text(state: SessionState, rt: Runtime) -> Iterator[str]:
     chunks: list[str] = []
     try:
         for piece in rt.llm.stream_text(
-            "report", system, user, cfg.temperature["report"], cfg.max_tokens["report"]
+            "report",
+            system,
+            user,
+            cfg.temperature["report"],
+            cfg.max_tokens["report"],
+            meta=meta(state, "report", prompt.version),
         ):
             if isinstance(piece, Usage):
                 _account(state, piece)
@@ -269,11 +343,28 @@ def compose_report_text(state: SessionState, rt: Runtime) -> Iterator[str]:
                 chunks.append(piece)
                 yield piece
     except LLMError as e:
-        state.trace.append(f"report: LLM failed, offline template used ({str(e)[:80]})")
-        if not chunks:
-            yield offline
+        _account(state, e.usage)
+        state.trace.append("report: LLM failed, offline template used")
+        if chunks:
+            yield REPORT_RESET
+        yield offline
         return
-    text = "".join(chunks)
-    if DISCLAIMER not in text:
+    ok, why = report_is_valid("".join(chunks), rt, role.id)
+    if not ok:
+        state.trace.append(f"report: LLM output rejected ({why}), offline template used")
+        yield REPORT_RESET
+        yield offline
+        return
+    if DISCLAIMER not in "".join(chunks):
         yield f"\n\n{DISCLAIMER}\n"
     state.trace.append("report: generated by LLM")
+
+
+def collect_report(pieces: Iterator[str]) -> str:
+    parts: list[str] = []
+    for p in pieces:
+        if p == REPORT_RESET:
+            parts.clear()
+        else:
+            parts.append(p)
+    return "".join(parts)

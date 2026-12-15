@@ -224,6 +224,13 @@ class IPCharacter(_Strict):
     persona: str
     track_color: str
     glyph: str = Field(min_length=1, max_length=1)  # one character used by placeholder art
+    abilities: list[str] = []  # real-world ability behind each skill, same order as ``skills``
+
+    @model_validator(mode="after")
+    def _abilities(self) -> IPCharacter:
+        if len(self.abilities) != len(self.skills):
+            raise ValueError(f"IP {self.id}: abilities must pair one-to-one with skills")
+        return self
 
     @field_validator("main_color", "accent_color", "track_color")
     @classmethod

@@ -15,6 +15,7 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, START, StateGraph
 
 from careerquest.kb.loader import KnowledgeBase
+from careerquest.llm import tracing
 from careerquest.llm.client import LLMClient
 from careerquest.scoring.engine import confidence_label, fit_percent
 from careerquest.scoring.planner import Action, decide
@@ -134,6 +135,7 @@ def route(state: GraphState, config: RunnableConfig) -> GraphState:
     s.followups_used = sum(1 for a in s.answers if (q := rt.kb.questions.get(a.question_id)) and not q.core)
     s.clarifications_used = sum(1 for a in s.answers if parse_clarify_id(a.question_id))
     s.trace.append(act.reason)
+    tracing.record({"task": "router", "session_id": s.session_id, "decision": act.kind, "reason": act.reason})
     return {"session": s, "action": act}
 
 
@@ -182,11 +184,11 @@ def finalize(state: GraphState, config: RunnableConfig) -> GraphState:
 
 
 def compose(state: GraphState, config: RunnableConfig) -> GraphState:
-    from .session import compose_report_text  # local import: session imports this module
+    from .session import collect_report, compose_report_text  # local import: session imports this module
 
     rt = _rt(config)
     s = state["session"].model_copy(deep=True)
-    s.report_md = "".join(compose_report_text(s, rt))
+    s.report_md = collect_report(compose_report_text(s, rt))
     return {"session": s}
 
 

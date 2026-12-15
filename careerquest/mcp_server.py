@@ -15,13 +15,11 @@ from careerquest import store
 from careerquest.graph.session import AnswerError, Runtime, event, new_session, submit
 from careerquest.kb.loader import default_kb
 from careerquest.kb.schema import TRACKS
-from careerquest.llm.client import client_from_env
+from careerquest.llm.client import client_for
 
 load_dotenv()
 KB = default_kb()
-RT = Runtime(
-    kb=KB, llm=client_from_env(KB.config.llm.timeout_s, KB.config.llm.max_retries), compose_report=True
-)
+RT = Runtime(kb=KB, llm=client_for(KB), compose_report=True)
 
 INSTRUCTIONS = (
     "码途转职所 CareerQuest：计算机专业求职方向测评。调用 start_quest 开始，然后把每道题的 flavor、statement 和"

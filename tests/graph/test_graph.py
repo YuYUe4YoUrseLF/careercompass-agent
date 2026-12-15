@@ -148,7 +148,7 @@ def test_clarify_flow_through_graph():
     s = submit(s, "g1", 3, rt)
     s = submit(s, "g2", 3, rt)  # strongly agree with both opposite statements
     ev = event(s, rt)
-    assert ev["type"] == "transition" and ev["payload"]["question"]["type"] == "clarify"
+    assert ev["type"] == "clarify" and ev["payload"]["type"] == "clarify"
     cid = s.pending.question_id
     with pytest.raises(AnswerError):
         submit(s, cid, "g5", rt)

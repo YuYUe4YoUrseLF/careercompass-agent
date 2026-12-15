@@ -164,6 +164,28 @@ def validate(kb: KnowledgeBase) -> Report:
         if {o.value: o.score for o in c8.options} != C8_SCORES or c8.loadings != {"D1": 0.8}:
             rep.errors.append("C8 must score regular -2 / some 0 / intense +2 with loadings {D1: 0.8}")
 
+    # --- interest confirmation items must be positively keyed
+    for q in qs.values():
+        if q.interest_loadings and q.type == "likert7":
+            if q.reverse or any(m <= 0 for m in q.interest_loadings.values()):
+                rep.errors.append(
+                    f"question {q.id}: interest items must not be reverse-keyed or negatively loaded"
+                )
+
+    # --- every combination of condition answers leaves at least 2 eligible roles
+    import itertools
+
+    from .expr import evaluate
+
+    cond_vars = sorted({v for r in roles.values() for g in r.gates for v, _ in referenced_values(g.if_)})
+    if cond_vars and all(v in valid for v in cond_vars):
+        for combo in itertools.product(*(sorted(valid[v]) for v in cond_vars)):
+            env = dict(zip(cond_vars, combo, strict=True))
+            alive = [r.id for r in roles.values() if not any(evaluate(g.if_, env) for g in r.gates)]
+            if len(alive) < 2:
+                rep.errors.append(f"conditions {env} leave fewer than 2 eligible roles")
+                break
+
     # --- IP track colors
     for ip in ips.values():
         want = (

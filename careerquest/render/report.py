@@ -30,6 +30,7 @@ LIKERT_LABELS = {
 }
 DEGREE_LABELS = {"ug_low": "本科大一大二", "ug_high": "本科大三大四", "master": "硕士在读", "phd": "博士在读"}
 DISCLAIMER = "结果仅供参考，不构成职业建议。"
+MIN_TARGET = 0.15  # a role "has a preference" on a dimension only beyond this
 
 
 def condition_labels(answers: list[Answer], kb: KnowledgeBase) -> dict[str, str]:
@@ -72,17 +73,30 @@ def top_evidence(answers: list[Answer], kb: KnowledgeBase, role: Role, n: int = 
 
 
 def weak_dimensions(u: dict[str, float], role: Role, n: int = 2) -> list[str]:
-    gaps = sorted(DIMENSIONS, key=lambda d: (-role.trait_weight[d] * abs(u[d] - role.trait_target[d]), d))
-    out = []
-    for d in gaps[:n]:
+    """Dimensions where the user is clearly short of what the role usually needs.
+
+    Only dimensions where the role has a real preference (|t| >= 0.15) count, and only when the user
+    points the other way or is clearly less pronounced. Being *more* pronounced than the role is not
+    treated as a weakness.
+    """
+    gaps: list[tuple[float, str, str]] = []
+    for d in DIMENSIONS:
+        t, x = role.trait_target[d], u.get(d, 0.0)
+        if abs(t) < MIN_TARGET:
+            continue
         name, neg, pos = DIMENSION_LABELS[d]
-        you = pos if u[d] >= 0 else neg
-        need = pos if role.trait_target[d] >= 0 else neg
-        if you == need:
-            out.append(f"「{name}」：你和这个职业都偏向{need}，但程度上还有差距")
+        need = pos if t > 0 else neg
+        if x * t <= 0:
+            you = pos if x > 0 else neg if x < 0 else "中间"
+            text = f"「{name}」：这个职业更常需要{need}，而你目前更偏向{you}，可以有意识地多积累相关经历"
+        elif abs(x) < abs(t) - MIN_TARGET:
+            text = f"「{name}」：你和这个职业都偏向{need}，但这个职业对此要求更高，值得继续加强"
         else:
-            out.append(f"「{name}」：你更偏向{you}，而这个职业更常需要{need}")
-    return out
+            continue
+        gaps.append((role.trait_weight[d] * abs(t - x), d, text))
+    gaps.sort(key=lambda g: (-g[0], g[1]))
+    out = [g[2] for g in gaps[:n]]
+    return out or ["你的作答风格与这个职业的典型画像高度吻合，接下来的重点是积累真实经历，把倾向变成能力"]
 
 
 def degree_quest(c1: str | None) -> str:
@@ -104,19 +118,20 @@ def offline_report(
     advice: list[str],
 ) -> str:
     ip = kb.ips[role.ip]
-    cond = {a.question_id: a.value for a in answers}
-    quests = [*role.knowledge.starter_quests, *advice, degree_quest(str(cond.get("c1", "")))]
-    return (
-        _ENV.get_template("report.md.j2")
-        .render(
-            role=role,
-            ip=ip,
-            gene_code=gene_code,
-            evidence=top_evidence(answers, kb, role),
-            weak=weak_dimensions(u, role),
-            quests=list(dict.fromkeys(quests))[:5],
-            disclaimer=DISCLAIMER,
-        )
-        .strip()
-        + "\n"
+    c1 = next((str(a.value) for a in answers if a.question_id == "c1"), "")
+    # the degree-specific quest comes first so it is never squeezed out
+    quests = [degree_quest(c1), *advice, *role.knowledge.starter_quests]
+    evidence = top_evidence(answers, kb, role)
+    if len(evidence) < 3:
+        evidence.append(f"你的整体作答倾向与「{role.portrait}」这一画像最接近")
+    text = _ENV.get_template("report.md.j2").render(
+        role=role,
+        ip=ip,
+        gene_code=gene_code,
+        evidence=evidence,
+        skills=list(zip(ip.skills, ip.abilities, strict=True)),
+        weak=weak_dimensions(u, role),
+        quests=list(dict.fromkeys(quests))[:5],
+        disclaimer=DISCLAIMER,
     )
+    return text.strip() + "\n"

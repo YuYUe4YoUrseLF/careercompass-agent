@@ -16,7 +16,7 @@ from rich.table import Table
 
 from careerquest.graph.session import AnswerError, Runtime, event, go_back, new_session, submit
 from careerquest.kb.loader import default_kb
-from careerquest.llm.client import client_from_env
+from careerquest.llm.client import client_for
 from careerquest.scoring.simulate import random_policy
 
 app = typer.Typer(add_completion=False, help="码途转职所 CareerQuest —— 计算机专业求职方向测评 Agent")
@@ -26,7 +26,7 @@ console = Console()
 def _runtime(offline: bool) -> Runtime:
     load_dotenv()
     kb = default_kb()
-    llm = None if offline else client_from_env(kb.config.llm.timeout_s, kb.config.llm.max_retries)
+    llm = None if offline else client_for(kb)
     return Runtime(kb=kb, llm=llm, compose_report=True)
 
 
@@ -108,7 +108,7 @@ def _show_result(state, rt: Runtime) -> None:
             d["pos"],
         )
     console.print(tbl)
-    for w in r["warnings"] + r["notices"]:
+    for w in r["warnings"]:
         console.print(f"[yellow]{w}[/yellow]")
     if state.report_md:
         console.print(Markdown(state.report_md))
@@ -183,11 +183,15 @@ def _play_json(mode: str, rt: Runtime) -> None:
             return
         try:
             msg = json.loads(line)
+            if not isinstance(msg, dict):
+                raise ValueError("each input line must be a JSON object")
             if msg.get("action") == "back":
                 state = go_back(state, rt)
-            else:
+            elif "question_id" in msg and "value" in msg:
                 state = submit(state, msg["question_id"], msg["value"], rt)
-        except (ValueError, KeyError, AnswerError) as e:
+            else:
+                raise ValueError('expected {"question_id": ..., "value": ...} or {"action": "back"}')
+        except (ValueError, AnswerError) as e:
             out.write(json.dumps({"type": "error", "message": str(e)}, ensure_ascii=False) + "\n")
             out.flush()
 

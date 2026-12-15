@@ -7,18 +7,8 @@
     D1: 1.0
   reverse: false
   discriminates:
-  - llm_algo
-  - industry_researcher
-  - phd
-  - research_assistant
-  - backend
-  - qa_sre
-  - ai_infra
-  - systems
   - quant_dev
-  - data_dev
-  - rec_algo
-  - security
+  - ai_infra
   - frontend
   - gamedev
   - civil_service
@@ -37,20 +27,9 @@
     D1: 1.0
   reverse: true
   discriminates:
-  - llm_algo
-  - industry_researcher
-  - phd
-  - research_assistant
-  - backend
-  - qa_sre
-  - ai_infra
-  - systems
-  - quant_dev
-  - data_dev
-  - rec_algo
-  - security
   - frontend
   - gamedev
+  - quant_dev
   - civil_service
   core: false
   modes: *id001
@@ -64,20 +43,7 @@
     D1: 1.0
   reverse: false
   discriminates:
-  - llm_algo
-  - industry_researcher
-  - phd
-  - research_assistant
-  - backend
-  - qa_sre
-  - ai_infra
-  - systems
   - quant_dev
-  - data_dev
-  - rec_algo
-  - security
-  - frontend
-  - gamedev
   - civil_service
   core: false
   modes: *id001
@@ -91,20 +57,7 @@
     D1: 1.0
   reverse: true
   discriminates:
-  - llm_algo
-  - industry_researcher
-  - phd
-  - research_assistant
-  - backend
-  - qa_sre
-  - ai_infra
-  - systems
   - quant_dev
-  - data_dev
-  - rec_algo
-  - security
-  - frontend
-  - gamedev
   - civil_service
   core: false
   modes: *id001
@@ -118,20 +71,7 @@
     D1: 1.0
   reverse: false
   discriminates:
-  - llm_algo
-  - industry_researcher
-  - phd
-  - research_assistant
-  - backend
-  - qa_sre
-  - ai_infra
-  - systems
   - quant_dev
-  - data_dev
-  - rec_algo
-  - security
-  - frontend
-  - gamedev
   - civil_service
   core: false
   modes: *id001
@@ -145,20 +85,7 @@
     D1: 1.0
   reverse: true
   discriminates:
-  - llm_algo
-  - industry_researcher
-  - phd
-  - research_assistant
-  - backend
-  - qa_sre
-  - ai_infra
-  - systems
   - quant_dev
-  - data_dev
-  - rec_algo
-  - security
-  - frontend
-  - gamedev
   - civil_service
   core: false
   modes: *id001
@@ -172,15 +99,10 @@
     D2: 1.0
   reverse: true
   discriminates:
-  - llm_algo
-  - industry_researcher
-  - phd
   - research_assistant
-  - ai_infra
-  - systems
-  - security
   - soe_tech
   - frontend
+  - phd
   core: false
   modes: *id001
   author: agent
@@ -193,15 +115,10 @@
     D2: 1.0
   reverse: false
   discriminates:
-  - llm_algo
-  - industry_researcher
-  - phd
   - research_assistant
-  - ai_infra
-  - systems
-  - security
   - soe_tech
   - frontend
+  - phd
   core: false
   modes: *id001
   author: agent
@@ -214,15 +131,10 @@
     D2: 1.0
   reverse: true
   discriminates:
-  - llm_algo
-  - industry_researcher
-  - phd
   - research_assistant
-  - ai_infra
-  - systems
-  - security
   - soe_tech
   - frontend
+  - phd
   core: false
   modes: *id001
   author: agent
@@ -235,15 +147,8 @@
     D2: 1.0
   reverse: false
   discriminates:
-  - llm_algo
-  - industry_researcher
-  - phd
-  - research_assistant
-  - ai_infra
-  - systems
-  - security
-  - soe_tech
   - frontend
+  - phd
   core: false
   modes: *id001
   author: agent
@@ -256,15 +161,8 @@
     D2: 1.0
   reverse: true
   discriminates:
-  - llm_algo
-  - industry_researcher
-  - phd
-  - research_assistant
-  - ai_infra
-  - systems
-  - security
-  - soe_tech
   - frontend
+  - phd
   core: false
   modes: *id001
   author: agent
@@ -277,15 +175,8 @@
     D2: 1.0
   reverse: false
   discriminates:
-  - llm_algo
-  - industry_researcher
-  - phd
-  - research_assistant
-  - ai_infra
-  - systems
-  - security
-  - soe_tech
   - frontend
+  - phd
   core: false
   modes: *id001
   author: agent
@@ -303,11 +194,8 @@
   - llm_algo
   - industry_researcher
   - phd
-  - research_assistant
   - soe_tech
   - civil_service
-  - data_dev
-  - rec_algo
   - security
   - solution_arch
   core: false
@@ -327,11 +215,8 @@
   - llm_algo
   - industry_researcher
   - phd
-  - research_assistant
   - soe_tech
   - civil_service
-  - data_dev
-  - rec_algo
   - security
   - solution_arch
   core: false
@@ -348,14 +233,10 @@
   discriminates:
   - agent_dev
   - ai_pm
-  - llm_algo
-  - industry_researcher
   - phd
-  - research_assistant
+  - industry_researcher
   - soe_tech
   - civil_service
-  - data_dev
-  - rec_algo
   - security
   - solution_arch
   core: false
@@ -370,16 +251,6 @@
     D3: 1.0
   reverse: true
   discriminates:
-  - agent_dev
-  - ai_pm
-  - llm_algo
-  - industry_researcher
-  - phd
-  - research_assistant
-  - soe_tech
-  - civil_service
-  - data_dev
-  - rec_algo
   - security
   - solution_arch
   core: false
@@ -394,16 +265,6 @@
     D3: 1.0
   reverse: false
   discriminates:
-  - agent_dev
-  - ai_pm
-  - llm_algo
-  - industry_researcher
-  - phd
-  - research_assistant
-  - soe_tech
-  - civil_service
-  - data_dev
-  - rec_algo
   - security
   - solution_arch
   core: false
@@ -418,16 +279,6 @@
     D3: 1.0
   reverse: true
   discriminates:
-  - agent_dev
-  - ai_pm
-  - llm_algo
-  - industry_researcher
-  - phd
-  - research_assistant
-  - soe_tech
-  - civil_service
-  - data_dev
-  - rec_algo
   - security
   - solution_arch
   core: false
@@ -442,18 +293,9 @@
     D4: 1.0
   reverse: true
   discriminates:
-  - agent_dev
-  - ai_pm
-  - llm_algo
-  - industry_researcher
-  - soe_tech
-  - civil_service
-  - security
-  - systems
-  - frontend
-  - gamedev
   - pm
   - solution_arch
+  - systems
   core: false
   modes: *id001
   author: agent
@@ -466,18 +308,9 @@
     D4: 1.0
   reverse: false
   discriminates:
-  - agent_dev
-  - ai_pm
-  - llm_algo
-  - industry_researcher
-  - soe_tech
-  - civil_service
-  - security
-  - systems
-  - frontend
-  - gamedev
   - pm
   - solution_arch
+  - systems
   core: false
   modes: *id001
   author: agent
@@ -490,18 +323,9 @@
     D4: 1.0
   reverse: true
   discriminates:
-  - agent_dev
-  - ai_pm
-  - llm_algo
-  - industry_researcher
-  - soe_tech
-  - civil_service
-  - security
-  - systems
-  - frontend
-  - gamedev
   - pm
   - solution_arch
+  - systems
   core: false
   modes: *id001
   author: agent
@@ -514,18 +338,8 @@
     D4: 1.0
   reverse: false
   discriminates:
-  - agent_dev
-  - ai_pm
-  - llm_algo
-  - industry_researcher
-  - soe_tech
-  - civil_service
-  - security
   - systems
-  - frontend
-  - gamedev
   - pm
-  - solution_arch
   core: false
   modes: *id001
   author: agent
@@ -538,18 +352,8 @@
     D4: 1.0
   reverse: true
   discriminates:
-  - agent_dev
-  - ai_pm
-  - llm_algo
-  - industry_researcher
-  - soe_tech
-  - civil_service
-  - security
   - systems
-  - frontend
-  - gamedev
   - pm
-  - solution_arch
   core: false
   modes: *id001
   author: agent
@@ -562,18 +366,8 @@
     D4: 1.0
   reverse: false
   discriminates:
-  - agent_dev
-  - ai_pm
-  - llm_algo
-  - industry_researcher
-  - soe_tech
-  - civil_service
-  - security
   - systems
-  - frontend
-  - gamedev
   - pm
-  - solution_arch
   core: false
   modes: *id001
   author: agent
@@ -586,14 +380,8 @@
     D5: 1.0
   reverse: true
   discriminates:
-  - agent_dev
-  - ai_pm
   - phd
   - research_assistant
-  - soe_tech
-  - civil_service
-  - data_dev
-  - rec_algo
   - solution_arch
   core: false
   modes: *id001
@@ -607,14 +395,8 @@
     D5: 1.0
   reverse: false
   discriminates:
-  - agent_dev
-  - ai_pm
   - phd
   - research_assistant
-  - soe_tech
-  - civil_service
-  - data_dev
-  - rec_algo
   - solution_arch
   core: false
   modes: *id001
@@ -628,14 +410,8 @@
     D5: 1.0
   reverse: true
   discriminates:
-  - agent_dev
-  - ai_pm
   - phd
   - research_assistant
-  - soe_tech
-  - civil_service
-  - data_dev
-  - rec_algo
   - solution_arch
   core: false
   modes: *id001
@@ -649,15 +425,8 @@
     D5: 1.0
   reverse: false
   discriminates:
-  - agent_dev
-  - ai_pm
-  - phd
-  - research_assistant
-  - soe_tech
-  - civil_service
-  - data_dev
-  - rec_algo
   - solution_arch
+  - phd
   core: false
   modes: *id001
   author: agent
@@ -670,15 +439,8 @@
     D5: 1.0
   reverse: true
   discriminates:
-  - agent_dev
-  - ai_pm
-  - phd
-  - research_assistant
-  - soe_tech
-  - civil_service
-  - data_dev
-  - rec_algo
   - solution_arch
+  - phd
   core: false
   modes: *id001
   author: agent
@@ -691,15 +453,8 @@
     D5: 1.0
   reverse: false
   discriminates:
-  - agent_dev
-  - ai_pm
-  - phd
-  - research_assistant
-  - soe_tech
-  - civil_service
-  - data_dev
-  - rec_algo
   - solution_arch
+  - phd
   core: false
   modes: *id001
   author: agent
@@ -712,10 +467,6 @@
     D6: 1.0
   reverse: false
   discriminates:
-  - ai_pm
-  - pm
-  - phd
-  - research_assistant
   - backend
   - qa_sre
   - ai_infra
@@ -723,7 +474,6 @@
   - data_dev
   - rec_algo
   - security
-  - soe_tech
   - agent_dev
   - bank_tech
   core: false
@@ -738,10 +488,6 @@
     D6: 1.0
   reverse: true
   discriminates:
-  - ai_pm
-  - pm
-  - phd
-  - research_assistant
   - backend
   - qa_sre
   - ai_infra
@@ -749,7 +495,6 @@
   - data_dev
   - rec_algo
   - security
-  - soe_tech
   - agent_dev
   - bank_tech
   core: false
@@ -764,18 +509,8 @@
     D6: 1.0
   reverse: false
   discriminates:
-  - ai_pm
-  - pm
-  - phd
-  - research_assistant
   - backend
   - qa_sre
-  - ai_infra
-  - systems
-  - data_dev
-  - rec_algo
-  - security
-  - soe_tech
   - agent_dev
   - bank_tech
   core: false
@@ -790,18 +525,6 @@
     D6: 1.0
   reverse: true
   discriminates:
-  - ai_pm
-  - pm
-  - phd
-  - research_assistant
-  - backend
-  - qa_sre
-  - ai_infra
-  - systems
-  - data_dev
-  - rec_algo
-  - security
-  - soe_tech
   - agent_dev
   - bank_tech
   core: false
@@ -816,18 +539,6 @@
     D6: 1.0
   reverse: false
   discriminates:
-  - ai_pm
-  - pm
-  - phd
-  - research_assistant
-  - backend
-  - qa_sre
-  - ai_infra
-  - systems
-  - data_dev
-  - rec_algo
-  - security
-  - soe_tech
   - agent_dev
   - bank_tech
   core: false
@@ -842,18 +553,6 @@
     D6: 1.0
   reverse: true
   discriminates:
-  - ai_pm
-  - pm
-  - phd
-  - research_assistant
-  - backend
-  - qa_sre
-  - ai_infra
-  - systems
-  - data_dev
-  - rec_algo
-  - security
-  - soe_tech
   - agent_dev
   - bank_tech
   core: false
@@ -870,14 +569,11 @@
   - pm
   - llm_algo
   - industry_researcher
-  - phd
-  - research_assistant
   - ai_infra
   - systems
   - quant_dev
   - data_dev
   - rec_algo
-  - solution_arch
   core: false
   interest_loadings:
     ai: 1.0
@@ -890,15 +586,7 @@
   statement: 我对操作系统、网络、分布式系统的原理很感兴趣。
   reverse: false
   discriminates:
-  - soe_tech
-  - bank_tech
-  - civil_service
-  - quant_dev
-  - ai_infra
-  - security
   - systems
-  - pm
-  - solution_arch
   - research_assistant
   core: false
   interest_loadings:
@@ -912,14 +600,8 @@
   statement: 用一个新 App 时，我会琢磨它为什么这样设计。
   reverse: false
   discriminates:
-  - ai_pm
-  - pm
-  - backend
-  - qa_sre
-  - frontend
-  - gamedev
-  - solution_arch
   - systems
+  - pm
   core: false
   interest_loadings:
     product_web: 1.0
@@ -936,9 +618,6 @@
   - pm
   - soe_tech
   - bank_tech
-  - quant_dev
-  - ai_infra
-  - solution_arch
   - systems
   - data_dev
   core: false
@@ -986,8 +665,6 @@
   - bank_tech
   - quant_dev
   - ai_infra
-  - data_dev
-  - rec_algo
   - systems
   core: false
   interest_loadings:
@@ -1003,9 +680,8 @@
   discriminates:
   - soe_tech
   - bank_tech
-  - civil_service
-  - research_assistant
   - systems
+  - civil_service
   core: false
   interest_loadings:
     public: 1.0
@@ -1018,8 +694,6 @@
   statement: 我享受做研究、把未知问题弄清楚的过程。
   reverse: false
   discriminates:
-  - research_assistant
-  - soe_tech
   - systems
   - phd
   core: false
@@ -1052,16 +726,6 @@
       D5: 0.4
       D2: 0.2
   discriminates:
-  - agent_dev
-  - ai_pm
-  - phd
-  - research_assistant
-  - soe_tech
-  - civil_service
-  - backend
-  - qa_sre
-  - ai_infra
-  - systems
   - security
   - solution_arch
   core: false
@@ -1100,20 +764,8 @@
     interest_loadings:
       public: 0.4
   discriminates:
-  - ai_pm
-  - pm
-  - agent_dev
-  - llm_algo
-  - industry_researcher
-  - phd
-  - research_assistant
-  - soe_tech
-  - civil_service
   - ai_infra
-  - systems
-  - frontend
-  - gamedev
-  - solution_arch
+  - pm
   core: false
   modes: *id001
   author: agent
@@ -1143,17 +795,8 @@
       D3: 0.6
       D4: 0.4
   discriminates:
-  - agent_dev
-  - ai_pm
-  - llm_algo
-  - industry_researcher
-  - phd
-  - research_assistant
-  - soe_tech
-  - civil_service
-  - pm
-  - solution_arch
   - ai_infra
+  - pm
   core: false
   modes: *id001
   author: agent
@@ -1190,21 +833,8 @@
     interest_loadings:
       research: 0.3
   discriminates:
-  - llm_algo
-  - industry_researcher
-  - phd
-  - research_assistant
-  - soe_tech
-  - bank_tech
-  - backend
-  - qa_sre
-  - ai_infra
-  - systems
-  - quant_dev
-  - data_dev
-  - rec_algo
-  - security
   - frontend
+  - phd
   core: false
   modes: *id001
   author: agent
@@ -1234,16 +864,6 @@
     loadings:
       D3: -0.7
   discriminates:
-  - agent_dev
-  - ai_pm
-  - llm_algo
-  - industry_researcher
-  - phd
-  - research_assistant
-  - soe_tech
-  - civil_service
-  - data_dev
-  - rec_algo
   - security
   - solution_arch
   core: false
@@ -1282,17 +902,8 @@
   discriminates:
   - ai_pm
   - pm
-  - agent_dev
-  - llm_algo
-  - industry_researcher
-  - phd
-  - research_assistant
-  - soe_tech
-  - civil_service
-  - ai_infra
-  - systems
-  - solution_arch
   - frontend
+  - phd
   core: false
   modes: *id001
   author: agent

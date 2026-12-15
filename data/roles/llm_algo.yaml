@@ -7,7 +7,7 @@ portrait: 原理驱动，数学扎实，能长期啃一个问题
 ip: loss
 trait_target:
   D1: 0.4
-  D2: -0.3
+  D2: -0.5
   D3: -0.6
   D4: -0.3
   D5: -0.5

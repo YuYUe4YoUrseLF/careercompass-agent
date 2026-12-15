@@ -6,24 +6,20 @@
 
 ## 为什么是你
 
-{% if evidence %}
 {% for e in evidence %}
 - {{ e }}。
 {% endfor %}
-{% else %}
-- 你的整体作答倾向与「{{ role.portrait }}」这一画像最接近。
-{% endif %}
 
 ## 你的技能树
 
-{% for s in ip.skills %}
-- **{{ s }}**：{{ role.knowledge.core_skills[loop.index0] if loop.index0 < role.knowledge.core_skills|length else role.knowledge.core_skills[-1] }}
+{% for name, ability in skills %}
+- **{{ name }}**：{{ ability }}
 {% endfor %}
 
 ## 前方的挑战
 
 {% for w in weak %}
-- {{ w }}。这不是缺点，只是需要你有意识地补强。
+- {{ w }}。
 {% endfor %}
 
 ## 30 天新手任务

@@ -14,3 +14,7 @@ skills:
 persona: 好奇又高效的调度者，喜欢把复杂任务拆开，再指挥各种工具协同完成。
 track_color: '#7C3AED'
 glyph: 章
+abilities:
+- 为 Agent 设计并接入各种工具
+- 管理上下文与长期记忆
+- 编排多个 Agent 协作完成任务

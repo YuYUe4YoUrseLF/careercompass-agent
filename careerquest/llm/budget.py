@@ -5,10 +5,13 @@ from __future__ import annotations
 import json
 import os
 import threading
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
 from careerquest.kb.schema import BudgetConfig
+
+from . import tracing
 
 _LOCK = threading.Lock()
 
@@ -22,36 +25,67 @@ def _today() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%d")
 
 
-def daily_spent() -> float:
-    p = _ledger_path()
+@contextmanager
+def _file_lock(p: Path):
+    """Cross-process lock on POSIX (fcntl); a no-op elsewhere."""
+    p.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = p.with_suffix(p.suffix + ".lock")
+    with _LOCK, open(lock_path, "a+") as fh:
+        try:
+            import fcntl
+
+            fcntl.flock(fh, fcntl.LOCK_EX)
+        except (ImportError, OSError):  # pragma: no cover - non-POSIX
+            pass
+        try:
+            yield
+        finally:
+            try:
+                import fcntl
+
+                fcntl.flock(fh, fcntl.LOCK_UN)
+            except (ImportError, OSError):  # pragma: no cover
+                pass
+
+
+def _read(p: Path) -> dict:
     try:
         data = json.loads(p.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
     except (OSError, ValueError):
-        return 0.0
-    return float(data.get(_today(), 0.0))
+        return {}
+
+
+def daily_spent() -> float:
+    return float(_read(_ledger_path()).get(_today(), 0.0))
 
 
 def add_daily(cost: float) -> None:
     if cost <= 0:
         return
     p = _ledger_path()
-    with _LOCK:
-        try:
-            data = json.loads(p.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            data = {}
-        data = {k: v for k, v in data.items() if k >= _today()[:8]}  # keep current month only
-        data[_today()] = float(data.get(_today(), 0.0)) + cost
-        try:
-            p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(json.dumps(data), encoding="utf-8")
-        except OSError:
-            pass
+    try:
+        with _file_lock(p):
+            data = _read(p)
+            month = _today()[:8]
+            data = {k: v for k, v in data.items() if k.startswith(month)}  # keep the current month only
+            data[_today()] = float(data.get(_today(), 0.0)) + cost
+            tmp = p.with_suffix(".tmp")
+            tmp.write_text(json.dumps(data), encoding="utf-8")
+            tmp.replace(p)
+    except OSError:
+        pass
 
 
 def allowed(session_cost: float, cfg: BudgetConfig) -> tuple[bool, str]:
+    """Return (allowed, reason-in-Chinese). Refusals are also written to the trace log."""
     if session_cost >= cfg.per_session_usd:
-        return False, f"session budget reached ({session_cost:.4f} >= {cfg.per_session_usd} USD)"
-    if daily_spent() >= cfg.daily_usd:
-        return False, f"daily budget reached ({cfg.daily_usd} USD)"
-    return True, ""
+        why = f"本次测评的大模型费用已达到上限（{cfg.per_session_usd} 美元）"
+    elif daily_spent() >= cfg.daily_usd:
+        why = f"今日大模型费用已达到上限（{cfg.daily_usd} 美元）"
+    else:
+        return True, ""
+    tracing.record(
+        {"task": "budget", "event": "limit_reached", "reason": why, "session_cost": round(session_cost, 6)}
+    )
+    return False, why

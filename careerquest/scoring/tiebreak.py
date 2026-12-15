@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from careerquest.kb.loader import KnowledgeBase
 
+from .engine import primary_interest
 from .types import RoleScore, ScoreResult
 
 
@@ -22,7 +23,7 @@ def resolve(result: ScoreResult, kb: KnowledgeBase) -> RoleScore:
 
     def key(rs: RoleScore) -> tuple[float, float, int]:
         role = kb.roles[rs.role]
-        primary = max(sorted(role.interest_weight), key=lambda k: role.interest_weight[k])
+        primary = primary_interest(role.interest_weight)
         return (-rs.trait_fit, -result.interest_scores.get(primary, 0.0), role.tiebreak_priority)
 
     return min(cands, key=key)

@@ -22,7 +22,7 @@ KB = default_kb()
 OVERRIDES: dict[str, dict[str, float]] = {
     "research_assistant": {"D1": -0.6, "D2": -0.6},
     "systems": {"D3": -0.6, "D4": -0.8, "D5": -0.6},
-    "llm_algo": {"D1": 0.4, "D2": -0.3, "D3": -0.6, "D4": -0.3},
+    "llm_algo": {"D1": 0.4, "D3": -0.6, "D4": -0.3},
     "industry_researcher": {"D1": 0.1, "D2": -0.7, "D3": -0.2, "D4": 0.0},
     "security": {"D1": 0.4, "D3": -0.7, "D5": -0.7},
 }

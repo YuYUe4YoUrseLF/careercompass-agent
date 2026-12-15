@@ -31,7 +31,7 @@ from careerquest.graph.session import (
 from careerquest.graph.state import Mode
 from careerquest.kb.loader import default_kb
 from careerquest.kb.schema import TRACKS
-from careerquest.llm.client import client_from_env
+from careerquest.llm.client import client_for
 from careerquest.render.poster import render_poster
 
 load_dotenv()
@@ -40,7 +40,7 @@ KB = default_kb()
 
 
 def _runtime() -> Runtime:
-    llm = client_from_env(KB.config.llm.timeout_s, KB.config.llm.max_retries)
+    llm = client_for(KB)
     return Runtime(kb=KB, llm=llm, compose_report=False)
 
 

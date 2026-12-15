@@ -10,6 +10,12 @@ from .types import Answer, clarify_id, parse_clarify_id
 STRONG = 2
 
 
+def keyed_direction(kb: KnowledgeBase, qid: str, d: str) -> int:
+    """+1 if agreeing with the item pushes towards the positive pole of d, else -1."""
+    q = kb.questions[qid]
+    return (1 if q.loadings.get(d, 0.0) > 0 else -1) * (-1 if q.reverse else 1)
+
+
 def _primary_dim(kb: KnowledgeBase, qid: str) -> str | None:
     q = kb.questions.get(qid)
     if q is None or q.type != "likert7" or not q.loadings:
@@ -35,7 +41,8 @@ def find_contradictions(answers: list[Answer], kb: KnowledgeBase) -> list[tuple[
         for qb in ids[i + 1 :]:
             if _primary_dim(kb, qa) != _primary_dim(kb, qb):
                 continue
-            if kb.questions[qa].reverse == kb.questions[qb].reverse:
+            d = _primary_dim(kb, qa)
+            if keyed_direction(kb, qa, d) == keyed_direction(kb, qb, d):
                 continue
             pair = tuple(sorted((qa, qb)))
             if pair in done:
