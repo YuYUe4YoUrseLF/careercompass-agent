@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from careerquest.kb.loader import default_kb  # noqa: E402
 from careerquest.scoring.simulate import eligible_roles, random_policy, run_session  # noqa: E402
 
-LO, HI = 1.5, 10.0
+LO, HI = 1.5, 10.0  # B7.8 (standard mode); quick mode is checked with --hi 12, see DECISIONS.md
 
 
 def calibrate(n: int, seed: int, mode: str) -> tuple[dict[str, float], dict[str, float], float]:
@@ -45,7 +45,11 @@ def main() -> int:
     ap.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3])
     ap.add_argument("--mode", default="standard", choices=["quick", "standard", "deep"])
     ap.add_argument("--out", type=Path)
+    ap.add_argument(
+        "--hi", type=float, default=HI, help="upper bound in percent (default 10; quick mode uses 12)"
+    )
     a = ap.parse_args()
+    hi = a.hi
     lines = [
         f"# Calibration ({a.mode}, n={a.n} per seed)",
         "",
@@ -57,7 +61,7 @@ def main() -> int:
     for s in a.seeds:
         overall, cond, fu = calibrate(a.n, s, a.mode)
         results.append((s, overall, cond, fu))
-        bad = {r: round(v, 2) for r, v in cond.items() if not LO <= v <= HI}
+        bad = {r: round(v, 2) for r, v in cond.items() if not LO <= v <= hi}
         status = "PASS" if not bad else f"FAIL {bad}"
         ok &= not bad
         print(

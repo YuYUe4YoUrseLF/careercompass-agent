@@ -6,11 +6,11 @@ subfields: 渗透测试、漏洞挖掘、安全开发、攻防对抗
 portrait: 逆向思维，好奇心强
 ip: exploit
 trait_target:
-  D1: 0.3
+  D1: 0.4
   D2: 0.1
-  D3: -0.6
+  D3: -0.7
   D4: -0.5
-  D5: -0.6
+  D5: -0.7
   D6: 0.4
 trait_weight:
   D1: 1.0
@@ -21,7 +21,7 @@ trait_weight:
   D6: 1.0
 interest_weight:
   security: 1.0
-  systems: 0.5
+  systems: 0.7
 gates: []
 feasibility: []
 bonus: []

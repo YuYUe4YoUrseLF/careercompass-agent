@@ -18,6 +18,8 @@ dependencies = [
     "sse-starlette>=2.0",
     "mcp>=1.0",
     "python-dotenv>=1.0",
+    "pillow>=10.0",
+    "qrcode>=7.4",
 ]
 
 [project.optional-dependencies]
@@ -28,7 +30,6 @@ dev = [
     "ruff>=0.5",
 ]
 assets = [
-    "pillow>=10.0",
     "rembg>=2.0",
 ]
 eval = [

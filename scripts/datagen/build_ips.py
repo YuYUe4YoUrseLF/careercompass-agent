@@ -340,6 +340,31 @@ IPS = [
         "博学温和的学者，喜欢开拓新课题，也乐于把知识传给下一代。",
     ),
 ]
+GLYPH = {
+    "ping": "猫",
+    "octo": "章",
+    "loss": "狐",
+    "kernel": "獾",
+    "rank": "蜂",
+    "shell": "龟",
+    "pixel": "龙",
+    "root": "鼹",
+    "watchdog": "犬",
+    "query": "鼠",
+    "exploit": "猬",
+    "frame": "獭",
+    "alpha": "豹",
+    "prism": "獴",
+    "roadmap": "狸",
+    "bridge": "象",
+    "grid": "熊",
+    "ledger": "貅",
+    "seal": "鹤",
+    "paper": "鲸",
+    "lab": "萤",
+    "insight": "鸦",
+    "professor": "鸮",
+}
 OUT.mkdir(parents=True, exist_ok=True)
 for i, r, t, name, subj, pose, prop, mc, ac, cp, sk, persona in IPS:
     doc = {

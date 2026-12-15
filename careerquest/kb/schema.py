@@ -223,6 +223,7 @@ class IPCharacter(_Strict):
     skills: list[str]
     persona: str
     track_color: str
+    glyph: str = Field(min_length=1, max_length=1)  # one character used by placeholder art
 
     @field_validator("main_color", "accent_color", "track_color")
     @classmethod

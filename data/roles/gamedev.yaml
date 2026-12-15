@@ -21,7 +21,7 @@ trait_weight:
   D6: 1.0
 interest_weight:
   game: 1.0
-  product_web: 0.5
+  product_web: 0.6
 gates: []
 feasibility: []
 bonus: []

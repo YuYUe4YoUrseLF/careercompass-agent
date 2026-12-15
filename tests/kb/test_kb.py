@@ -28,8 +28,6 @@ def test_spec_parameters_match(kb):
     # full table comparison lives in test_spec_regression.py
     r = kb.roles["industry_researcher"]
     assert r.trait_weight["D2"] == 1.4 and r.trait_weight["D5"] == 1.4 and r.trait_weight["D1"] == 1.0
-    assert kb.roles["gamedev"].interest_weight == {"game": 1.0, "product_web": 0.5}
-    assert kb.roles["security"].interest_weight == {"security": 1.0, "systems": 0.5}
     assert [g.if_ for g in kb.roles["faculty_postdoc"].gates] == ["C1 != 'phd'"]
     assert kb.config.scoring.alpha == 0.6 and kb.config.scoring.beta == 0.6
 

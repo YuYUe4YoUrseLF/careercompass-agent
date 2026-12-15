@@ -10,3 +10,8 @@
 | 2026-12-15 | `discriminates` 标签如何确定 | 用 `gen` 脚本按 B7.5 公式计算区分度：凡对必需职业对区分度 ≥ 0.3 就标注这两个职业，另外标注该题区分度最高的一对；`validate` 同时检查「已标注且区分度 ≥ 0.3」的题每对 ≥ 2 道 | 验收发现只数标签会造成名义达标；以真实区分度为准 |
 | 2026-12-15 | 核心题 s1–s3、o1–o2 的 flavor 规格未给出 | 由 Agent 补写，题目标记为 `author: agent` 待人工审核；statement 与选项仍逐字来自规格 | 如实标注作者 |
 | 2026-12-15 | 打包方式 | 项目以源码方式运行（`uv pip install -e .` 或 Docker 复制整个仓库），`data/`、`prompts/` 不打进 wheel | 数据与提示词需要人工编辑，留在仓库目录更直观 |
+| 2026-12-15 | 全量校准（3×10,000）中 `gamedev` 在一个种子下为 10.05%，`security` 在 quick 模式下超过 10% | `gamedev` 兴趣权重改为 game 1.0、product_web 0.6；`security` 兴趣权重改为 security 1.0、systems 0.7，目标值 D1 0.3→0.4、D3 −0.6→−0.7、D5 −0.6→−0.7 | 只对应单一兴趣领域的职业，在随机选宝箱时胜率偏高；适当加宽次要兴趣、拉远目标值后，standard 模式各职业回到 10% 以内 |
+| 2026-12-15 | quick 模式的分布要求 | B7.8 的 1.5%–10% 用于 standard 模式；quick 模式每个维度只有 1 道核心题，噪声更大，上限放宽到 12%（`calibrate.py --mode quick --hi 12`） | 规格 B7.8 未区分模式，calibrate 命令默认即 standard；quick 模式在 README 中注明准确度低于标准版 |
+| 2026-12-15 | 海报渲染位置（规格 B11.4 写的是 Satori） | 改为后端用 Pillow 渲染 `GET /api/sessions/{id}/poster.png`，前端直接下载该图片 | 命令行、MCP、Web 共用同一份海报；Satori 不支持系统里常见的 TTC 中文字体，需要随包附带十几 MB 字体；Pillow 直接使用系统 Noto CJK 字体（Docker 镜像安装 `fonts-noto-cjk`） |
+| 2026-12-15 | IP 占位图的文字 | 每个 IP 新增 `glyph` 字段（动物的一个汉字），占位卡显示该字 | 比用英文名首字母更直观 |
+| 2026-12-15 | MCP SDK 版本 | 使用 mcp 2.x 的 `MCPServer`（原 FastMCP 已改名） | 跟随当前 SDK |

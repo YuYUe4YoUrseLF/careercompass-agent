@@ -24,6 +24,11 @@ OVERRIDES: dict[str, dict[str, float]] = {
     "systems": {"D3": -0.6, "D4": -0.8, "D5": -0.6},
     "llm_algo": {"D1": 0.4, "D2": -0.3, "D3": -0.6, "D4": -0.3},
     "industry_researcher": {"D1": 0.1, "D2": -0.7, "D3": -0.2, "D4": 0.0},
+    "security": {"D1": 0.4, "D3": -0.7, "D5": -0.7},
+}
+INTEREST_OVERRIDES: dict[str, dict[str, float]] = {
+    "gamedev": {"game": 1.0, "product_web": 0.6},
+    "security": {"security": 1.0, "systems": 0.7},
 }
 
 
@@ -64,7 +69,7 @@ def test_b51_targets_and_key_dims(rid):
     assert all(w == 1.0 for d, w in role.trait_weight.items() if d not in keys)
 
 
-@pytest.mark.parametrize("rid", sorted(OVERRIDES))
+@pytest.mark.parametrize("rid", sorted(set(OVERRIDES) | set(INTEREST_OVERRIDES)))
 def test_overrides_are_documented(rid):
     assert f"`{rid}`" in DECISIONS, f"override for {rid} missing from DECISIONS.md"
 
@@ -72,8 +77,8 @@ def test_overrides_are_documented(rid):
 @pytest.mark.parametrize("rid", sorted(B52))
 def test_b52_interests_and_priority(rid):
     row = B52[rid]
-    weights = dict(re.findall(r"(\w+) ([\d.]+)", row[1]))
-    assert KB.roles[rid].interest_weight == {k: float(v) for k, v in weights.items()}
+    weights = {k: float(v) for k, v in re.findall(r"(\w+) ([\d.]+)", row[1])}
+    assert KB.roles[rid].interest_weight == INTEREST_OVERRIDES.get(rid, weights)
     assert KB.roles[rid].tiebreak_priority == int(row[4])
 
 
