@@ -4,7 +4,7 @@ import "@fontsource/silkscreen/400.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "码途转职所 CareerQuest",
+  title: "码途转职所 CareerCompass",
   description: "计算机专业求职方向测评：回答问题，找到最适合你的转职方向。",
 };
 

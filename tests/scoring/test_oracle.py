@@ -1,5 +1,5 @@
 """Oracle tests: an independent re-implementation of AGENTS.md B7 written from the formulas only
-(no imports from careerquest.scoring internals), compared against the engine, the follow-up selector
+(no imports from careercompass.scoring internals), compared against the engine, the follow-up selector
 and the tiebreak on many random answer sheets. Also unit tests that pin down details mutation testing
 showed to be unconstrained (boost, third place, lexicographic ties, floor, bonus cap, priority)."""
 
@@ -10,15 +10,15 @@ import random
 
 import pytest
 
-from careerquest.kb.expr import evaluate
-from careerquest.kb.loader import default_kb
-from careerquest.kb.schema import DIMENSIONS, INTERESTS, Bonus, Role, Rule, ScoringConfig
-from careerquest.scoring.adaptive import select_followup
-from careerquest.scoring.engine import evidence_deltas, score
-from careerquest.scoring.feasibility import feasibility
-from careerquest.scoring.planner import core_sequence
-from careerquest.scoring.tiebreak import resolve
-from careerquest.scoring.types import Answer, Evidence, clarify_id
+from careercompass.kb.expr import evaluate
+from careercompass.kb.loader import default_kb
+from careercompass.kb.schema import DIMENSIONS, INTERESTS, Bonus, Role, Rule, ScoringConfig
+from careercompass.scoring.adaptive import select_followup
+from careercompass.scoring.engine import evidence_deltas, score
+from careercompass.scoring.feasibility import feasibility
+from careercompass.scoring.planner import core_sequence
+from careercompass.scoring.tiebreak import resolve
+from careercompass.scoring.types import Answer, Evidence, clarify_id
 
 KB = default_kb()
 CFG = KB.config.scoring
@@ -301,7 +301,7 @@ def test_feasibility_floor_and_bonus_cap():
 
 def test_primary_interest_follows_yaml_order():
     assert list(KB.roles["solution_arch"].interest_weight)[0] == "systems"
-    from careerquest.scoring.engine import primary_interest
+    from careercompass.scoring.engine import primary_interest
 
     assert primary_interest(KB.roles["solution_arch"].interest_weight) == "systems"
 

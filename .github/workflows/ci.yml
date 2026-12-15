@@ -9,7 +9,7 @@ jobs:
   python:
     runs-on: ubuntu-latest
     env:
-      CAREERQUEST_TRACE: "0"
+      CAREERCOMPASS_TRACE: "0"
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -23,7 +23,7 @@ jobs:
       - name: Lint
         run: .venv/bin/ruff check . && .venv/bin/ruff format --check .
       - name: Validate data
-        run: .venv/bin/python -m careerquest.kb validate
+        run: .venv/bin/python -m careercompass.kb validate
       - name: Unit, property and API tests
         run: .venv/bin/pytest -q -m "not slow"
       - name: MCP smoke test
@@ -56,9 +56,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: [python, web]
     env:
-      CAREERQUEST_TRACE: "0"
-      CAREERQUEST_DB: /tmp/e2e.sqlite3
-      CAREERQUEST_RATE_LIMIT: "1000"
+      CAREERCOMPASS_TRACE: "0"
+      CAREERCOMPASS_DB: /tmp/e2e.sqlite3
+      CAREERCOMPASS_RATE_LIMIT: "1000"
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5

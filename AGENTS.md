@@ -1,6 +1,6 @@
-# 码途转职所 CareerQuest · 通用 Agent 执行总 Prompt（v2）
+# 职向 CareerCompass · 通用 Agent 执行总 Prompt（v3）
 
-> 版本：v2 · 2026-12-15
+> 版本：v3 · 2026-12-15（v3：产品更名为「职向 CareerCompass」，去掉 RPG「转职」世界观，改为简约的职业规划与推荐主题；界面改为苹果式简约风格）
 > 适用对象：任何具备读写文件能力的 AI 编程 Agent（Claude Code、Codex、Cursor、Gemini CLI、OpenCode、Copilot 等），以及人类开发者。
 > 本文件既是**执行指令**，也是**完整产品规格**。执行 Agent 只需要本文件即可从空仓库做到可发布版本。
 
@@ -8,7 +8,7 @@
 
 ## 0. 给项目负责人的使用说明（执行 Agent 可跳过本节）
 
-1. 新建空仓库 `careerquest-agent`，把本文件保存为仓库根目录的 `AGENTS.md`（多数编码 Agent 会自动读取该文件）。如果你的 Agent 读取其他文件名（如 `CLAUDE.md`、`GEMINI.md`、`.cursorrules`），再复制一份或建软链接。
+1. 新建空仓库 `careercompass-agent`，把本文件保存为仓库根目录的 `AGENTS.md`（多数编码 Agent 会自动读取该文件）。如果你的 Agent 读取其他文件名（如 `CLAUDE.md`、`GEMINI.md`、`.cursorrules`），再复制一份或建软链接。
 2. 在 Agent 中发送：**「阅读 AGENTS.md，按第 A 部分的执行协议从 Phase 0 开始执行，直到全部 Definition of Done 满足。」**
 3. Agent 中途断开或换了一个 Agent，只需再发一次：**「阅读 AGENTS.md 和 PROGRESS.md，从上次中断处继续。」**
 4. 你需要亲自做的事只有三件：
@@ -22,7 +22,7 @@
 
 ## A1. 你的角色与目标
 
-你是一名资深 Python / TypeScript / Agent 工程师。你要从空仓库开始，完整实现开源项目「码途转职所 CareerQuest」：一个面向计算机类专业本科生、硕士生和博士生的求职方向测评 Agent。用户通过 RPG「毕业转职」风格的交互式问答，最终得到**唯一一个**最适合的职业方向，以及对应的原创 IP 角色、转职报告和分享海报。
+你是一名资深 Python / TypeScript / Agent 工程师。你要从空仓库开始，完整实现开源项目「职向 CareerCompass」：一个面向计算机类专业本科生、硕士生和博士生的求职方向测评 Agent。用户通过 RPG「毕业转职」风格的交互式问答，最终得到**唯一一个**最适合的职业方向，以及对应的原创 IP 角色、方向报告和分享海报。
 
 本项目同时是项目负责人求职 Agent 开发实习的作品集，因此工程质量、可测试性、评测体系和 README 呈现与功能本身同等重要。
 
@@ -46,7 +46,7 @@
 | 能力 | 缺少时的处理 |
 | --- | --- |
 | 执行 Shell 命令 | 照常写出全部文件；每个 Phase 末尾在 `PROGRESS.md` 写出「需人工执行的验收命令」清单 |
-| 联网安装依赖 | 核心包 `careerquest/scoring` 与 `careerquest/kb` 只依赖标准库、`pydantic`、`pyyaml`；其余依赖写入 `pyproject.toml` / `package.json` 待人工安装 |
+| 联网安装依赖 | 核心包 `careercompass/scoring` 与 `careercompass/kb` 只依赖标准库、`pydantic`、`pyyaml`；其余依赖写入 `pyproject.toml` / `package.json` 待人工安装 |
 | 调用 LLM API（`.env` 有 Key） | 所有 LLM 功能走离线降级；评测中依赖 LLM 的指标标记为 `待运行（需要 API Key）` |
 | 生成图片 | 先生成 SVG 占位角色卡（B10.5），并输出 `assets/ip/PROMPTS.md` 供人工生图 |
 | 运行浏览器 | 跳过 Playwright E2E 的实际执行，但测试代码照写 |
@@ -124,20 +124,20 @@ npx skills add https://github.com/obra/superpowers --skill test-driven-developme
 ### Phase 1 · 数据层
 - 用 Pydantic 定义 `Role`、`Question`、`IPCharacter`、`Config` 等 schema（B5、B6、B10）。
 - 写入 `data/roles/*.yaml`（22 个，参数来自 B5）、`data/questions/core.yaml`（B6.4 的 30 道核心题与 2 道开放题，原样录入）、`data/questions/pool.yaml`（按 B6.5 补足至少 48 道）、`data/ip/*.yaml`（23 个，含 NPC）。
-- 实现 `python -m careerquest.kb validate`：校验全部 YAML，并打印覆盖矩阵。
+- 实现 `python -m careercompass.kb validate`：校验全部 YAML，并打印覆盖矩阵。
 - 验收：`validate` 退出码为 0，且满足 B6.6 的全部覆盖要求。
 
 ### Phase 2 · 计分引擎
-- 实现 `careerquest/scoring/`：维度分、兴趣分、可行性与门槛、总分、追问选题、一致性检测、平局规则（B7）。
+- 实现 `careercompass/scoring/`：维度分、兴趣分、可行性与门槛、总分、追问选题、一致性检测、平局规则（B7）。
 - 用 Hypothesis 写属性测试：确定性、唯一性、门槛生效、分数范围、追问上限。
 - 实现 `scripts/calibrate.py`：随机答卷蒙特卡洛模拟。
 - 验收：`pytest tests/scoring -q` 通过；`python scripts/calibrate.py --n 10000` 输出的每个职业占比在 B7.8 规定范围内（不满足则调参并记录到 `DECISIONS.md`，直到满足）。
 
 ### Phase 3 · Agent 编排、LLM 层与命令行
-- 实现 `careerquest/llm/`（OpenAI 兼容客户端、结构化输出、重试、成本统计、预算上限）、`prompts/`（B9）、`careerquest/graph/`（LangGraph 状态图，B8）。
-- 实现命令行 `careerquest play [--mode quick|standard|deep] [--offline]`，使用 Rich 渲染。
+- 实现 `careercompass/llm/`（OpenAI 兼容客户端、结构化输出、重试、成本统计、预算上限）、`prompts/`（B9）、`careercompass/graph/`（LangGraph 状态图，B8）。
+- 实现命令行 `careercompass play [--mode quick|standard|deep] [--offline]`，使用 Rich 渲染。
 - 用假 LLM（固定返回值）测试状态图的每条边。
-- 验收：`careerquest play --offline` 可用脚本自动作答跑完（提供 `--auto-answer seed` 参数）；`pytest tests/graph -q` 通过；有 Key 时 `careerquest play --auto-answer 1` 生成 LLM 报告且输出本次 token 用量与费用。
+- 验收：`careercompass play --offline` 可用脚本自动作答跑完（提供 `--auto-answer seed` 参数）；`pytest tests/graph -q` 通过；有 Key 时 `careercompass play --auto-answer 1` 生成 LLM 报告且输出本次 token 用量与费用。
 
 ### Phase 4 · API 与 MCP
 - FastAPI 接口（B12.4），报告用 SSE 流式返回；会话存 SQLite；提供删除接口。
@@ -166,18 +166,18 @@ npx skills add https://github.com/obra/superpowers --skill test-driven-developme
 - 验收：`docker compose up` 后 `GET /api/health` 返回 200；CI 配置可在本地用 `act` 或直接推送验证；README 中的命令逐条可执行。
 
 ### Phase 9 · Agent Skill 打包（可选加分项）
-- 在 `skills/careerquest/SKILL.md` 中把测评封装为一个 Agent Skill：Skill 指导宿主 Agent 调用本项目 CLI 的 JSON 模式（`careerquest play --json`）逐题提问并展示结果。
+- 在 `skills/careercompass/SKILL.md` 中把测评封装为一个 Agent Skill：Skill 指导宿主 Agent 调用本项目 CLI 的 JSON 模式（`careercompass play --json`）逐题提问并展示结果。
 - 验收：在任一支持 Skills 的 Agent 中加载后能完成一次测评。
 
 ## A8. Definition of Done（全部打勾才算完成）
 
 - [ ] 离线模式下，命令行、Web、MCP 三个入口都能完成测评并得到唯一结果
-- [ ] 有 API Key 时，旁白、开放题解析、转职报告由 LLM 生成，且每次会话记录 token 与费用
+- [ ] 有 API Key 时，引导语、开放题解析、方向报告由 LLM 生成，且每次会话记录 token 与费用
 - [ ] 22 个职业原型、≥80 道题（30 核心 + 2 开放 + ≥48 题池）、23 个 IP 设定全部通过 schema 校验与覆盖校验
 - [ ] 计分引擎的属性测试全部通过；随机答卷分布满足 B7.8
 - [ ] 评测报告包含 B13.1 全部指标的真实数值（或注明待运行原因）
 - [ ] 所有 IP 有正式美术资产，或在 README 中注明仍在使用占位图
-- [ ] 结果海报可在手机端下载，包含 IP、职业名、基因码、属性条、仓库二维码
+- [ ] 结果海报可在手机端下载，包含 IP、职业名、风格代码、属性条、仓库二维码
 - [ ] README 中英双语，含演示 GIF 占位说明、架构图、评测结果表、快速开始
 - [ ] `docker compose up` 一键启动；CI 全绿
 - [ ] `PROGRESS.md` 中没有未处理的阻塞项
@@ -188,13 +188,13 @@ npx skills add https://github.com/obra/superpowers --skill test-driven-developme
 
 ## B1. 定位与产品原则
 
-**一句话定位：** 一个以 RPG「毕业转职」为世界观、会主动追问的求职方向测评 Agent，帮计算机类本科、硕士、博士在 8 分钟内锁定唯一最适合的职业方向，并生成可分享的职业 IP 海报。
+**一句话定位：** 一个会主动追问的计算机职业方向测评与规划 Agent，帮计算机类本科、硕士、博士在 8 分钟内锁定唯一最适合的职业方向，给出规划建议，并生成可分享的结果海报。
 
-**测评代号：** CSTI（Computer Science Type Indicator）。**仓库名：** `careerquest-agent`。
+**测评代号：** CSTI（Computer Science Type Indicator）。**仓库名：** `careercompass-agent`。
 
 **与普通在线测试的区别：**
 
-| 能力 | 普通在线测试 | 码途转职所 |
+| 能力 | 普通在线测试 | 职向 |
 | --- | --- | --- |
 | 出题 | 固定题序 | 核心题之后按区分度自适应追问 |
 | 回答 | 只有选择题 | 量表、情境、排序、开放题；开放题由 LLM 抽取证据 |
@@ -204,7 +204,7 @@ npx skills add https://github.com/obra/superpowers --skill test-driven-developme
 **产品原则：**
 
 1. LLM 负责理解与表达，确定性引擎负责判决。
-2. 题目语义由题库固定，LLM 只能写剧情旁白。
+2. 题目语义由题库固定，LLM 只能写简短的引导语。
 3. 报告中的岗位事实只能来自职业知识卡，并注明更新日期。
 4. 无 API Key 可完整运行。
 5. 每个结果页都有免责声明：「结果仅供参考，不构成职业建议。」
@@ -271,23 +271,23 @@ npx skills add https://github.com/obra/superpowers --skill test-driven-developme
 | D5 专·广 | 专精 D：一门技术挖到底 | 广博 W：多面手，喜欢串联 |
 | D6 序·变 | 秩序 O：喜欢明确规则和流程 | 变化 F：享受开放、模糊与快速迭代 |
 
-**职业基因码：** 每维取符号对应字母（≥0 取正极字母），如 `VAMTWF`。仅用于展示和传播。
+**风格代码：** 每维取符号对应字母（≥0 取正极字母），如 `VAMTWF`。仅用于展示和传播。
 
 ### B4.2 兴趣领域：9 个（取值 0 到 1）
 
-| ID | 名称 | 宝箱名（题目中的叫法） |
+| ID | 名称 | 排序题中的名称 |
 | --- | --- | --- |
-| `ai` | AI 与大模型 | 会思考的水晶 |
-| `systems` | 系统与性能 | 齿轮心脏 |
-| `product_web` | 产品与用户体验 | 彩绘画布 |
-| `data` | 数据与商业分析 | 数据矿石 |
-| `security` | 安全与攻防 | 加密之锁 |
-| `game` | 游戏与图形 | 游戏卡带 |
-| `finance` | 金融与交易 | 金色算盘 |
-| `public` | 公共事务与社会价值 | 官府印章 |
-| `research` | 学术研究 | 古老卷轴 |
+| `ai` | AI 与大模型 | 人工智能与大模型 |
+| `systems` | 系统与性能 | 系统与基础设施 |
+| `product_web` | 产品与用户体验 | 产品、交互与前端 |
+| `data` | 数据与商业分析 | 数据与分析 |
+| `security` | 安全与攻防 | 网络安全 |
+| `game` | 游戏与图形 | 游戏 |
+| `finance` | 金融与交易 | 金融科技 |
+| `public` | 公共事务与社会价值 | 公共服务与政务 |
+| `research` | 学术研究 | 学术研究 |
 
-### B4.3 现实条件（8 道条件题，见 B6.4 序章）
+### B4.3 现实条件（8 道条件题，见 B6.4「基本情况」）
 
 | ID | 内容 | 选项（value） |
 | --- | --- | --- |
@@ -393,21 +393,21 @@ knowledge:
 
 ## B6. 题库
 
-### B6.1 章节结构
+### B6.1 测评结构
 
-| 章节 ID | 章节名 | 测量内容 | 核心题数 | 题型 |
+| 部分 ID | 名称 | 测量内容 | 核心题数 | 题型 |
 | --- | --- | --- | --- | --- |
-| `prologue` | 序章 · 新手村报到 | 现实条件 C1–C8 | 8 | 条件单选 |
-| `guild` | 第一章 · 悬赏公会 | D1、D6 | 6 | 7 级量表 |
-| `library` | 第二章 · 藏经阁 | D2、D5 | 6 | 7 级量表 |
-| `tavern` | 第三章 · 冒险者酒馆 | D3 | 3 | 7 级量表 |
-| `forge` | 第四章 · 锻造工坊 | D4 + 兴趣 | 4 | 量表 + 宝箱排序 |
-| `fate` | 终章 · 命运之门 | 多维交叉 | 3 | 情境选择 |
-| `trial` | 加试 · 深度模式 | 全维度证据 | 2 | 开放题 |
-| `followup` | 追问 · 命运的岔路 | 区分前几名 | 0–6 | 来自题池 |
+| `prologue` | 基本情况 | 现实条件 C1–C8 | 8 | 条件单选 |
+| `guild` | 工作方式 | D1、D6 | 6 | 7 级量表 |
+| `library` | 学习与研究 | D2、D5 | 6 | 7 级量表 |
+| `tavern` | 协作风格 | D3 | 3 | 7 级量表 |
+| `forge` | 兴趣方向 | D4 + 兴趣 | 4 | 量表 + 领域排序 |
+| `fate` | 情境选择 | 多维交叉 | 3 | 情境选择 |
+| `trial` | 开放问题 | 全维度证据 | 2 | 开放题 |
+| `followup` | 补充问题 | 区分前几名 | 0–6 | 来自题池 |
 
 **三种模式：**
-- `quick`：序章 8 题 + 每个维度 1 道核心题 + 宝箱 + 最多 3 道追问，约 18 题、3 分钟。
+- `quick`：基本情况 8 题 + 每个维度 1 道核心题 + 领域排序 + 最多 3 道追问，约 18 题、3 分钟。
 - `standard`：30 道核心题 + 最多 6 道追问，约 6–8 分钟（默认）。
 - `deep`：`standard` + 2 道开放题，需要 API Key；无 Key 时自动降为 `standard` 并提示。
 
@@ -416,81 +416,81 @@ knowledge:
 - `condition`：条件单选，只影响门槛和可行性（`C8` 例外，同时计入 D1）。
 - `likert7`：7 级量表，选项文案从左到右为「完全不像我、不像我、有点不像我、说不清、有点像我、像我、完全就是我」，计分 −3 到 +3。
 - `scenario`：情境单选，每个选项带一组维度载荷和兴趣载荷。
-- `rank`：从 9 个宝箱中按顺序选出前 3 个，权重依次为 1.0、0.7、0.4。
+- `rank`：从 9 个领域中按兴趣顺序选出前 3 个，权重依次为 1.0、0.7、0.4。
 - `open`：开放文本，由 LLM 抽取证据（B9.2）。
 
 ### B6.3 出题规则
 
 1. 每个维度在核心题中至少 3 道，其中至少 1 道反向计分；题池中每个维度至少再有 6 道。
 2. 两极都写成正面表述，避免社会期许偏差（不能让「稳定」显得怂、「创业」显得酷）。
-3. 剧情包装只写在 `flavor` 中；被测量的 `statement` 必须单独成句、不超过 40 个汉字、一题只测一件事。
+3. 题目不加剧情包装（`flavor` 默认留空，仅用于必要的补充说明）；被测量的 `statement` 必须单独成句、不超过 40 个汉字、一题只测一件事。
 4. 不出现薪资数字、具体公司名、具体考试名，避免诱导与过期。
 5. 每道题标注 `discriminates`：它最能区分的职业 ID 列表。
 6. 兼顾硕博用户：题目不能默认用户是本科生（如避免「你的毕业设计」这类表述）。
 
 ### B6.4 核心题（30 道，原样录入 `data/questions/core.yaml`）
 
-**序章 · 新手村报到（条件题）**
+**基本情况（条件题）**
 
-| ID | flavor | statement | 选项 |
+| ID | flavor（留空） | statement | 选项 |
 | --- | --- | --- | --- |
-| `c1` | 转职所登记处的羽毛笔自己动了起来。 | 你现在的冒险阶段是？ | 见 B4.3 `C1` |
-| `c2` | 登记员推了推眼镜。 | 你的研究经历是？ | 见 `C2` |
-| `c3` | 「打过哪些副本？」 | 你的工程或实习经历是？ | 见 `C3` |
-| `c4` | 一块刻满公式的石板亮了起来。 | 你对自己数学与算法基础的评价是？ | 见 `C4` |
-| `c5` | 告示栏上贴着「科举之路」的招募令。 | 你对考公或选调的态度是？ | 见 `C5` |
-| `c6` | 远处的学院塔楼敲响了钟。 | 你对读博的态度是？ | 见 `C6` |
-| `c7` | 地图上有好几座城池在发光。 | 你更想在哪里扎根？ | 见 `C7` |
-| `c8` | 「冒险的节奏，你能接受多快？」 | 你对工作强度的接受度是？ | 见 `C8` |
+| `c1` | — | 你现在的学业阶段是？ | 见 B4.3 `C1` |
+| `c2` | — | 你的研究经历是？ | 见 `C2` |
+| `c3` | — | 你的工程或实习经历是？ | 见 `C3` |
+| `c4` | — | 你对自己数学与算法基础的评价是？ | 见 `C4` |
+| `c5` | — | 你对考公或选调的态度是？ | 见 `C5` |
+| `c6` | — | 你对读博的态度是？ | 见 `C6` |
+| `c7` | — | 你更想在哪里扎根？ | 见 `C7` |
+| `c8` | — | 你对工作强度的接受度是？ | 见 `C8` |
 
-**第一章 · 悬赏公会（likert7）**
+**工作方式（likert7）**
 
-| ID | flavor | statement | 载荷 | 反向 |
+| ID | flavor（留空） | statement | 载荷 | 反向 |
 | --- | --- | --- | --- | --- |
-| `g1` | 公会贴出一张悬赏：报酬翻三倍，但一半的队伍没能完成。 | 我会认真考虑接下这类高风险高回报的任务。 | D1: 1.0 | 否 |
-| `g2` | 老冒险者说：稳稳当当升级，也是一种本事。 | 我更想要一份五年后大概能看清样子的生活。 | D1: 1.0 | 是 |
-| `g3` | 边境新城正在招人，一切从零开始。 | 比起成熟的大公会，我更愿意加入刚起步、变化很快的小队。 | D1: 0.8, D6: 0.3 | 否 |
-| `g4` | 委托书上只写了一句话：「帮我们解决这个问题。」 | 任务说明很模糊时，我反而觉得有发挥空间。 | D6: 1.0 | 否 |
-| `g5` | 公会大厅里挂着厚厚一本流程手册。 | 有明确流程和审批的工作，让我做起来更安心。 | D6: 1.0 | 是 |
-| `g6` | 铁匠铺每个月都推出新装备。 | 每隔几个月就要学一套新工具，我觉得很带劲。 | D6: 0.8, D1: 0.2 | 否 |
+| `g1` | — | 一个机会回报很高、失败的可能也很大，我会认真考虑接受它。 | D1: 1.0 | 否 |
+| `g2` | — | 我更想要一份五年后大概能看清样子的生活。 | D1: 1.0 | 是 |
+| `g3` | — | 比起成熟的大公司，我更愿意加入刚起步、变化很快的小团队。 | D1: 0.8, D6: 0.3 | 否 |
+| `g4` | — | 任务说明很模糊时，我反而觉得有发挥空间。 | D6: 1.0 | 否 |
+| `g5` | — | 有明确流程和审批的工作，让我做起来更安心。 | D6: 1.0 | 是 |
+| `g6` | — | 每隔几个月就要学一套新工具，我觉得很带劲。 | D6: 0.8, D1: 0.2 | 否 |
 
-**第二章 · 藏经阁（likert7）**
+**学习与研究（likert7）**
 
-| ID | flavor | statement | 载荷 | 反向 |
+| ID | flavor（留空） | statement | 载荷 | 反向 |
 | --- | --- | --- | --- | --- |
-| `l1` | 一卷魔法书突然变得更强了，没人知道为什么。 | 一个方法突然有效了，我更想先弄懂为什么，而不是马上用起来。 | D2: 1.0 | 是 |
-| `l2` | 村民排队等着用你昨晚打造的工具。 | 写出别人第二天就能用上的东西，比发表一篇论文更让我兴奋。 | D2: 1.0 | 否 |
-| `l3` | 藏经阁深处有个问题，已经困住学者们很多年。 | 我能接受花一两年研究一个问题，即使很久看不到成果。 | D2: 1.0 | 是 |
-| `l4` | 大师说：一门功夫练到极致，就能开宗立派。 | 我宁愿成为某个领域最懂的人，也不想什么都会一点。 | D5: 1.0 | 是 |
-| `l5` | 你的背包里装着好几种不同流派的秘籍。 | 我喜欢把不同领域的东西串起来，做出一个完整的作品。 | D5: 1.0 | 否 |
-| `l6` | 从锻造、附魔到售卖，你都想自己来。 | 一个项目从设计到上线都由我一个人搞定，这种感觉很爽。 | D5: 0.8, D2: 0.3 | 否 |
+| `l1` | — | 一个方法突然有效了，我更想先弄懂为什么，而不是马上用起来。 | D2: 1.0 | 是 |
+| `l2` | — | 写出别人第二天就能用上的东西，比发表一篇论文更让我兴奋。 | D2: 1.0 | 否 |
+| `l3` | — | 我能接受花一两年研究一个问题，即使很久看不到成果。 | D2: 1.0 | 是 |
+| `l4` | — | 我宁愿成为某个领域最懂的人，也不想什么都会一点。 | D5: 1.0 | 是 |
+| `l5` | — | 我喜欢把不同领域的东西串起来，做出一个完整的作品。 | D5: 1.0 | 否 |
+| `l6` | — | 一个项目从设计到上线都由我一个人搞定，这种感觉很爽。 | D5: 0.8, D2: 0.3 | 否 |
 
-**第三章 · 冒险者酒馆（likert7）**
+**协作风格（likert7）**
 
-| ID | flavor | statement | 载荷 | 反向 |
+| ID | flavor（留空） | statement | 载荷 | 反向 |
 | --- | --- | --- | --- | --- |
-| `t1` | 酒馆里的议事会开了整整一下午。 | 连续开一下午会，我结束时反而更有精神。 | D3: 1.0 | 否 |
-| `t2` | 角落的桌子安静又舒服。 | 一个人专注写一整天代码，是我理想中的工作日。 | D3: 1.0 | 是 |
-| `t3` | 你需要说服领主采纳你的作战方案。 | 说服别人接受我的方案，比自己把它实现出来更有成就感。 | D3: 1.0 | 否 |
+| `t1` | — | 连续开一下午会，我结束时反而更有精神。 | D3: 1.0 | 否 |
+| `t2` | — | 一个人专注写一整天代码，是我理想中的工作日。 | D3: 1.0 | 是 |
+| `t3` | — | 说服别人接受我的方案，比自己把它实现出来更有成就感。 | D3: 1.0 | 否 |
 
-**第四章 · 锻造工坊**
+**兴趣方向**
 
-| ID | 题型 | flavor | statement | 载荷 / 说明 | 反向 |
+| ID | 题型 | flavor（留空） | statement | 载荷 / 说明 | 反向 |
 | --- | --- | --- | --- | --- | --- |
-| `f1` | likert7 | 你把锻炉的出钢时间缩短了四分之三。 | 把一段程序的延迟从 20ms 降到 5ms，会让我开心一整天。 | D4: 1.0 | 是 |
-| `f2` | likert7 | 新来的冒险者在店门口犹豫了很久。 | 我很在意一个按钮放在哪里、用户第一眼能不能看懂。 | D4: 1.0 | 否 |
-| `f3` | likert7 | 你拆开了一台会自己走路的机关人偶。 | 我好奇按下一个键后，数据在硬件和系统里经历了什么。 | D4: 1.0 | 是 |
-| `f4` | rank | 藏宝阁里摆着九个宝箱，但你只能打开三个。 | 按你最想打开的顺序，选出三个宝箱。 | 9 个宝箱见 B4.2 | — |
+| `f1` | likert7 | — | 把一段程序的延迟从 20ms 降到 5ms，会让我开心一整天。 | D4: 1.0 | 是 |
+| `f2` | likert7 | — | 我很在意一个按钮放在哪里、用户第一眼能不能看懂。 | D4: 1.0 | 否 |
+| `f3` | likert7 | — | 我好奇按下一个键后，数据在硬件和系统里经历了什么。 | D4: 1.0 | 是 |
+| `f4` | rank | — | 按兴趣从高到低，选出你最想深入的三个领域。 | 9 个领域见 B4.2 | — |
 
-**终章 · 命运之门（scenario）**
+**情境选择（scenario）**
 
 | ID | statement | 选项与载荷 |
 | --- | --- | --- |
-| `s1` | 酒馆来了位委托人，你的第一反应是？ | A 先问清他到底想解决什么问题 {D3: 0.6, D4: 0.4} · B 先看他现有系统的架构图 {D3: −0.5, D4: −0.5} · C 直接动手做一个原型 {D2: 0.6, D6: 0.4} · D 先查阅前人是怎么解决的 {D2: −0.6, research: 0.2} |
-| `s2` | 你获得一年自由的修炼假期，你会？ | A 跟一位导师做前沿课题 {D2: −0.7, research: 0.3} · B 加入一家快速成长的新公司 {D1: 0.7, D6: 0.4} · C 备考一场重要考试，换一个稳定的未来 {D1: −0.8, D6: −0.3, public: 0.2} · D 独立做一个产品并上线 {D2: 0.5, D5: 0.5, D1: 0.3} |
+| `s1` | 有人带着一个模糊的需求来找你，你的第一反应是？ | A 先问清他到底想解决什么问题 {D3: 0.6, D4: 0.4} · B 先看他现有系统的架构图 {D3: −0.5, D4: −0.5} · C 直接动手做一个原型 {D2: 0.6, D6: 0.4} · D 先查阅前人是怎么解决的 {D2: −0.6, research: 0.2} |
+| `s2` | 如果有一年完全自由的时间，你会？ | A 跟一位导师做前沿课题 {D2: −0.7, research: 0.3} · B 加入一家快速成长的新公司 {D1: 0.7, D6: 0.4} · C 备考一场重要考试，换一个稳定的未来 {D1: −0.8, D6: −0.3, public: 0.2} · D 独立做一个产品并上线 {D2: 0.5, D5: 0.5, D1: 0.3} |
 | `s3` | 团队项目里，你最常扮演的角色是？ | A 定方向、协调大家的人 {D3: 0.7, D5: 0.3} · B 啃最硬核模块的人 {D3: −0.5, D5: −0.6, D4: −0.3} · C 把各部分拼起来、保证能跑的人 {D5: 0.5, D2: 0.4} · D 检查细节、找出问题的人 {D6: −0.5, D3: −0.2} |
 
-**加试 · 深度模式（open）**
+**开放问题（open）**
 
 | ID | statement |
 | --- | --- |
@@ -525,10 +525,10 @@ knowledge:
   author: agent            # 人工审核后改为 human
 ```
 
-### B6.6 覆盖校验（`careerquest.kb validate` 必须检查）
+### B6.6 覆盖校验（`careercompass.kb validate` 必须检查）
 
 - 每个维度：核心题 ≥ 3（含 ≥ 1 反向），全部题 ≥ 9。
-- 每个兴趣领域：至少由宝箱题 + 1 道兴趣确认题覆盖。
+- 每个兴趣领域：至少由领域排序题 + 1 道兴趣确认题覆盖。
 - B6.5 列出的每个职业对：区分题 ≥ 2。
 - 所有题目 ID 唯一；`statement` ≤ 40 个汉字（条件题除外）；`discriminates` 中的 ID 都存在。
 - 22 个职业都有对应 IP；每个职业的 `trait_target` 各维度在 −1 到 1 之间。
@@ -553,7 +553,7 @@ u_d = \mathrm{clip}\left( \frac{\sum_i s_i \, a_i \, l_{i,d}}{3 \sum_i |l_{i,d}|
 i_k = \mathrm{clip}\left(0.6\, r_k + 0.4\, \bar{q}_k + \delta_k,\ 0,\ 1\right)
 ```
 
-`r_k` 为宝箱排序得分（第 1、2、3 位分别为 1.0、0.7、0.4，未选为 0）；`q̄_k` 为该领域兴趣确认题得分（`(a + 3) / 6`）与被选中情境选项兴趣载荷（换算为 `min(1, 3m)`）的平均（没有答到则用 `r_k` 代替）；`δ_k` 为开放题增量，上限 ±0.15。
+`r_k` 为领域排序得分（第 1、2、3 位分别为 1.0、0.7、0.4，未选为 0）；`q̄_k` 为该领域兴趣确认题得分（`(a + 3) / 6`）与被选中情境选项兴趣载荷（换算为 `min(1, 3m)`）的平均（没有答到则用 `r_k` 代替）；`δ_k` 为开放题增量，上限 ±0.15。
 
 ### B7.3 性格契合度与兴趣契合度
 
@@ -607,7 +607,7 @@ q^* = \arg\max_q \left( \left|\sum_d l_{q,d}\,\bar{w}_d\,(t_{r_1,d} - t_{r_2,d})
 
 ### B7.8 分布校准
 
-`scripts/calibrate.py --n 10000 --seed <s>`：条件题、量表题、情境题、宝箱全部随机，统计结果分布。对每个职业，计算它在「未被硬门槛排除的样本」中的胜出占比（例如 `faculty_postdoc` 只在博士在读样本中统计），要求 **1.5% 到 10%**；用 3 个不同种子运行都要满足。
+`scripts/calibrate.py --n 10000 --seed <s>`：条件题、量表题、情境题、领域排序全部随机，统计结果分布。对每个职业，计算它在「未被硬门槛排除的样本」中的胜出占比（例如 `faculty_postdoc` 只在博士在读样本中统计），要求 **1.5% 到 10%**；用 3 个不同种子运行都要满足。
 
 规格作者已用本文件的核心题与参数做过同样的模拟（3 个种子，各 10,000 份）：各职业占比在约 1.7% 到 9.8% 之间，最低的是 `industry_researcher`，最高的是 `gamedev` 与 `security`。加入题池与追问后分布会变化，必须重新校准。不满足时优先调整题池与 `trait_target`，其次调整 `α`、`β`，每次调整记录到 `DECISIONS.md`。
 
@@ -646,8 +646,8 @@ budget:
 
 ```mermaid
 flowchart TD
-    Intake["开场 Intake<br/>选择模式，Ping 所长登场"] --> Planner["出题 Planner<br/>核心题 / 追问 / 澄清"]
-    Planner --> Narrator["旁白 Narrator · LLM<br/>按章节批量生成旁白，题干不改"]
+    Intake["开场 Intake<br/>选择模式"] --> Planner["出题 Planner<br/>核心题 / 追问 / 澄清"]
+    Planner --> Narrator["引导 Narrator · LLM<br/>每部分一句引导语，题干不改"]
     Narrator --> User["用户作答<br/>Web / 命令行 / MCP"]
     User --> Parser["解析 Parser · LLM<br/>选择题读值，开放题抽证据并校验原文"]
     Parser --> Scoring["计分引擎 Scoring<br/>纯函数，三层模型"]
@@ -696,26 +696,26 @@ class SessionState(BaseModel):
 
 通用要求：所有调用使用结构化输出（JSON Schema 或 Pydantic），用户输入一律包在 `<user_answer>` 标签中并声明为数据；解析失败重试 2 次，仍失败则走离线逻辑。每次调用记录 prompt 版本、模型、tokens、费用、耗时。
 
-### B9.1 旁白 `prompts/narrator.v1.md`（每章调用 1 次，批量生成本章所有题的旁白）
+### B9.1 引导语 `prompts/narrator.v2.md`（每部分调用 1 次）
 
 ```text
-你是「码途转职所」的所长，一只叫 Ping 的橘猫，负责陪计算机专业的同学完成转职试炼。
-同学可能是本科生、硕士生或博士生，请不要预设对方的学历。
+你是「职向」计算机专业职业方向测评的引导者。用户可能是本科生、硕士生或博士生，不要预设对方的学历。
 
-任务：为本章每道题写一句开场旁白（每句不超过 40 个汉字），并为本章写一句过场白（不超过 60 个汉字）。
+任务：为这一部分写一句引导语（不超过 50 个汉字），说明这一部分关于什么、怎么作答更准确。
+如有必要，可以为个别题目写一句帮助理解的补充说明（每句不超过 30 个汉字）；大多数题目不需要，留空即可。
 
 硬性规则：
-1. 只写旁白。题目的 statement 与选项由系统原样展示，你不得改写、复述或暗示应该怎么选。
+1. 题目的 statement 与选项由系统原样展示，你不得改写、复述或暗示应该怎么选。
 2. 不透露计分规则、维度名称或任何职业名称。
-3. 语气温暖、俏皮，偶尔使用 RPG 术语（经验值、副本、转职），不用网络烂梗，不说教。
+3. 语气平和、简洁、专业，不使用游戏或奇幻比喻，不用网络流行语，不说教。
 4. 不评判任何职业或选择的高低，不出现薪资数字、公司名、考试名。
 
 输入：
-- 章节：{chapter_name}
-- 已知的学历阶段：{c1_label}
-- 本章题目（id 与 statement）：{questions}
+- 这一部分：{chapter_name}
+- 已知的学业阶段：{c1_label}
+- 这一部分的题目（id 与 statement）：{questions}
 
-输出 JSON：{"transition": "...", "flavors": {"<question_id>": "..."}}
+输出 JSON：{"transition": "...", "flavors": {"<question_id>": "..."}}（flavors 可以为空对象）
 ```
 
 ### B9.2 开放题解析 `prompts/open_parser.v1.md`
@@ -745,23 +745,23 @@ class SessionState(BaseModel):
 
 代码侧：每条 `quote` 必须是原文子串（去除首尾空白后比较），否则丢弃；维度增量 `0.05 × direction × strength`，兴趣增量 `0.05 × strength`，单项累计上限 ±0.15。
 
-### B9.3 转职报告 `prompts/report.v1.md`
+### B9.3 方向报告 `prompts/report.v2.md`
 
 ```text
-你现在是 {ip_name}（{ip_persona}），刚刚迎接一位转职为「{role_name}」的新同伴。请用这个角色的口吻写一份转职报告。
+你是一位懂计算机行业的职业规划顾问，正在为一位测评结果为「{role_name}」的同学写一份方向报告。这个方向的代表形象是 {ip_name}，可以在开头提一句，但全文用平实、专业、温和的语气，不使用游戏或奇幻比喻。
 
 只能使用以下资料：
 - 职业知识卡：{role_card}
-- 同伴的学历阶段与经历：{conditions_summary}
-- 同伴的维度分与基因码：{trait_scores}，{gene_code}
-- 同伴答题中的关键证据：{top_evidence}
+- 同学的学业阶段与经历：{conditions_summary}
+- 同学的维度分与风格代码：{trait_scores}，{gene_code}
+- 同学答题中的关键证据：{top_evidence}
 
 报告结构（Markdown，600 到 900 字）：
-1. 转职宣言：一句判词 + 基因码
-2. 为什么是你：3 条理由，每条必须引用一条具体答题证据
-3. 你的技能树：IP 的 3 个技能，各对应一项现实能力
-4. 前方的挑战：2 条，基于得分较弱的维度，语气建设性
-5. 30 天新手任务：3 到 5 个具体可执行的动作，结合同伴的学历阶段
+1. 你的方向：一句总结 + 风格代码
+2. 为什么适合你：3 条理由，每条必须引用一条具体答题证据
+3. 需要的核心能力：这个方向的 3 项关键能力，说明为什么重要、可以怎样开始积累
+4. 可能的挑战：2 条，基于得分较弱的维度，语气建设性
+5. 30 天行动计划：3 到 5 个具体可执行的动作，结合同学的学业阶段
 6. 门槛提示：只复述知识卡 thresholds，并注明「信息更新于 {updated_at}，以官方公告和招聘要求为准」
 
 禁止：编造知识卡以外的薪资、公司、录取要求；提及其他职业的分数或排名；贬低任何职业；给出「你一定要」之类的确定性人生建议。
@@ -775,53 +775,55 @@ class SessionState(BaseModel):
 
 ## B10. IP 角色与美术（AI 生成）
 
-### B10.1 世界观
+### B10.1 主题
 
-测评世界叫「代码大陆」，毕业季叫「转职季」，测评叫「转职试炼」，结果叫「转职成功」。全程由 NPC「转职所所长 · 橘猫 Ping」（名字取自 ping 命令）引导；结果页由对应职业的 IP 接棒登场。
+产品叫「职向」（CareerCompass），主题是「找到你的方向」：一次简洁、专业的职业方向测评与规划，不使用游戏、奇幻或「转职」类比喻。测评分为几个部分（基本情况、工作方式、学习与研究、协作风格、兴趣方向、情境选择），结果是「你的方向」和一份方向报告。每个职业方向配一个代表形象（IP），用于结果页、图鉴和分享海报；向导「橘猫 Ping」只作为品牌吉祥物，不在答题时插话。
 
 ### B10.2 统一美术风格（Style Bible）
 
-为了让 AI 生图既美观又统一，采用**「3D Q 版潮玩手办风」**：
+为了与简约高级的界面协调，采用**「简约 3D 角色形象」**：
 
-- 造型：Q 版 2.5 头身，圆润可爱，大眼睛，表情自信友好。
-- 材质：哑光软胶质感，细微的手绘纹理，不要塑料反光过强。
-- 光照：柔和的摄影棚三点光，左上主光，轻微边缘光。
+- 造型：约 2.5 头身，简化的圆润体块，眼睛大而平静，表情友好自信。
+- 材质：哑光的软陶或磨砂树脂质感，表面干净，不要强烈的塑料反光和繁杂纹理。
+- 配色：克制、略降饱和度，主色与点缀色按设定。
+- 光照：柔和的漫射棚拍光，左上主光，轻微边缘光，接近产品摄影。
 - 视角与构图：3/4 正面，全身，主体居中，占画面高度约 70%，1:1。
-- 背景：纯色浅底（便于抠图），统一用 `#F5F1EA` 奶油色。
+- 背景：纯色浅灰 `#F5F5F7`（便于抠图），没有地面、没有投影。
 - 道具：每个角色手持或身边有 1 个标志道具，体现职业特性。
 - 禁止：文字、Logo、水印、真实品牌、真实人物、与已有游戏或动画角色相似的造型。
 
 ### B10.3 生图 Prompt 模板（英文 Prompt 对多数生图模型效果更稳定）
 
 ```text
-A cute chibi 3D vinyl toy figure of {SUBJECT}, {POSE}, holding {PROP},
-main color {MAIN_COLOR}, accent color {ACCENT_COLOR},
-matte soft-touch material with subtle hand-painted texture,
-soft studio three-point lighting from top-left, gentle rim light,
-3/4 front view, full body, centered, figure fills 70% of frame height,
-plain solid background #F5F1EA, square 1:1, high detail, clean silhouette,
-original character design, no text, no logo, no watermark
+A refined, minimal 3D character figure of {SUBJECT}, {POSE}, with {PROP} as its signature prop,
+about 2.5 heads tall, large calm eyes, friendly confident expression,
+main color {MAIN_COLOR_NAME} ({MAIN_COLOR}), accent color {ACCENT_COLOR_NAME} ({ACCENT_COLOR}),
+smooth matte material like soft clay or frosted resin, simplified forms, restrained muted palette,
+soft diffused studio lighting from top-left, gentle rim light, premium product-photo look,
+3/4 front view, eye-level camera, 50mm lens, full body, centered, figure fills 70% of frame height,
+plain solid light gray background #F5F5F7, no ground plane, no cast shadow, square 1:1,
+high detail, clean silhouette, original character design, no text, no logo, no watermark
 ```
 
 负向提示（模型支持时填入）：`text, letters, logo, watermark, realistic human, extra limbs, blurry, low quality, existing franchise character`
 
-**保持风格一致的做法：** 先生成 NPC 橘猫 Ping 并选定满意的一张；之后每个角色都把这张图作为风格参考图（style reference / image prompt）输入；模型支持固定种子时，使用同一个种子。每个角色生成 4 张候选，选最符合本节规范的一张。
+**保持风格一致的做法：** 先生成吉祥物橘猫 Ping 并选定满意的一张；之后每个角色都把这张图作为风格参考图（style reference / image prompt）输入；模型支持固定种子时，使用同一个种子。每个角色生成 4 张候选，选最符合本节规范的一张。
 
 ### B10.4 23 个角色设定（写入 `data/ip/<ip_id>.yaml`）
 
 | IP ID | 对应职业 | 中文名 | SUBJECT | POSE | PROP | 主色 / 点缀色 | 口头禅 | 三个技能 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `ping` | NPC | 转职所所长 · 橘猫 Ping | a chubby orange tabby cat wearing a tiny guild master robe | waving one paw warmly | a glowing scroll with a small radar ping icon | #FB923C / #FFF7ED | 「转职季到了，准备好了吗？」 | — |
+| `ping` | NPC | 向导 · 橘猫 Ping | a friendly orange tabby cat wearing a small canvas messenger bag | waving one paw warmly | a small brass compass | #FB923C / #FFF7ED | 「慢慢来，方向会越来越清楚。」 | — |
 | `octo` | `agent_dev` | 八爪调度师 · Octo | a small purple octopus with big curious eyes | each tentacle busy with a different tool | a magnifier, a tiny terminal, a database cylinder and a browser window | #7C3AED / #22D3EE | 「这个任务，拆成八步就好。」 | 工具召唤 / 记忆回廊 / 多体协奏 |
 | `loss` | `llm_algo` | 炼丹狐 · Loss | a clever red fox in an alchemist apron | stirring a cauldron confidently | a bronze cauldron whose flame forms a descending curve | #E4572E / #FDE68A | 「再训一个 epoch，它就开窍了。」 | 梯度炼化 / 奖励塑形 / 对齐结界 |
 | `kernel` | `ai_infra` | 熔炉獾 · Kernel | a sturdy honey badger wearing welding goggles | holding a big wrench over shoulder | a small glowing server rack furnace | #F97316 / #334155 | 「显存还能再挤一挤。」 | 算子熔铸 / 并行分身 / 推理加速 |
 | `rank` | `rec_algo` | 寻花蜂 · Rank | a round fuzzy honeybee with tiny glasses | hovering and pointing at flowers | a basket of flowers sorted by size | #EAB308 / #1F2937 | 「每朵花，都有最适合它的人。」 | 精准匹配 / 召回花海 / 排序之舞 |
-| `shell` | `backend` | 承重龟 · Shell | a calm green tortoise | standing firmly with arms crossed | its shell is a multi-layer server tower with tiny lights | #16A34A / #A7F3D0 | 「先把流量扛住。」 | 高并发壁垒 / 分布式共识 / 缓存护盾 |
+| `shell` | `backend` | 承重龟 · Shell | a calm green tortoise | standing firmly with arms crossed | a shell shaped like a multi-layer server tower with tiny lights | #16A34A / #A7F3D0 | 「先把流量扛住。」 | 高并发壁垒 / 分布式共识 / 缓存护盾 |
 | `pixel` | `frontend` | 幻彩变色龙 · Pixel | a cheerful chameleon with gradient skin | painting in the air with its tail | a paintbrush leaving colorful UI shapes | #EC4899 / #A5F3FC | 「这里再加一点过渡动画。」 | 组件拟态 / 极速渲染 / 跨端变身 |
 | `root` | `systems` | 地心鼹鼠 · Root | a determined mole wearing a miner helmet with lamp | digging through layered crystal rock | a pickaxe and a small glowing silicon chip | #64748B / #FBBF24 | 「得从内核看起。」 | 内核穿透 / 内存掘进 / 编译炼金 |
 | `watchdog` | `qa_sre` | 守夜犬 · Watchdog | a loyal shiba inu in a night patrol cloak | holding up a lantern, alert ears | a lantern and a small monitoring screen with a steady line | #2563EB / #FACC15 | 「凌晨三点的告警，我先接。」 | 混沌预演 / 全链路巡检 / 故障止血 |
 | `query` | `data_dev` | 矿脉松鼠 · Query | a lively squirrel with a bar-chart shaped tail | hugging a glowing acorn | a glowing data acorn and a tiny mining cart | #84CC16 / #78350F | 「数据不会说谎，只会沉默。」 | 数据囤积 / 洞察萃取 / 实时管道 |
-| `exploit` | `security` | 白帽刺猬 · Exploit | a sharp-eyed hedgehog wearing a white hood | crouching playfully, ready to spring | spines shaped like tiny keys, a padlock in hand | #0F766E / #4ADE80 | 「这个输入框，我能研究一下午。」 | 漏洞嗅探 / 逆向透视 / 零信任护甲 |
+| `exploit` | `security` | 白帽刺猬 · Exploit | a sharp-eyed hedgehog wearing a white hood | crouching playfully, ready to spring | spines shaped like tiny keys and a padlock | #0F766E / #4ADE80 | 「这个输入框，我能研究一下午。」 | 漏洞嗅探 / 逆向透视 / 零信任护甲 |
 | `frame` | `gamedev` | 造梦水獭 · Frame | a joyful otter | floating on its back holding a game controller | floating pixel blocks forming a mini level | #06B6D4 / #F472B6 | 「先稳住 60 帧。」 | 关卡编织 / 物理引擎 / 帧率守护 |
 | `alpha` | `quant_dev` | 闪电猎豹 · Alpha | a sleek cheetah cub in a tailored vest | mid-sprint pose with a confident grin | a tiny stopwatch and a golden abacus | #111827 / #FBBF24 | 「快一微秒，就是优势。」 | 低延迟疾行 / 因子嗅觉 / 风险平衡 |
 | `prism` | `ai_pm` | 瞭望狐獴 · Prism | an attentive meerkat standing tall | looking into the distance with one paw shading eyes | a crystal prism splitting light into icons of people | #38BDF8 / #FDE047 | 「用户真正想要的是……」 | 需求洞察 / 场景折射 / 跨界翻译 |
@@ -851,31 +853,33 @@ original character design, no text, no logo, no watermark
 
 | 路由 | 内容 |
 | --- | --- |
-| `/` | 首页：Ping 所长 + 一句话介绍 + 三种模式按钮 + 22 职业图鉴入口 + 免责声明 |
-| `/quest` | 答题页：顶部经验条与章节名；Ping 的旁白气泡；题目卡片；7 级量表为 7 个圆形按钮（两端最大、中间最小），点选后自动进入下一题；可返回上一题 |
-| `/result/[sessionId]` | 结果页：翻卡揭晓动画 → IP 立绘 + 职业名 + 赛道 + 基因码 + 契合度 → 6 维属性条 → 流式转职报告 → 下载海报、复制链接、重新测试 → 「Agent 思考过程」折叠区 |
-| `/classes` | 22 职业图鉴：按赛道分组的角色卡网格，点开看知识卡 |
+| `/` | 首页：一句话标题与说明 + 「开始测评」主按钮 + 快速版 / 深度版入口 + 22 个方向概览 + 免责声明 |
+| `/quest` | 答题页：顶部细进度条与当前部分名；部分开头一句引导语；题目居中；7 级量表为 7 个圆形按钮（两端略大），点选后自动进入下一题；可返回上一题 |
+| `/result/[sessionId]` | 结果页：职业名 + 代表形象 + 赛道 + 契合度 / 风格代码 / 置信度 → 6 维倾向条 → 流式方向报告 → 下载海报、复制链接、重新测评 → 「Agent 的决策记录」折叠区 |
+| `/classes` | 22 个方向一览：按赛道分组的卡片，点开看知识卡 |
 | `/about` | 方法说明（三层模型、追问机制、评测结果）、隐私说明、免责声明 |
 
 ### B11.2 视觉
 
-- 主题：「RPG 转职卡牌」——圆角卡片、柔和投影、奶油色底，与 3D 潮玩角色协调；标题可用开源像素字体或圆体点缀（接入前确认许可证）。
-- 赛道色：A 紫 `#7C3AED`、B 蓝 `#2563EB`、C 青 `#0D9488`、D 橙 `#EA580C`、E 红 `#DC2626`、F 靛 `#3730A3`。
-- 动效：章节过场（Ping 说一句过场白）、答题卡片滑入、结果翻卡；遵守 `prefers-reduced-motion`。
+- 风格：简约、克制、有高级感，参考苹果官网与系统界面：大量留白；浅灰 `#F5F5F7` 与白色的分区；正文黑 `#1D1D1F`、次要文字 `#6E6E73`；唯一的强调色为蓝 `#0071E3`（主按钮与链接）。
+- 字体：系统字体栈（`-apple-system`、SF Pro、PingFang SC、Noto Sans SC 等），标题字重 600、字距略收紧；不使用装饰性字体。
+- 按钮：胶囊形；主按钮蓝底白字，次按钮浅灰底黑字；高度不小于 44px；悬停与按下只做轻微的明暗变化。
+- 赛道色：只用于小圆点、细线等点缀，不大面积铺色。A 紫 `#7C3AED`、B 蓝 `#2563EB`、C 青 `#0D9488`、D 橙 `#EA580C`、E 红 `#DC2626`、F 靛 `#3730A3`。
+- 动效：克制，只保留题目切换的淡入和结果揭晓的一次过渡；遵守 `prefers-reduced-motion`。
 - 可访问性：所有按钮可键盘操作，对比度达到 WCAG AA，图片有 alt 文本。
 - 移动端优先：在 390×844 视口下无横向滚动，按钮触控区域 ≥ 44px。
 
 ### B11.3 交互细节
 
 - 量表按钮下方显示两端文字「完全不像我」「完全就是我」，中间不显示文字。
-- 宝箱题：9 个宝箱卡片，依次点选 3 个，显示 1、2、3 序号，可取消重选。
-- 追问题开头显示 Ping 的提示：「命运出现了岔路，再回答一个问题吧。」
+- 领域排序题：9 个领域卡片，依次点选 3 个，显示 1、2、3 序号，可取消重选。
+- 追问题开头显示一句说明：「你在两个方向之间非常接近，再回答一个问题帮助区分。」
 - 澄清题显示两句话并列，选「更像我的一句」。
 - 中途刷新页面可恢复进度（会话 ID 存在 URL 与 localStorage，读写包 try/catch）。
 
 ### B11.4 结果海报（1080×1920 PNG）
 
-自上而下：顶部「转职成功」横幅 → IP 立绘 → 职业名与赛道标签 → 口头禅 → 基因码 → 6 维属性条 → 3 个技能 → 一句个性化判词（离线模式取知识卡 `summary`）→ 底部二维码（指向仓库或在线 Demo）与项目名。服务端用 Satori（`@vercel/og`）渲染，中文字体随包内置。
+白底、留白充足：顶部产品名 → 代表形象 → 职业名与赛道 → 契合度、风格代码 → 6 维倾向条 → 一句个性化总结（离线模式取知识卡 `summary`）→ 底部二维码（指向仓库或在线 Demo）与产品名。中文字体随环境提供（无字体时记录警告）。
 
 ## B12. 技术栈、仓库结构与接口
 
@@ -887,7 +891,7 @@ original character design, no text, no logo, no watermark
 | 后端 | FastAPI + Pydantic v2 + SQLAlchemy | REST + SSE；SQLite 存会话 |
 | LLM 接入 | OpenAI 兼容 SDK | `LLM_BASE_URL` 切换 DeepSeek、通义千问、Kimi、GLM、OpenAI 等 |
 | 追踪 | Langfuse（可选，可自部署） | 记录 prompt 版本、耗时、tokens、费用；未配置时写本地 JSONL |
-| 命令行 | Typer + Rich | `careerquest play`、`--json` 模式供 Skill 与脚本调用 |
+| 命令行 | Typer + Rich | `careercompass play`、`--json` 模式供 Skill 与脚本调用 |
 | MCP | 官方 Python MCP SDK | stdio 与 Streamable HTTP 两种传输 |
 | 前端 | Next.js（App Router）+ TypeScript + Tailwind CSS + Framer Motion | 移动端优先 |
 | 海报 | Satori（`@vercel/og`） | 服务端渲染 PNG |
@@ -907,18 +911,18 @@ LLM_PRICE_OUTPUT_PER_M=1.20
 LANGFUSE_PUBLIC_KEY=
 LANGFUSE_SECRET_KEY=
 LANGFUSE_HOST=
-PUBLIC_REPO_URL=https://github.com/<你的用户名>/careerquest-agent
+PUBLIC_REPO_URL=https://github.com/<你的用户名>/careercompass-agent
 ```
 
 ### B12.3 仓库结构
 
 ```text
-careerquest-agent/
+careercompass-agent/
 ├── AGENTS.md                 # 本文件
 ├── PROGRESS.md
 ├── DECISIONS.md
 ├── config.yaml
-├── careerquest/
+├── careercompass/
 │   ├── kb/                   # schema、YAML 加载、validate 命令、受限表达式解析
 │   ├── scoring/              # traits.py interests.py feasibility.py engine.py adaptive.py consistency.py tiebreak.py
 │   ├── llm/                  # client.py structured.py budget.py usage.py prompt_loader.py fake.py
@@ -943,7 +947,7 @@ careerquest-agent/
 │   ├── run_eval.py
 │   └── reports/
 ├── scripts/                  # calibrate.py process_assets.py check_assets.py mcp_smoke.py gen_personas.py
-├── skills/careerquest/       # SKILL.md（Phase 9）
+├── skills/careercompass/       # SKILL.md（Phase 9）
 ├── tests/                    # scoring/ graph/ api/ kb/
 ├── docker-compose.yml
 ├── README.md
@@ -958,8 +962,8 @@ careerquest-agent/
 | `POST /api/sessions` | 创建会话，body `{mode}`；返回 `session_id` 与第一个事件 |
 | `POST /api/sessions/{id}/answers` | 提交答案 `{question_id, value}`；返回下一个事件：`question`、`clarify`、`transition` 或 `result` |
 | `POST /api/sessions/{id}/back` | 返回上一题 |
-| `GET /api/sessions/{id}/result` | 结果数据（职业、IP、基因码、契合度、维度分、trace） |
-| `GET /api/sessions/{id}/report` | SSE 流式转职报告 |
+| `GET /api/sessions/{id}/result` | 结果数据（职业、IP、风格代码、契合度、维度分、trace） |
+| `GET /api/sessions/{id}/report` | SSE 流式方向报告 |
 | `GET /api/sessions/{id}/poster.png` | 海报 |
 | `DELETE /api/sessions/{id}` | 删除该会话全部数据 |
 | `GET /api/classes` | 22 个职业与 IP 的公开信息 |
@@ -972,7 +976,7 @@ careerquest-agent/
 | --- | --- | --- |
 | `start_quest` | `mode` | `session_id`、第一题（含选项） |
 | `answer` | `session_id`、`question_id`、`value` | 下一个事件 |
-| `get_result` | `session_id` | 职业、IP、基因码、报告 Markdown |
+| `get_result` | `session_id` | 职业、IP、风格代码、报告 Markdown |
 | `list_classes` | 无 | 22 个职业简介 |
 
 工具描述中写明：宿主 Agent 应逐题原样展示题目与选项，不得替用户作答。
@@ -1009,12 +1013,12 @@ careerquest-agent/
 
 | 场景 | 估算 tokens | 高峰费用 | 非高峰费用 |
 | --- | --- | --- | --- |
-| 一次用户测评（深度模式：7 次旁白 + 2 次开放题解析 + 1 次报告） | 输入约 1.5 万，输出约 4,400 | 约 0.01 美元 | 约 0.005 美元 |
+| 一次用户测评（深度模式：7 次引导语 + 2 次开放题解析 + 1 次报告） | 输入约 1.5 万，输出约 4,400 | 约 0.01 美元 | 约 0.005 美元 |
 | 一次完整评测（330 份人格 × 两轮作答 + 报告 + 忠实度评审） | 输入约 1,000 万，输出约 140 万 | 约 4.7 美元 | 约 2.4 美元 |
 | CI 离线评测 | 0 | 0 | 0 |
 
 **控制手段（必须实现）：**
-- 旁白按章节批量生成，而不是每题一次。
+- 引导语按部分批量生成，而不是每题一次。
 - 每次调用设置 `max_tokens`；系统提示词放在消息最前面，便于命中缓存。
 - `budget.per_session_usd` 与 `budget.daily_usd` 超限时自动降级为离线模式，并在日志中记录。
 - 线上 Demo 按 IP 限流；评测脚本支持 `--max-usd`，超过即停止并保存已完成部分。
@@ -1029,7 +1033,7 @@ careerquest-agent/
 3. 为什么它不只是一个问卷：B1 的对比表。
 4. 架构：B8 的 Mermaid 图与一段数据流说明。
 5. 评测结果：最新一次评测报告的指标表与混淆矩阵（只放真实数值）。
-6. 快速开始：`uv sync` → `careerquest play --offline` → `docker compose up`。
+6. 快速开始：`uv sync` → `careercompass play --offline` → `docker compose up`。
 7. 在 Agent 中使用：MCP 配置示例；Skill 用法（Phase 9）。
 8. 成本说明：B14 的表格。
 9. Roadmap、贡献指南（欢迎提交职业卡与题目）、许可证（代码 MIT，美术资产单独声明）、免责声明。

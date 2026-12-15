@@ -93,7 +93,7 @@ test("standard quest on a phone: no overflow, refresh keeps progress, result, po
     page.waitForEvent("download"),
     page.getByRole("link", { name: "下载结果海报" }).click(),
   ]);
-  expect(download.suggestedFilename()).toMatch(/^careerquest-.+\.png$/);
+  expect(download.suggestedFilename()).toMatch(/^careercompass-.+\.png$/);
 });
 
 test("an unfinished quest is offered for resumption instead of being replaced", async ({ page }) => {

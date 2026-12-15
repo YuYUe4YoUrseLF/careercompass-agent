@@ -27,9 +27,9 @@ sys.path.insert(0, str(ROOT))
 
 from dotenv import load_dotenv  # noqa: E402
 
-from careerquest.evaluation import llm_eval, offline  # noqa: E402
-from careerquest.kb.loader import default_kb  # noqa: E402
-from careerquest.llm.client import client_for  # noqa: E402
+from careercompass.evaluation import llm_eval, offline  # noqa: E402
+from careercompass.kb.loader import default_kb  # noqa: E402
+from careercompass.llm.client import client_for  # noqa: E402
 
 REPORTS = ROOT / "evals" / "reports"
 MAX_FAILURE_SHARE = 0.10  # a metric with more failed cases than this is reported as invalid
@@ -259,7 +259,9 @@ def main() -> int:
     else:
         # the product's own daily budget must not decide whether reports are generated during evaluation;
         # the evaluation has its own cap (--max-usd)
-        os.environ["CAREERQUEST_BUDGET_FILE"] = str(Path(tempfile.mkdtemp(prefix="cq-eval-")) / "budget.json")
+        os.environ["CAREERCOMPASS_BUDGET_FILE"] = str(
+            Path(tempfile.mkdtemp(prefix="cq-eval-")) / "budget.json"
+        )
         spend = llm_eval.Spend(a.max_usd)
         rows: dict[str, str] = {}
         stopped: str | None = None

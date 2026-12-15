@@ -8,14 +8,14 @@ import random
 import pytest
 from typer.testing import CliRunner
 
-from careerquest.cli import app
-from careerquest.graph.build import AnswerError
-from careerquest.graph.session import Runtime, event, go_back, new_session, submit
-from careerquest.kb.loader import default_kb
-from careerquest.llm.client import LLMError
-from careerquest.llm.fake import FakeLLM
-from careerquest.render.report import DISCLAIMER
-from careerquest.scoring.simulate import random_policy, run_session
+from careercompass.cli import app
+from careercompass.graph.build import AnswerError
+from careercompass.graph.session import Runtime, event, go_back, new_session, submit
+from careercompass.kb.loader import default_kb
+from careercompass.llm.client import LLMError
+from careercompass.llm.fake import FakeLLM
+from careercompass.render.report import DISCLAIMER
+from careercompass.scoring.simulate import random_policy, run_session
 
 KB = default_kb()
 
@@ -34,7 +34,7 @@ def play_through(
 
 def narrator_ok(task, system, user):
     ids = [line.split("：")[0].strip("- ").strip() for line in user.splitlines() if line.startswith("- ")]
-    flavors = {i: "Ping 眯起眼睛看着你。" for i in ids}
+    flavors = {i: "这一题关于你平时的做法。" for i in ids}
     if ids:
         flavors[ids[0]] = (
             "这一句故意写得非常非常非常非常非常非常非常非常非常非常非常非常长超过四十个字的旁白文本"
@@ -56,7 +56,7 @@ def parser_ok(task, system, user):
 
 
 def report_ok(task, system, user):
-    return "## 转职宣言\n欢迎你！\n## 为什么是你\n- 理由"
+    return "## 你的方向\n欢迎你！\n## 为什么适合你\n- 理由"
 
 
 def fake(**over):
@@ -167,11 +167,11 @@ def test_llm_session_narration_parser_report():
     assert tasks.count("narrator") == 7 and tasks.count("open_parser") == 2 and tasks.count("report") == 1
     # rejected flavors (too long / leaking a role name) fall back to the bank flavor
     assert s.narration.get("c1") is None and s.narration.get("c2") is None
-    assert s.narration["c3"] == "Ping 眯起眼睛看着你。"
+    assert s.narration["c3"] == "这一题关于你平时的做法。"
     # only quotes that really appear in the answer are kept
     quotes = {e.quote for e in s.evidence}
     assert "这句话不在原文里" not in quotes and "把一个想法做成大家都在用的小工具" in quotes
-    assert s.report_md.startswith("## 转职宣言") and DISCLAIMER in s.report_md
+    assert s.report_md.startswith("## 你的方向") and DISCLAIMER in s.report_md
     assert s.usage.calls == 10 and s.usage.cost_usd == pytest.approx(0.001)
 
 
@@ -202,7 +202,7 @@ def test_llm_failures_fall_back_to_offline():
     boom = lambda *a: LLMError("provider down")  # noqa: E731
     rt = Runtime(kb=KB, llm=fake(narrator=boom, open_parser=boom, report=boom), compose_report=True)
     s = play_through(new_session("deep", rt), rt, seed=2)
-    assert s.done and s.report_md and "## 转职宣言" in s.report_md and DISCLAIMER in s.report_md
+    assert s.done and s.report_md and "## 你的方向" in s.report_md and DISCLAIMER in s.report_md
     assert s.narration == {}
 
 
@@ -216,7 +216,7 @@ def test_session_budget_switches_to_offline(monkeypatch):
 
 
 def test_daily_budget(monkeypatch, tmp_path):
-    from careerquest.llm import budget
+    from careercompass.llm import budget
 
     budget.add_daily(10.0)
     llm = fake()
@@ -229,7 +229,7 @@ def test_daily_budget(monkeypatch, tmp_path):
 def test_cli_auto_answer_offline():
     r = CliRunner().invoke(app, ["play", "--offline", "--auto-answer", "3"])
     assert r.exit_code == 0, r.output
-    assert "转职成功" in r.output and "结果仅供参考" in r.output
+    assert "你的方向" in r.output and "结果仅供参考" in r.output
 
 
 def test_cli_json_protocol():
@@ -253,7 +253,7 @@ def test_cli_classes_and_validate():
 
 def test_cli_step_commands(tmp_path, monkeypatch):
     """Stateless start/answer/back/result commands used by the Agent Skill."""
-    monkeypatch.setenv("CAREERQUEST_DB", str(tmp_path / "steps.sqlite3"))
+    monkeypatch.setenv("CAREERCOMPASS_DB", str(tmp_path / "steps.sqlite3"))
     runner = CliRunner()
     ev = json.loads(runner.invoke(app, ["start", "--mode", "quick", "--offline"]).output)
     sid = ev["session_id"]
@@ -266,7 +266,7 @@ def test_cli_step_commands(tmp_path, monkeypatch):
             break
         q = ev["payload"]["question"] if ev["type"] == "transition" else ev["payload"]
         val = pol(KB.questions.get(q["id"]), q["id"], answers)
-        from careerquest.scoring.types import Answer
+        from careercompass.scoring.types import Answer
 
         answers.append(Answer(question_id=q["id"], value=val))
         r = runner.invoke(

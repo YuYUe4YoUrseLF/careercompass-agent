@@ -16,8 +16,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from careerquest.kb.loader import default_kb  # noqa: E402
-from careerquest.scoring.simulate import eligible_roles, random_policy, run_session  # noqa: E402
+from careercompass.kb.loader import default_kb  # noqa: E402
+from careercompass.scoring.simulate import eligible_roles, random_policy, run_session  # noqa: E402
 
 LO, HI = 1.5, 10.0  # B7.8, used for both standard and quick mode
 

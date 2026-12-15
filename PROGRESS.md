@@ -21,7 +21,7 @@
 - 在有 Docker 的机器上运行 `docker compose up --build` 并访问 http://localhost:3000
 - 推送到 GitHub 后确认 CI 全绿；把 README 徽章中的 `<your-name>` 换成你的用户名，并设置 `PUBLIC_REPO_URL`
 - 录制演示 GIF（docs/RECORDING.md）
-- 配置 `.env` 中的 `LLM_API_KEY` 后，运行 `careerquest play --auto-answer 1` 验证真实模型的旁白、开放题解析与报告（本环境无 Key，只用假模型验证过）
+- 配置 `.env` 中的 `LLM_API_KEY` 后，运行 `careercompass play --auto-answer 1` 验证真实模型的旁白、开放题解析与报告（本环境无 Key，只用假模型验证过）
 - 审核 `data/questions/pool.yaml` 中 `author: agent` 的题目，以及 s1–s3、o1–o2 的 flavor
 - 为 `data/roles/*.yaml` 补充 `knowledge.sources`（真实 JD 或官方公告链接）
 - 按 `assets/ip/PROMPTS.md` 生成 23 个 IP 形象

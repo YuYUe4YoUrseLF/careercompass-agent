@@ -128,7 +128,7 @@ export const api = {
   artUrl: (path: string | null) => (path ? `${API_BASE}${path}` : null),
 };
 
-const KEY = "careerquest.session";
+const KEY = "careercompass.session";
 
 export const savedSession = {
   get(): string | null {

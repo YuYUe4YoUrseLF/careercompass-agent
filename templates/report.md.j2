@@ -1,28 +1,28 @@
-## 转职宣言
+## 你的方向
 
-我是{{ ip.name }}。「{{ ip.catchphrase }}」欢迎你转职为 **{{ role.name }}**！你的职业基因码是 **{{ gene_code }}**。
+你的测评结果是 **{{ role.name }}**，风格代码 **{{ gene_code }}**。这个方向的代表形象是{{ ip.name }}：「{{ ip.catchphrase }}」
 
 {{ role.knowledge.summary }}
 
-## 为什么是你
+## 为什么适合你
 
 {% for e in evidence %}
 - {{ e }}。
 {% endfor %}
 
-## 你的技能树
+## 需要的核心能力
 
 {% for name, ability in skills %}
 - **{{ name }}**：{{ ability }}
 {% endfor %}
 
-## 前方的挑战
+## 可能的挑战
 
 {% for w in weak %}
 - {{ w }}。
 {% endfor %}
 
-## 30 天新手任务
+## 30 天行动计划
 
 {% for q in quests %}
 {{ loop.index }}. {{ q }}

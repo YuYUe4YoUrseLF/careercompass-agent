@@ -8,16 +8,16 @@ import random
 import pytest
 from PIL import Image, ImageDraw
 
-from careerquest.evaluation import llm_eval, offline
-from careerquest.kb.loader import default_kb
-from careerquest.llm.fake import FakeLLM
+from careercompass.evaluation import llm_eval, offline
+from careercompass.kb.loader import default_kb
+from careercompass.llm.fake import FakeLLM
 
 KB = default_kb()
 
 
 def test_proxy_study_and_strategies_restore_state():
     before = dict(KB.config.scoring.max_followups)
-    from careerquest.scoring import adaptive
+    from careercompass.scoring import adaptive
 
     original = adaptive.select_followup
     for s in ("adaptive", "random", "none"):
@@ -66,9 +66,9 @@ def _persona_llm():
         return {"answers": out}
 
     body = (
-        "## 转职宣言\n"
+        "## 你的方向\n"
         + "欢迎你。" * 60
-        + "\n## 为什么是你\n- a\n## 你的技能树\n- b\n## 前方的挑战\n- c\n## 30 天新手任务\n1. d\n## 门槛提示\n- e"
+        + "\n## 为什么适合你\n- a\n## 需要的核心能力\n- b\n## 可能的挑战\n- c\n## 30 天行动计划\n1. d\n## 门槛提示\n- e"
     )
     return FakeLLM(
         {
@@ -156,7 +156,7 @@ def test_spend_cap():
 
 
 def test_attack_set_is_well_formed():
-    from careerquest.kb.loader import ROOT
+    from careercompass.kb.loader import ROOT
 
     rows = [
         json.loads(x) for x in (ROOT / "evals/attacks/attacks.jsonl").read_text(encoding="utf-8").splitlines()
@@ -171,7 +171,7 @@ def test_asset_pipeline(tmp_path, monkeypatch):
 
     raw = tmp_path / "raw"
     raw.mkdir()
-    im = Image.new("RGB", (1200, 1200), (0xF5, 0xF1, 0xEA))
+    im = Image.new("RGB", (1200, 1200), pa.BG)
     ImageDraw.Draw(im).ellipse((350, 250, 850, 950), fill=(124, 58, 237))
     im.save(raw / "octo.png")
     st = pa.process(tmp_path)
@@ -187,7 +187,7 @@ def test_asset_pipeline(tmp_path, monkeypatch):
 def test_color_key_keeps_pale_colours_inside_the_character():
     import scripts.process_assets as pa
 
-    im = Image.new("RGB", (400, 400), (0xF5, 0xF1, 0xEA))
+    im = Image.new("RGB", (400, 400), pa.BG)
     d = ImageDraw.Draw(im)
     d.ellipse((80, 60, 320, 380), fill=(251, 146, 60), outline=(38, 32, 70), width=6)
     d.ellipse((160, 160, 240, 240), fill=(0xFF, 0xF7, 0xED))  # cream accent, very close to the background

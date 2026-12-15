@@ -18,9 +18,9 @@ from mcp.client.stdio import stdio_client
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from careerquest.kb.loader import default_kb  # noqa: E402
-from careerquest.scoring.simulate import random_policy  # noqa: E402
-from careerquest.scoring.types import Answer  # noqa: E402
+from careercompass.kb.loader import default_kb  # noqa: E402
+from careercompass.scoring.simulate import random_policy  # noqa: E402
+from careercompass.scoring.types import Answer  # noqa: E402
 
 
 def _is_error(result) -> bool:
@@ -40,9 +40,9 @@ def _payload(result) -> dict:
 async def run(mode: str, seed: int) -> dict:
     kb = default_kb()
     policy = random_policy(random.Random(seed))
-    env = {**os.environ, "LLM_API_KEY": "", "CAREERQUEST_TRACE": "0"}
+    env = {**os.environ, "LLM_API_KEY": "", "CAREERCOMPASS_TRACE": "0"}
     params = StdioServerParameters(
-        command=sys.executable, args=["-m", "careerquest.mcp_server"], cwd=str(ROOT), env=env
+        command=sys.executable, args=["-m", "careercompass.mcp_server"], cwd=str(ROOT), env=env
     )
     async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
         await session.initialize()

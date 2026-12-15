@@ -1,9 +1,9 @@
-# CareerQuest API (FastAPI + scoring engine + poster rendering)
+# CareerCompass API (FastAPI + scoring engine + poster rendering)
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    CAREERQUEST_DB=/app/data/runtime/careerquest.sqlite3
+    CAREERCOMPASS_DB=/app/data/runtime/careercompass.sqlite3
 
 # fonts-noto-cjk: Chinese text on the result poster
 RUN apt-get update \
@@ -12,7 +12,7 @@ RUN apt-get update \
 
 WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
-COPY careerquest ./careerquest
+COPY careercompass ./careercompass
 COPY apps/__init__.py ./apps/__init__.py
 COPY apps/api ./apps/api
 # install exactly the versions pinned in uv.lock, then the project itself

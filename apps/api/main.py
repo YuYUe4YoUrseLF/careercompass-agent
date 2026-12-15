@@ -18,8 +18,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, StrictInt, StrictStr
 from sse_starlette.sse import EventSourceResponse
 
-from careerquest import __version__, store
-from careerquest.graph.session import (
+from careercompass import __version__, store
+from careercompass.graph.session import (
     REPORT_RESET,
     AnswerError,
     Runtime,
@@ -31,14 +31,14 @@ from careerquest.graph.session import (
     result_payload,
     submit,
 )
-from careerquest.graph.state import Mode
-from careerquest.kb.loader import default_kb
-from careerquest.kb.schema import TRACKS
-from careerquest.llm.client import client_for
-from careerquest.render.poster import font_path, poster_repo_url, render_poster
+from careercompass.graph.state import Mode
+from careercompass.kb.loader import default_kb
+from careercompass.kb.schema import TRACKS
+from careercompass.llm.client import client_for
+from careercompass.render.poster import font_path, poster_repo_url, render_poster
 
 load_dotenv()
-log = logging.getLogger("careerquest.api")
+log = logging.getLogger("careercompass.api")
 ROOT = Path(__file__).resolve().parents[2]
 KB = default_kb()
 MAX_BODY_BYTES = 16 * 1024
@@ -49,7 +49,7 @@ def _runtime() -> Runtime:
 
 
 RT = _runtime()
-app = FastAPI(title="CareerQuest API", version=__version__)
+app = FastAPI(title="CareerCompass API", version=__version__)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -63,7 +63,7 @@ app.mount("/assets", StaticFiles(directory=ROOT / "assets", check_dir=False), na
 
 if font_path() is None:
     log.warning(
-        "No CJK font found: poster text will not render. Install fonts-noto-cjk or set CAREERQUEST_FONT."
+        "No CJK font found: poster text will not render. Install fonts-noto-cjk or set CAREERCOMPASS_FONT."
     )
 if poster_repo_url() is None:
     log.warning("PUBLIC_REPO_URL is not set: posters will be generated without a QR code.")
@@ -84,8 +84,8 @@ _HITS_LOCK = threading.Lock()
 
 def _rate_limit(request: Request) -> None:
     """Per client IP, counts session creations only (B14). In-memory, so per process."""
-    # CAREERQUEST_RATE_LIMIT overrides config.yaml (e.g. for end-to-end tests that start many sessions)
-    limit = int(os.getenv("CAREERQUEST_RATE_LIMIT") or KB.config.budget.rate_limit_per_ip_per_hour)
+    # CAREERCOMPASS_RATE_LIMIT overrides config.yaml (e.g. for end-to-end tests that start many sessions)
+    limit = int(os.getenv("CAREERCOMPASS_RATE_LIMIT") or KB.config.budget.rate_limit_per_ip_per_hour)
     ip = request.client.host if request.client else "unknown"
     now = time.time()
     with _HITS_LOCK:
@@ -247,7 +247,7 @@ def poster(session_id: str, download: bool = False) -> Response:
         media_type="image/png",
         headers={
             "Content-Disposition": f"{'attachment' if download else 'inline'}; "
-            f'filename="careerquest-{s.result_role}.png"'
+            f'filename="careercompass-{s.result_role}.png"'
         },
     )
 

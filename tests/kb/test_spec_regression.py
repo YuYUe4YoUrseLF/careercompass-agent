@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from careerquest.kb.expr import evaluate
-from careerquest.kb.loader import ROOT, default_kb
+from careercompass.kb.expr import evaluate
+from careercompass.kb.loader import ROOT, default_kb
 
 SPEC = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
 DECISIONS = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")

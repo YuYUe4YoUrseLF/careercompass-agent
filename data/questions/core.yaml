@@ -1,8 +1,8 @@
 - id: c1
   chapter: prologue
   type: condition
-  flavor: 转职所登记处的羽毛笔自己动了起来。
-  statement: 你现在的冒险阶段是？
+  flavor: ''
+  statement: 你现在的学业阶段是？
   condition_id: C1
   options:
   - value: ug_low
@@ -22,7 +22,7 @@
 - id: c2
   chapter: prologue
   type: condition
-  flavor: 登记员推了推眼镜。
+  flavor: ''
   statement: 你的研究经历是？
   condition_id: C2
   options:
@@ -40,7 +40,7 @@
 - id: c3
   chapter: prologue
   type: condition
-  flavor: 「打过哪些副本？」
+  flavor: ''
   statement: 你的工程或实习经历是？
   condition_id: C3
   options:
@@ -58,7 +58,7 @@
 - id: c4
   chapter: prologue
   type: condition
-  flavor: 一块刻满公式的石板亮了起来。
+  flavor: ''
   statement: 你对自己数学与算法基础的评价是？
   condition_id: C4
   options:
@@ -76,7 +76,7 @@
 - id: c5
   chapter: prologue
   type: condition
-  flavor: 告示栏上贴着「科举之路」的招募令。
+  flavor: ''
   statement: 你对考公或选调的态度是？
   condition_id: C5
   options:
@@ -94,7 +94,7 @@
 - id: c6
   chapter: prologue
   type: condition
-  flavor: 远处的学院塔楼敲响了钟。
+  flavor: ''
   statement: 你对读博的态度是？
   condition_id: C6
   options:
@@ -114,7 +114,7 @@
 - id: c7
   chapter: prologue
   type: condition
-  flavor: 地图上有好几座城池在发光。
+  flavor: ''
   statement: 你更想在哪里扎根？
   condition_id: C7
   options:
@@ -132,7 +132,7 @@
 - id: c8
   chapter: prologue
   type: condition
-  flavor: 「冒险的节奏，你能接受多快？」
+  flavor: ''
   statement: 你对工作强度的接受度是？
   condition_id: C8
   options:
@@ -153,8 +153,8 @@
 - id: g1
   chapter: guild
   type: likert7
-  flavor: 公会贴出一张悬赏：报酬翻三倍，但一半的队伍没能完成。
-  statement: 我会认真考虑接下这类高风险高回报的任务。
+  flavor: ''
+  statement: 一个机会回报很高、失败的可能也很大，我会认真考虑接受它。
   loadings:
     D1: 1.0
   reverse: false
@@ -169,7 +169,7 @@
 - id: g2
   chapter: guild
   type: likert7
-  flavor: 老冒险者说：稳稳当当升级，也是一种本事。
+  flavor: ''
   statement: 我更想要一份五年后大概能看清样子的生活。
   loadings:
     D1: 1.0
@@ -187,8 +187,8 @@
 - id: g3
   chapter: guild
   type: likert7
-  flavor: 边境新城正在招人，一切从零开始。
-  statement: 比起成熟的大公会，我更愿意加入刚起步、变化很快的小队。
+  flavor: ''
+  statement: 比起成熟的大公司，我更愿意加入刚起步、变化很快的小团队。
   loadings:
     D1: 0.8
     D6: 0.3
@@ -202,7 +202,7 @@
 - id: g4
   chapter: guild
   type: likert7
-  flavor: 委托书上只写了一句话：「帮我们解决这个问题。」
+  flavor: ''
   statement: 任务说明很模糊时，我反而觉得有发挥空间。
   loadings:
     D6: 1.0
@@ -217,7 +217,7 @@
 - id: g5
   chapter: guild
   type: likert7
-  flavor: 公会大厅里挂着厚厚一本流程手册。
+  flavor: ''
   statement: 有明确流程和审批的工作，让我做起来更安心。
   loadings:
     D6: 1.0
@@ -232,7 +232,7 @@
 - id: g6
   chapter: guild
   type: likert7
-  flavor: 铁匠铺每个月都推出新装备。
+  flavor: ''
   statement: 每隔几个月就要学一套新工具，我觉得很带劲。
   loadings:
     D6: 0.8
@@ -247,7 +247,7 @@
 - id: l1
   chapter: library
   type: likert7
-  flavor: 一卷魔法书突然变得更强了，没人知道为什么。
+  flavor: ''
   statement: 一个方法突然有效了，我更想先弄懂为什么，而不是马上用起来。
   loadings:
     D2: 1.0
@@ -262,7 +262,7 @@
 - id: l2
   chapter: library
   type: likert7
-  flavor: 村民排队等着用你昨晚打造的工具。
+  flavor: ''
   statement: 写出别人第二天就能用上的东西，比发表一篇论文更让我兴奋。
   loadings:
     D2: 1.0
@@ -277,7 +277,7 @@
 - id: l3
   chapter: library
   type: likert7
-  flavor: 藏经阁深处有个问题，已经困住学者们很多年。
+  flavor: ''
   statement: 我能接受花一两年研究一个问题，即使很久看不到成果。
   loadings:
     D2: 1.0
@@ -292,7 +292,7 @@
 - id: l4
   chapter: library
   type: likert7
-  flavor: 大师说：一门功夫练到极致，就能开宗立派。
+  flavor: ''
   statement: 我宁愿成为某个领域最懂的人，也不想什么都会一点。
   loadings:
     D5: 1.0
@@ -307,7 +307,7 @@
 - id: l5
   chapter: library
   type: likert7
-  flavor: 你的背包里装着好几种不同流派的秘籍。
+  flavor: ''
   statement: 我喜欢把不同领域的东西串起来，做出一个完整的作品。
   loadings:
     D5: 1.0
@@ -322,7 +322,7 @@
 - id: l6
   chapter: library
   type: likert7
-  flavor: 从锻造、附魔到售卖，你都想自己来。
+  flavor: ''
   statement: 一个项目从设计到上线都由我一个人搞定，这种感觉很爽。
   loadings:
     D5: 0.8
@@ -338,7 +338,7 @@
 - id: t1
   chapter: tavern
   type: likert7
-  flavor: 酒馆里的议事会开了整整一下午。
+  flavor: ''
   statement: 连续开一下午会，我结束时反而更有精神。
   loadings:
     D3: 1.0
@@ -353,7 +353,7 @@
 - id: t2
   chapter: tavern
   type: likert7
-  flavor: 角落的桌子安静又舒服。
+  flavor: ''
   statement: 一个人专注写一整天代码，是我理想中的工作日。
   loadings:
     D3: 1.0
@@ -369,7 +369,7 @@
 - id: t3
   chapter: tavern
   type: likert7
-  flavor: 你需要说服领主采纳你的作战方案。
+  flavor: ''
   statement: 说服别人接受我的方案，比自己把它实现出来更有成就感。
   loadings:
     D3: 1.0
@@ -384,7 +384,7 @@
 - id: f1
   chapter: forge
   type: likert7
-  flavor: 你把锻炉的出钢时间缩短了四分之三。
+  flavor: ''
   statement: 把一段程序的延迟从 20ms 降到 5ms，会让我开心一整天。
   loadings:
     D4: 1.0
@@ -399,7 +399,7 @@
 - id: f2
   chapter: forge
   type: likert7
-  flavor: 新来的冒险者在店门口犹豫了很久。
+  flavor: ''
   statement: 我很在意一个按钮放在哪里、用户第一眼能不能看懂。
   loadings:
     D4: 1.0
@@ -414,7 +414,7 @@
 - id: f3
   chapter: forge
   type: likert7
-  flavor: 你拆开了一台会自己走路的机关人偶。
+  flavor: ''
   statement: 我好奇按下一个键后，数据在硬件和系统里经历了什么。
   loadings:
     D4: 1.0
@@ -429,35 +429,35 @@
 - id: f4
   chapter: forge
   type: rank
-  flavor: 藏宝阁里摆着九个宝箱，但你只能打开三个。
-  statement: 按你最想打开的顺序，选出三个宝箱。
+  flavor: ''
+  statement: 按兴趣从高到低，选出你最想深入的三个领域。
   core: true
   options:
   - value: ai
-    label: 会思考的水晶
+    label: 人工智能与大模型
   - value: systems
-    label: 齿轮心脏
+    label: 系统与基础设施
   - value: product_web
-    label: 彩绘画布
+    label: 产品、交互与前端
   - value: data
-    label: 数据矿石
+    label: 数据与分析
   - value: security
-    label: 加密之锁
+    label: 网络安全
   - value: game
-    label: 游戏卡带
+    label: 游戏
   - value: finance
-    label: 金色算盘
+    label: 金融科技
   - value: public
-    label: 官府印章
+    label: 公共服务与政务
   - value: research
-    label: 古老卷轴
+    label: 学术研究
   author: spec
   modes: *id001
 - id: s1
   chapter: fate
   type: scenario
-  flavor: 命运之门前，一位委托人匆匆走来。
-  statement: 酒馆来了位委托人，你的第一反应是？
+  flavor: ''
+  statement: 有人带着一个模糊的需求来找你，你的第一反应是？
   options:
   - value: A
     label: 先问清他到底想解决什么问题
@@ -491,8 +491,8 @@
 - id: s2
   chapter: fate
   type: scenario
-  flavor: 命运女神递给你一张假期券。
-  statement: 你获得一年自由的修炼假期，你会？
+  flavor: ''
+  statement: 如果有一年完全自由的时间，你会？
   options:
   - value: A
     label: 跟一位导师做前沿课题
@@ -529,7 +529,7 @@
 - id: s3
   chapter: fate
   type: scenario
-  flavor: 回想你和伙伴们一起闯过的副本。
+  flavor: ''
   statement: 团队项目里，你最常扮演的角色是？
   options:
   - value: A
@@ -564,7 +564,7 @@
 - id: o1
   chapter: trial
   type: open
-  flavor: Ping 所长递给你一本空白的冒险日志。
+  flavor: ''
   statement: 讲一件你做过的、最有成就感的事：你做了什么？最享受的是哪一步？
   core: true
   modes:
@@ -573,7 +573,7 @@
 - id: o2
   chapter: trial
   type: open
-  flavor: 水晶球里浮现出五年后的画面。
+  flavor: ''
   statement: 想象五年后一个普通的周二下午：你在哪里、在做什么、和谁一起？
   core: true
   modes:

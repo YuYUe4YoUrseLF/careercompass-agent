@@ -1,9 +1,9 @@
 import pytest
 
-from careerquest.kb.expr import ExprError, compile_expr, evaluate
-from careerquest.kb.loader import default_kb
-from careerquest.kb.schema import DIMENSIONS, INTERESTS, Question
-from careerquest.kb.validate import validate
+from careercompass.kb.expr import ExprError, compile_expr, evaluate
+from careercompass.kb.loader import default_kb
+from careercompass.kb.schema import DIMENSIONS, INTERESTS, Question
+from careercompass.kb.validate import validate
 
 
 @pytest.fixture(scope="module")
@@ -75,7 +75,7 @@ def test_open_questions_deep_only(kb):
 
 def test_ip_image_prompt(kb):
     p = kb.ips["octo"].image_prompt()
-    assert "purple octopus" in p and "#F5F1EA" in p and "no text" in p
+    assert "purple octopus" in p and "#F5F5F7" in p and "no text" in p
 
 
 @pytest.mark.parametrize(

@@ -15,9 +15,9 @@ import yaml
 
 REPO = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
 sys.path.insert(0, str(REPO))
-from careerquest.kb.loader import load_kb  # noqa: E402
-from careerquest.kb.validate import MIN_PAIR_POWER, REQUIRED_PAIRS  # noqa: E402
-from careerquest.scoring.adaptive import _pair_power  # noqa: E402
+from careercompass.kb.loader import load_kb  # noqa: E402
+from careercompass.kb.validate import MIN_PAIR_POWER, REQUIRED_PAIRS  # noqa: E402
+from careercompass.scoring.adaptive import _pair_power  # noqa: E402
 
 TOP_PER_PAIR = 3
 kb = load_kb()

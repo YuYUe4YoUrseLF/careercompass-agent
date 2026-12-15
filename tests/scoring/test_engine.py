@@ -8,17 +8,17 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from careerquest.kb.loader import default_kb
-from careerquest.kb.schema import DIMENSIONS, INTERESTS
-from careerquest.scoring.adaptive import select_followup
-from careerquest.scoring.consistency import find_contradictions, single_response_style
-from careerquest.scoring.engine import confidence_label, evidence_deltas, fit_percent, score
-from careerquest.scoring.fit import interest_fit, trait_fit, weighted_cosine
-from careerquest.scoring.planner import core_sequence, decide
-from careerquest.scoring.simulate import random_policy, run_session
-from careerquest.scoring.tiebreak import resolve
-from careerquest.scoring.traits import gene_code, trait_scores
-from careerquest.scoring.types import Answer, Evidence, clarify_id
+from careercompass.kb.loader import default_kb
+from careercompass.kb.schema import DIMENSIONS, INTERESTS
+from careercompass.scoring.adaptive import select_followup
+from careercompass.scoring.consistency import find_contradictions, single_response_style
+from careercompass.scoring.engine import confidence_label, evidence_deltas, fit_percent, score
+from careercompass.scoring.fit import interest_fit, trait_fit, weighted_cosine
+from careercompass.scoring.planner import core_sequence, decide
+from careercompass.scoring.simulate import random_policy, run_session
+from careercompass.scoring.tiebreak import resolve
+from careercompass.scoring.traits import gene_code, trait_scores
+from careercompass.scoring.types import Answer, Evidence, clarify_id
 
 KB = default_kb()
 SETTINGS = settings(max_examples=60, deadline=None, suppress_health_check=[HealthCheck.too_slow])

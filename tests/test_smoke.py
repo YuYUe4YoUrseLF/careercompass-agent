@@ -1,5 +1,5 @@
-import careerquest
+import careercompass
 
 
 def test_package_imports() -> None:
-    assert careerquest is not None
+    assert careercompass is not None

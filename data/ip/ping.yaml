@@ -1,14 +1,14 @@
 id: ping
 role: null
-name: 转职所所长 · 橘猫 Ping
-subject: a chubby orange tabby cat wearing a tiny guild master robe
+name: 向导 · 橘猫 Ping
+subject: a friendly orange tabby cat wearing a small canvas messenger bag
 pose: waving one paw warmly
-prop: a glowing scroll with a small radar ping icon
+prop: a small brass compass
 main_color: '#FB923C'
 accent_color: '#FFF7ED'
-catchphrase: 转职季到了，准备好了吗？
+catchphrase: 慢慢来，方向会越来越清楚。
 skills: []
-persona: 温暖俏皮的老猫所长，见过无数冒险者转职，说话爱用 RPG 术语，从不评判任何选择。
+persona: 温和耐心的向导，熟悉计算机行业的各个方向，说话简洁，从不评判任何选择。
 track_color: '#FB923C'
 glyph: 猫
 abilities: []

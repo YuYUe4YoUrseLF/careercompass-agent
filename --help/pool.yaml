@@ -1,0 +1,735 @@
+- id: p_d1_01
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我愿意加入一条前景不明、但可能开辟新方向的路线。
+  loadings:
+    D1: 1.0
+  reverse: false
+  discriminates: []
+  core: false
+  modes: &id001
+  - quick
+  - standard
+  - deep
+  author: agent
+- id: p_d1_02
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 稳定的收入和可预期的晋升，对我来说比快速成长更重要。
+  loadings:
+    D1: 1.0
+  reverse: true
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d1_03
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我愿意为了一个有前景的机会，去一座陌生的城市重新开始。
+  loadings:
+    D1: 1.0
+  reverse: false
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d1_04
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我更希望先找到安稳的落脚点，再考虑其他可能。
+  loadings:
+    D1: 1.0
+  reverse: true
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d1_05
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 收入波动大但上限高的工作，比收入稳定、可预期的工作更吸引我。
+  loadings:
+    D1: 1.0
+  reverse: false
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d1_06
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我更愿意在一个历史悠久、体系成熟的单位里长期发展。
+  loadings:
+    D1: 1.0
+  reverse: true
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d2_01
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 读到一篇有意思的论文时，我会忍不住去推导它的公式。
+  loadings:
+    D2: 1.0
+  reverse: true
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d2_02
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我更关心一个方案能不能用，而不是它是否新颖。
+  loadings:
+    D2: 1.0
+  reverse: false
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d2_03
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 做实验时，我会追着一个反常现象一直查下去。
+  loadings:
+    D2: 1.0
+  reverse: true
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d2_04
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 比起提出新方法，我更喜欢把现有方法用好、用稳。
+  loadings:
+    D2: 1.0
+  reverse: false
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d2_05
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 发表论文、在学术圈得到认可，对我很有吸引力。
+  loadings:
+    D2: 1.0
+  reverse: true
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d2_06
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我更喜欢能在几天内看到结果的工作节奏。
+  loadings:
+    D2: 1.0
+  reverse: false
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d3_01
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我喜欢向别人讲解技术，并看着对方听懂。
+  loadings:
+    D3: 1.0
+  reverse: false
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d3_02
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 比起和客户沟通需求，我更愿意专心解决技术难题。
+  loadings:
+    D3: 1.0
+  reverse: true
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d3_03
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 协调好几方的利益、推动大家达成一致，让我很有成就感。
+  loadings:
+    D3: 1.0
+  reverse: false
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d3_04
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我更喜欢通过文档和代码交流，而不是开会。
+  loadings:
+    D3: 1.0
+  reverse: true
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d3_05
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我喜欢和不同背景的人打交道，了解他们的想法。
+  loadings:
+    D3: 1.0
+  reverse: false
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d3_06
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 一天里如果有太多沟通，我会觉得很累。
+  loadings:
+    D3: 1.0
+  reverse: true
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d4_01
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我喜欢研究内存、缓存、指令这些离硬件更近的东西。
+  loadings:
+    D4: 1.0
+  reverse: true
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d4_02
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我更关心用户看到的效果，而不是底层怎么实现。
+  loadings:
+    D4: 1.0
+  reverse: false
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d4_03
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 让一个模型在同样的显卡上跑得更快，比改进它的效果更吸引我。
+  loadings:
+    D4: 1.0
+  reverse: true
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d4_04
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我会被设计精美的界面和流畅的动画打动。
+  loadings:
+    D4: 1.0
+  reverse: false
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d4_05
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我愿意花时间读操作系统或数据库的源码。
+  loadings:
+    D4: 1.0
+  reverse: true
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d4_06
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我更喜欢思考业务流程该怎么设计，而不是性能怎么优化。
+  loadings:
+    D4: 1.0
+  reverse: false
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d5_01
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我的学习计划通常围绕一个方向展开，很少分心到别的领域。
+  loadings:
+    D5: 1.0
+  reverse: true
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d5_02
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我享受同时学习好几种不同的技术栈。
+  loadings:
+    D5: 1.0
+  reverse: false
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d5_03
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我愿意把同一个模块反复打磨，直到成为团队里最懂它的人。
+  loadings:
+    D5: 1.0
+  reverse: true
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d5_04
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 比起负责一个模块，我更想对整个系统从头到尾负责。
+  loadings:
+    D5: 1.0
+  reverse: false
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d5_05
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我希望成为大家遇到某类难题时第一个想到的人。
+  loadings:
+    D5: 1.0
+  reverse: true
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d5_06
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 遇到问题时，我习惯同时从好几个领域找思路。
+  loadings:
+    D5: 1.0
+  reverse: false
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d6_01
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我更愿意待在技术路线频繁更新的领域。
+  loadings:
+    D6: 1.0
+  reverse: false
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d6_02
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我做事习惯先制定详细计划，再严格执行。
+  loadings:
+    D6: 1.0
+  reverse: true
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d6_03
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我喜欢在没有标准答案的问题上探索。
+  loadings:
+    D6: 1.0
+  reverse: false
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d6_04
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我喜欢先把规则弄清楚，再开始动手。
+  loadings:
+    D6: 1.0
+  reverse: true
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d6_05
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我更喜欢需求不断变化、可以边做边调整的项目。
+  loadings:
+    D6: 1.0
+  reverse: false
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_d6_06
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我喜欢按部就班、一步一个脚印地推进工作。
+  loadings:
+    D6: 1.0
+  reverse: true
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_int_ai
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我会主动关注最新的大模型论文和开源项目。
+  reverse: false
+  discriminates: []
+  core: false
+  interest_loadings:
+    ai: 1.0
+  modes: *id001
+  author: agent
+- id: p_int_systems
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我对操作系统、网络、分布式系统的原理很感兴趣。
+  reverse: false
+  discriminates: []
+  core: false
+  interest_loadings:
+    systems: 1.0
+  modes: *id001
+  author: agent
+- id: p_int_product_web
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 用一个新 App 时，我会琢磨它为什么这样设计。
+  reverse: false
+  discriminates: []
+  core: false
+  interest_loadings:
+    product_web: 1.0
+  modes: *id001
+  author: agent
+- id: p_int_data
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我喜欢从一堆数据里分析出有价值的结论。
+  reverse: false
+  discriminates: []
+  core: false
+  interest_loadings:
+    data: 1.0
+  modes: *id001
+  author: agent
+- id: p_int_security
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 看到安全漏洞的分析文章，我会读得津津有味。
+  reverse: false
+  discriminates: []
+  core: false
+  interest_loadings:
+    security: 1.0
+  modes: *id001
+  author: agent
+- id: p_int_game
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 玩游戏时，我常常好奇它是怎么做出来的。
+  reverse: false
+  discriminates: []
+  core: false
+  interest_loadings:
+    game: 1.0
+  modes: *id001
+  author: agent
+- id: p_int_finance
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我对股票、交易和金融市场的运作方式很感兴趣。
+  reverse: false
+  discriminates: []
+  core: false
+  interest_loadings:
+    finance: 1.0
+  modes: *id001
+  author: agent
+- id: p_int_public
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我会主动关注政务服务、城市治理这类公共事务。
+  reverse: false
+  discriminates: []
+  core: false
+  interest_loadings:
+    public: 1.0
+  modes: *id001
+  author: agent
+- id: p_int_research
+  chapter: followup
+  type: likert7
+  flavor: ''
+  statement: 我享受做研究、把未知问题弄清楚的过程。
+  reverse: false
+  discriminates: []
+  core: false
+  interest_loadings:
+    research: 1.0
+  modes: *id001
+  author: agent
+- id: p_sc_01
+  chapter: followup
+  type: scenario
+  flavor: ''
+  statement: 你的项目上线后出了严重故障，你更想做的是？
+  options:
+  - value: A
+    label: 第一时间定位根因并修复
+    loadings:
+      D4: -0.4
+      D3: -0.2
+  - value: B
+    label: 建立监控和预案，避免再次发生
+    loadings:
+      D6: -0.6
+  - value: C
+    label: 安抚受影响的用户并协调各方
+    loadings:
+      D3: 0.7
+  - value: D
+    label: 复盘后推动架构层面的长期改进
+    loadings:
+      D5: 0.4
+      D2: 0.2
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_sc_02
+  chapter: followup
+  type: scenario
+  flavor: ''
+  statement: 如果能免费旁听一门课，你会选？
+  options:
+  - value: A
+    label: 高级机器学习理论
+    loadings:
+      D2: -0.6
+    interest_loadings:
+      ai: 0.3
+      research: 0.2
+  - value: B
+    label: 分布式系统实践
+    loadings:
+      D4: -0.4
+    interest_loadings:
+      systems: 0.3
+  - value: C
+    label: 用户体验设计
+    loadings:
+      D4: 0.6
+      D3: 0.3
+    interest_loadings:
+      product_web: 0.3
+  - value: D
+    label: 公共政策与治理
+    loadings:
+      D3: 0.3
+    interest_loadings:
+      public: 0.4
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_sc_03
+  chapter: followup
+  type: scenario
+  flavor: ''
+  statement: 一个模型上线后效果不如预期，你更想？
+  options:
+  - value: A
+    label: 去读最新论文，找新方法
+    loadings:
+      D2: -0.6
+  - value: B
+    label: 分析数据和日志，找出问题
+    loadings:
+      D2: 0.2
+    interest_loadings:
+      data: 0.3
+  - value: C
+    label: 优化推理速度和成本
+    loadings:
+      D4: -0.6
+  - value: D
+    label: 和用户聊聊，重新定义需求
+    loadings:
+      D3: 0.6
+      D4: 0.4
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_sc_04
+  chapter: followup
+  type: scenario
+  flavor: ''
+  statement: 如果只看工作内容，你最想做哪一件？
+  options:
+  - value: A
+    label: 探索一个还没人做过的课题
+    loadings:
+      D2: -0.6
+    interest_loadings:
+      research: 0.3
+  - value: B
+    label: 维护一套每天处理海量交易的系统
+    loadings:
+      D6: -0.5
+      D1: -0.3
+    interest_loadings:
+      finance: 0.3
+  - value: C
+    label: 为一个地区的公共设施做数字化
+    loadings:
+      D1: -0.4
+    interest_loadings:
+      public: 0.3
+  - value: D
+    label: 在实验室里协助完成研究项目
+    loadings:
+      D2: -0.4
+      D1: -0.3
+    interest_loadings:
+      research: 0.3
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_sc_05
+  chapter: followup
+  type: scenario
+  flavor: ''
+  statement: 被派去和一位重要客户开会，你最期待的是？
+  options:
+  - value: A
+    label: 了解他的业务痛点
+    loadings:
+      D3: 0.6
+      D4: 0.4
+  - value: B
+    label: 现场演示一套技术方案
+    loadings:
+      D3: 0.5
+      D5: 0.5
+  - value: C
+    label: 搞清楚他系统的技术细节
+    loadings:
+      D3: -0.3
+      D4: -0.4
+  - value: D
+    label: 早点结束，回去专心写代码
+    loadings:
+      D3: -0.7
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent
+- id: p_sc_06
+  chapter: followup
+  type: scenario
+  flavor: ''
+  statement: 做出一项新成果后，你最想接着做什么？
+  options:
+  - value: A
+    label: 写成论文，和同行交流
+    loadings:
+      D2: -0.5
+    interest_loadings:
+      research: 0.3
+  - value: B
+    label: 把它做成能上线的产品原型
+    loadings:
+      D2: 0.5
+    interest_loadings:
+      ai: 0.2
+  - value: C
+    label: 把它训练成更大更强的版本
+    loadings:
+      D4: -0.3
+    interest_loadings:
+      ai: 0.3
+  - value: D
+    label: 讲给学生听，带他们继续做
+    loadings:
+      D3: 0.6
+    interest_loadings:
+      research: 0.2
+  discriminates: []
+  core: false
+  modes: *id001
+  author: agent

@@ -14,7 +14,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from careerquest.kb.loader import default_kb  # noqa: E402
+from careercompass.kb.loader import default_kb  # noqa: E402
 
 IP_DIR = ROOT / "assets" / "ip"
 SPEC = {"full": 1024, "avatar": 256}

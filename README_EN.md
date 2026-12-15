@@ -1,8 +1,8 @@
-# CareerQuest (码途转职所)
+# CareerCompass (码途转职所)
 
 An RPG-themed career-direction assessment agent for computer-science students (bachelor, master and PhD). In about eight minutes it settles on **exactly one** of 22 career directions and produces a character card, a written report and a shareable poster. The product UI is in Chinese.
 
-[![CI](https://github.com/<your-name>/careerquest-agent/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+[![CI](https://github.com/<your-name>/careercompass-agent/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 
 > Demo GIF: record it as described in [docs/RECORDING.md](docs/RECORDING.md) and put it here.
 >
@@ -50,7 +50,7 @@ Placeholder avatars for now; the character art is generated from [assets/ip/PROM
 
 ## Why it is an agent, not a questionnaire
 
-| | Typical online test | CareerQuest |
+| | Typical online test | CareerCompass |
 | --- | --- | --- |
 | Questions | Fixed order | After the core questions it asks the most discriminating follow-up when the top two are close, and asks you to clarify contradictory answers |
 | Answers | Multiple choice | Likert, scenarios, ranked "treasure chests", open answers; an LLM extracts evidence from open answers and every quote is checked against the text |
@@ -97,7 +97,7 @@ The proxy respondents are generated from the role prototypes, so they measure co
 ```bash
 uv sync --extra dev --extra eval       # installs the locked dependencies into .venv
 source .venv/bin/activate              # or prefix commands with `uv run`
-careerquest play --offline             # play in the terminal
+careercompass play --offline             # play in the terminal
 uvicorn apps.api.main:app --port 8000                       # API
 cd apps/web && pnpm install && pnpm build && pnpm start     # web on :3000
 docker compose up --build              # everything
@@ -105,8 +105,8 @@ docker compose up --build              # everything
 
 ## Use it from an agent
 
-- **MCP server**: run `python -m careerquest.mcp_server` (stdio) or add `--http --port 8765`. Tools: `start_quest`, `answer`, `get_result`, `list_classes`.
-- **Agent Skill**: [skills/careerquest/SKILL.md](skills/careerquest/SKILL.md) lets any agent that can run commands guide a user through the quest with `careerquest start / answer / back / result`, relaying questions verbatim and submitting only the user's own answers.
+- **MCP server**: run `python -m careercompass.mcp_server` (stdio) or add `--http --port 8765`. Tools: `start_quest`, `answer`, `get_result`, `list_classes`.
+- **Agent Skill**: [skills/careercompass/SKILL.md](skills/careercompass/SKILL.md) lets any agent that can run commands guide a user through the quest with `careercompass start / answer / back / result`, relaying questions verbatim and submitting only the user's own answers.
 
 ## Cost
 

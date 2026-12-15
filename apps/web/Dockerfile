@@ -1,4 +1,4 @@
-# CareerQuest web (Next.js standalone build)
+# CareerCompass web (Next.js standalone build)
 FROM node:22-alpine AS deps
 WORKDIR /web
 RUN corepack enable

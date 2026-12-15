@@ -7,9 +7,9 @@ import random
 import pytest
 from fastapi.testclient import TestClient
 
-from careerquest.kb.loader import default_kb
-from careerquest.scoring.simulate import random_policy
-from careerquest.scoring.types import Answer
+from careercompass.kb.loader import default_kb
+from careercompass.scoring.simulate import random_policy
+from careercompass.scoring.types import Answer
 
 KB = default_kb()
 
@@ -55,10 +55,10 @@ def test_full_flow_result_report_poster_delete(client):
     assert client.get(f"/api/sessions/{sid}/result").json()["gene_code"] == p["gene_code"]
     with client.stream("GET", f"/api/sessions/{sid}/report") as r:
         body = "".join(r.iter_text())
-    assert "event: chunk" in body and "event: done" in body and "转职宣言" in body
+    assert "event: chunk" in body and "event: done" in body and "你的方向" in body
     # cached on second read
     with client.stream("GET", f"/api/sessions/{sid}/report") as r:
-        assert "转职宣言" in "".join(r.iter_text())
+        assert "你的方向" in "".join(r.iter_text())
     png = client.get(f"/api/sessions/{sid}/poster.png")
     assert (
         png.status_code == 200
@@ -133,7 +133,7 @@ def test_classes_and_assets(client):
     assert len(r["classes"]) == 22 and set(r["tracks"]) == set("ABCDEF")
     assert all("glyph" in c["ip"] and "art" in c["ip"] for c in r["classes"])
     assert client.get("/assets/ip/raw/.gitkeep").status_code == 200
-    assert client.get("/assets/../careerquest/store.py").status_code == 404
+    assert client.get("/assets/../careercompass/store.py").status_code == 404
 
 
 def test_health_reports_poster_capabilities(client):
@@ -156,7 +156,7 @@ def test_long_error_messages_are_truncated(client):
 def test_report_after_delete_does_not_resurrect(client):
     sid, _ = finish(client, seed=6)
     assert client.delete(f"/api/sessions/{sid}").status_code == 200
-    from careerquest import store
+    from careercompass import store
 
     assert store.load(sid) is None
 
@@ -165,12 +165,12 @@ def test_concurrent_report_requests_spend_once(monkeypatch):
     import threading
 
     import apps.api.main as m
-    from careerquest.llm.fake import FakeLLM
+    from careercompass.llm.fake import FakeLLM
 
     body = (
-        "## 转职宣言\n"
+        "## 你的方向\n"
         + "欢迎你，新同伴。" * 40
-        + "\n## 为什么是你\n- a\n## 你的技能树\n- b\n## 前方的挑战\n- c\n## 30 天新手任务\n1. d\n## 门槛提示\n- e"
+        + "\n## 为什么适合你\n- a\n## 需要的核心能力\n- b\n## 可能的挑战\n- c\n## 30 天行动计划\n1. d\n## 门槛提示\n- e"
     )
     llm = FakeLLM(
         {"narrator": lambda *a: {"transition": "", "flavors": {}}, "report": lambda *a: body},
@@ -192,7 +192,7 @@ def test_concurrent_report_requests_spend_once(monkeypatch):
     for t in ts:
         t.join()
     assert sum(1 for call in llm.calls if call[0] == "report") == 1
-    assert all("转职宣言" in o for o in outs)
+    assert all("你的方向" in o for o in outs)
 
 
 def test_concurrent_answer_and_back_keep_consistent_state(client):
@@ -218,7 +218,7 @@ def test_concurrent_answer_and_back_keep_consistent_state(client):
         t.start()
     for t in ts:
         t.join()
-    from careerquest import store
+    from careercompass import store
 
     s = store.load(sid)
     answered = [a.question_id for a in s.answers]

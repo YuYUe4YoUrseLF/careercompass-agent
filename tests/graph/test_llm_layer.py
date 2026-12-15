@@ -8,8 +8,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from careerquest.graph.nodes.llm_tasks import flavor_is_safe, sanitize_user_text
-from careerquest.graph.session import (
+from careercompass.graph.nodes.llm_tasks import flavor_is_safe, sanitize_user_text
+from careercompass.graph.session import (
     REPORT_RESET,
     Runtime,
     collect_report,
@@ -20,13 +20,13 @@ from careerquest.graph.session import (
     result_payload,
     submit,
 )
-from careerquest.kb.loader import default_kb
-from careerquest.llm import budget, tracing
-from careerquest.llm.client import LLMError, OpenAICompatibleClient, _extract_json
-from careerquest.llm.fake import FakeLLM
-from careerquest.llm.schemas import NarrationOut
-from careerquest.render.report import DISCLAIMER, weak_dimensions
-from careerquest.scoring.simulate import random_policy
+from careercompass.kb.loader import default_kb
+from careercompass.llm import budget, tracing
+from careercompass.llm.client import LLMError, OpenAICompatibleClient, _extract_json
+from careercompass.llm.fake import FakeLLM
+from careercompass.llm.schemas import NarrationOut
+from careercompass.render.report import DISCLAIMER, weak_dimensions
+from careercompass.scoring.simulate import random_policy
 
 KB = default_kb()
 
@@ -146,12 +146,12 @@ def test_budget_ledger_and_messages(tmp_path, monkeypatch):
 
 
 def test_tracing_records_prompt_version_and_session(tmp_path, monkeypatch):
-    monkeypatch.setenv("CAREERQUEST_TRACE", "1")
-    monkeypatch.setenv("CAREERQUEST_TRACE_FILE", str(tmp_path / "t.jsonl"))
+    monkeypatch.setenv("CAREERCOMPASS_TRACE", "1")
+    monkeypatch.setenv("CAREERCOMPASS_TRACE_FILE", str(tmp_path / "t.jsonl"))
     llm = FakeLLM({"narrator": lambda *a: {"transition": "", "flavors": {}}})
     rt = Runtime(kb=KB, llm=llm)
     s = new_session("standard", rt)
-    assert llm.metas[0] == {"session_id": s.session_id, "prompt": "narrator.v1"}
+    assert llm.metas[0] == {"session_id": s.session_id, "prompt": "narrator.v2"}
     lines = [json.loads(x) for x in (tmp_path / "t.jsonl").read_text(encoding="utf-8").splitlines()]
     assert any(x.get("task") == "router" and x.get("session_id") == s.session_id for x in lines)
 
@@ -160,7 +160,7 @@ def test_tracing_records_prompt_version_and_session(tmp_path, monkeypatch):
 @pytest.mark.parametrize(
     "text,safe",
     [
-        ("Ping 眯起眼睛看着你。", True),
+        ("这一题关于你平时的做法。", True),
         ("你看起来像个算法工程师！", False),
         ("后端工程师的气质出来了", False),
         ("SRE 最喜欢这种题", False),
@@ -249,16 +249,16 @@ def _finished(llm, compose=False):
 
 
 def test_broken_stream_resets_to_offline():
-    llm = FakeLLM({"narrator": _narr, "report": lambda *a: ["## 转职宣言\n半截", RuntimeError("cut")]})
+    llm = FakeLLM({"narrator": _narr, "report": lambda *a: ["## 你的方向\n半截", RuntimeError("cut")]})
     s, rt = _finished(llm)
     pieces = list(compose_report_text(s, rt))
     assert REPORT_RESET in pieces
     text = collect_report(iter(pieces))
-    assert "半截" not in text and text.startswith("## 转职宣言") and DISCLAIMER in text
+    assert "半截" not in text and text.startswith("## 你的方向") and DISCLAIMER in text
 
 
 @pytest.mark.parametrize(
-    "bad", ["", "抱歉，我无法完成。", "## 转职宣言\n" + "你也可以考虑公务员与选调生。" * 30]
+    "bad", ["", "抱歉，我无法完成。", "## 你的方向\n" + "你也可以考虑公务员与选调生。" * 30]
 )
 def test_invalid_llm_report_is_replaced(bad):
     llm = FakeLLM({"narrator": _narr, "report": lambda *a, b=bad: b})
@@ -332,7 +332,7 @@ def test_weak_dimension_wording():
 def test_cli_json_survives_bad_lines(line):
     from typer.testing import CliRunner
 
-    from careerquest.cli import app
+    from careercompass.cli import app
 
     r = CliRunner().invoke(app, ["play", "--json", "--offline"], input=line + "\n")
     assert r.exit_code == 0, r.output
@@ -341,14 +341,14 @@ def test_cli_json_survives_bad_lines(line):
 
 
 def test_tracing_never_raises(tmp_path, monkeypatch):
-    monkeypatch.setenv("CAREERQUEST_TRACE", "1")
-    monkeypatch.setenv("CAREERQUEST_TRACE_FILE", str(tmp_path / "dir_that_is_a_file"))
+    monkeypatch.setenv("CAREERCOMPASS_TRACE", "1")
+    monkeypatch.setenv("CAREERCOMPASS_TRACE_FILE", str(tmp_path / "dir_that_is_a_file"))
     (tmp_path / "dir_that_is_a_file").mkdir()
     tracing.record({"x": 1})
 
 
 def test_humanized_trace_is_chinese_and_hides_ids():
-    from careerquest.graph.session import humanize_trace
+    from careercompass.graph.session import humanize_trace
 
     s, rt = _finished(None)
     pub = result_payload(s, rt)["trace"]

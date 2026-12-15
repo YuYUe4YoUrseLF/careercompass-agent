@@ -8,7 +8,7 @@
 uv sync --extra dev --extra eval && source .venv/bin/activate
 pytest -q -m "not slow"
 ruff check . && ruff format --check .
-python -m careerquest.kb validate
+python -m careercompass.kb validate
 ```
 
 ## 修改数据
@@ -19,7 +19,7 @@ python -m careerquest.kb validate
 - **题目**（`data/questions/pool.yaml`）：遵守 AGENTS.md B6.3 的出题规则（两极都正面表述、不超过 40 字、一题只测一件事、不默认用户是本科生）。新增或修改题池后，运行：
   ```bash
   python scripts/datagen/tag_discriminates.py .
-  python -m careerquest.kb validate
+  python -m careercompass.kb validate
   python scripts/calibrate.py --n 10000 --seeds 1 2 3
   ```
   校准要求每个职业在可参与样本中占 1.5%–10%。

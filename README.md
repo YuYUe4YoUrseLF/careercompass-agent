@@ -1,8 +1,8 @@
-# 码途转职所 CareerQuest
+# 码途转职所 CareerCompass
 
 一个以 RPG「毕业转职」为世界观、会主动追问的求职方向测评 Agent。面向计算机类本科生、硕士生和博士生，大约 8 分钟锁定**唯一**一个最适合的职业方向，并生成职业 IP 角色、转职报告和分享海报。
 
-[![CI](https://github.com/<your-name>/careerquest-agent/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Demo](https://img.shields.io/badge/在线_Demo-部署后填写-lightgrey)
+[![CI](https://github.com/<your-name>/careercompass-agent/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Demo](https://img.shields.io/badge/在线_Demo-部署后填写-lightgrey)
 
 > 演示 GIF：按 [docs/RECORDING.md](docs/RECORDING.md) 录制后放在这里（命令行答题 + 结果海报）。
 >
@@ -105,8 +105,8 @@ uv sync --extra dev --extra eval     # 按 uv.lock 安装到 .venv
 source .venv/bin/activate            # Windows：.venv\Scripts\activate；也可以不激活，在命令前加 uv run
 
 # 2. 命令行试玩（不需要任何 Key）
-careerquest play --offline
-careerquest play --offline --auto-answer 1   # 自动作答演示
+careercompass play --offline
+careercompass play --offline --auto-answer 1   # 自动作答演示
 
 # 3. Web 版（两个终端）
 uvicorn apps.api.main:app --port 8000                        # 后端
@@ -125,17 +125,17 @@ docker compose up --build
 ```json
 {
   "mcpServers": {
-    "careerquest": {
-      "command": "/path/to/careerquest-agent/.venv/bin/python",
-      "args": ["-m", "careerquest.mcp_server"]
+    "careercompass": {
+      "command": "/path/to/careercompass-agent/.venv/bin/python",
+      "args": ["-m", "careercompass.mcp_server"]
     }
   }
 }
 ```
 
-也可以用 `python -m careerquest.mcp_server --http --port 8765` 以 Streamable HTTP 方式运行。工具：`start_quest`、`answer`、`get_result`、`list_classes`。
+也可以用 `python -m careercompass.mcp_server --http --port 8765` 以 Streamable HTTP 方式运行。工具：`start_quest`、`answer`、`get_result`、`list_classes`。
 
-**Agent Skill**：[skills/careerquest/SKILL.md](skills/careerquest/SKILL.md) 让任何能执行命令的 Agent 通过 `careerquest start / answer / back / result` 逐题带用户完成测评，Agent 只转述题目、提交用户自己的回答。
+**Agent Skill**：[skills/careercompass/SKILL.md](skills/careercompass/SKILL.md) 让任何能执行命令的 Agent 通过 `careercompass start / answer / back / result` 逐题带用户完成测评，Agent 只转述题目、提交用户自己的回答。
 
 ## 成本
 
@@ -169,12 +169,12 @@ pnpm exec playwright install chromium   # 或设置 PLAYWRIGHT_CHROME=/path/to/c
 pnpm test:e2e
 ```
 
-测试以 390×844 手机视口完成一次完整的标准试炼，检查每一屏没有横向滚动、刷新后进度不丢、结果页、海报真实下载和职业图鉴。E2E 会创建多个会话，可以设置 `CAREERQUEST_RATE_LIMIT=1000` 启动后端以放宽限流。
+测试以 390×844 手机视口完成一次完整的标准试炼，检查每一屏没有横向滚动、刷新后进度不丢、结果页、海报真实下载和职业图鉴。E2E 会创建多个会话，可以设置 `CAREERCOMPASS_RATE_LIMIT=1000` 启动后端以放宽限流。
 
 ## 项目结构
 
 ```text
-careerquest/   核心包：kb（数据与校验）、scoring（计分引擎）、graph（LangGraph）、llm、render、evaluation
+careercompass/   核心包：kb（数据与校验）、scoring（计分引擎）、graph（LangGraph）、llm、render、evaluation
 apps/api       FastAPI        apps/web   Next.js
 data/          22 个职业、83 道题、23 个 IP 设定（YAML，唯一数据源）
 prompts/       带版本号的提示词       evals/   评测脚本与报告
@@ -183,7 +183,7 @@ AGENTS.md      完整规格与执行协议     DECISIONS.md   所有偏离规格
 
 ## 部署说明
 
-API 按单进程部署（会话级锁在进程内）。需要多进程时，请把 `careerquest/store.py` 的会话锁改为数据库行锁。
+API 按单进程部署（会话级锁在进程内）。需要多进程时，请把 `careercompass/store.py` 的会话锁改为数据库行锁。
 
 ## Roadmap
 

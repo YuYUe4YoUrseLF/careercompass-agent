@@ -5,7 +5,7 @@
                                                  and placeholder/<id>.svg for every character without art
 
 Background removal uses ``rembg`` when installed (``uv pip install -e ".[assets]"``); otherwise a
-colour-key fallback removes the plain #F5F1EA studio background the prompts ask for.
+colour-key fallback removes the plain #F5F5F7 studio background the prompts ask for.
 """
 
 from __future__ import annotations
@@ -19,12 +19,12 @@ from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from careerquest.kb.loader import default_kb  # noqa: E402
+from careercompass.kb.loader import default_kb  # noqa: E402
 
 IP_DIR = ROOT / "assets" / "ip"
 FULL, AVATAR, MAX_BYTES = 1024, 256, 400 * 1024
 NEGATIVE = "text, letters, logo, watermark, realistic human, extra limbs, blurry, low quality, existing franchise character"
-BG = (0xF5, 0xF1, 0xEA)
+BG = (0xF5, 0xF5, 0xF7)
 
 
 def write_prompts(out: Path = IP_DIR / "PROMPTS.md") -> Path:
@@ -32,7 +32,7 @@ def write_prompts(out: Path = IP_DIR / "PROMPTS.md") -> Path:
     lines = [
         "# IP 生图 Prompt（AGENTS.md B10）",
         "",
-        "风格：3D Q 版潮玩手办风，纯色背景 #F5F1EA，1:1。负向提示：",
+        "风格：简约高级的 3D 角色形象（哑光材质、柔和配色、产品摄影式布光），纯色浅灰背景 #F5F5F7，1:1。负向提示：",
         "",
         f"```text\n{NEGATIVE}\n```",
         "",
@@ -40,7 +40,7 @@ def write_prompts(out: Path = IP_DIR / "PROMPTS.md") -> Path:
         "模型支持固定种子时统一使用种子 `20261215`。每个角色生成 4 张候选，挑一张保存为 `assets/ip/raw/<id>.png`，"
         "然后运行 `python scripts/process_assets.py process`。",
         "",
-        "**原图要求：** 边长不小于 1024 像素；背景是纯色 #F5F1EA，没有地面、没有投影（投影会被当成角色的一部分，"
+        "**原图要求：** 边长不小于 1024 像素；背景是纯色浅灰 #F5F5F7，没有地面、没有投影（投影会被当成角色的一部分，"
         "导致缩放和对齐出错）；角色完整，不被画面边缘裁切。已经去好背景的透明 PNG 也可以直接放入 `raw/`。",
         "",
         "**挑选标准（B10.2）：** 约 2.5 头身、大眼睛、表情友好自信；主色和点缀色与设定一致；"

@@ -15,9 +15,9 @@ sys.path.insert(0, str(ROOT))
 
 from dotenv import load_dotenv  # noqa: E402
 
-from careerquest.evaluation.llm_eval import Spend, generate_personas  # noqa: E402
-from careerquest.kb.loader import default_kb  # noqa: E402
-from careerquest.llm.client import client_for  # noqa: E402
+from careercompass.evaluation.llm_eval import Spend, generate_personas  # noqa: E402
+from careercompass.kb.loader import default_kb  # noqa: E402
+from careercompass.llm.client import client_for  # noqa: E402
 
 
 def main() -> int:

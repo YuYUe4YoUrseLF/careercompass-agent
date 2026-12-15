@@ -16,8 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from careerquest.evaluation.offline import followup_study  # noqa: E402
-from careerquest.kb.loader import default_kb  # noqa: E402
+from careercompass.evaluation.offline import followup_study  # noqa: E402
+from careercompass.kb.loader import default_kb  # noqa: E402
 
 
 def mean_sd(xs: list[float]) -> str:
