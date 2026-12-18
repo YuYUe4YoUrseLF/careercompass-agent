@@ -152,7 +152,7 @@ def _fit(im: Image.Image, size: int, fill: float = 0.86, foot: float = 0.06) -> 
     im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
     canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     bottom = size - round(foot * size)
-    canvas.paste(im, ((size - im.width) // 2, bottom - im.height), im)
+    canvas.alpha_composite(im, ((size - im.width) // 2, bottom - im.height))
     return canvas
 
 

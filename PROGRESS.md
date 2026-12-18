@@ -28,7 +28,6 @@
 - 配置 `.env` 中的 `LLM_API_KEY` 后，运行 `careercompass play --auto-answer 1` 验证真实模型的旁白、开放题解析与报告（本环境无 Key，只用假模型验证过）
 - 审核 `data/questions/pool.yaml` 中 `author: agent` 的题目，以及 s1–s3、o1–o2 的 flavor
 - 为 `data/roles/*.yaml` 补充 `knowledge.sources`（真实 JD 或官方公告链接）
-- 按 `assets/ip/PROMPTS.md` 生成 23 个 IP 形象
 - 接入 Langfuse（可选）
 - 运行 `python evals/run_eval.py --all --max-usd 6` 得到合成人格命中率、重测稳定性、报告忠实度、注入防御的真实数值
 - 人工标注 ≥60 条开放回答（evals/labeled_open/README.md）
@@ -42,7 +41,7 @@
 - T2 完成 51 道追问题审核，更新题干并记录 22 个方向的官方资料。9 条来源的招聘直链需要复核，见 docs/career-sources.md。
 - T3 已比较随机、原策略、信息增益候选。固定题量相对随机 +0.09 个百分点，保留原默认策略。见 evals/reports/followup-comparison.md。
 - T4 已接入标注 CSV 导入、JSONL 校验和评测入口。待提交至少 60 条脱敏的真实人工标注。
-- T5 23 条批量生图任务和处理流程已交付，占位卡可用。待生成正式图及确认发布许可。
+- T5 已接入用户提供的 23 张角色图。全部生成透明正式图和头像，严格资产检查通过。生图服务的公开发布许可仍需由项目负责人确认。
 - T6 离线评测已复验。缺少 LLM_API_KEY，合成人格、真实重测、报告忠实度、注入防御、解析准确率及延迟和成本待实测。
 - T7 231 项 Python 测试、3 项 390px Playwright 测试、CLI、MCP 和数据资产校验通过。Docker 未安装，Compose 配置已静态检查。
 - T8 中英文文档和发布配置已整理。未确认 GitHub 远端和发布授权，未推送。

@@ -14,41 +14,41 @@
 
 ## 22 个方向
 
-每个方向有一个代表形象（IP）。下面是占位头像；按 [assets/ip/PROMPTS.md](assets/ip/PROMPTS.md) 生成 IP 形象并运行 `python scripts/process_assets.py process` 后，网页和海报会自动换成正式形象（README 中的图片路径改为 `assets/ip/avatar/<id>.png` 即可）。
+以下是 22 个职业方向的正式角色头像。橘猫 Ping 是项目吉祥物。角色设定见 [生图提示词](assets/ip/PROMPTS.md)。
 
 **私企 AI 技术**
 
-| <img src="assets/ip/placeholder/octo.svg" width="88" alt="八爪调度师 · Octo"> | <img src="assets/ip/placeholder/loss.svg" width="88" alt="炼丹狐 · Loss"> | <img src="assets/ip/placeholder/kernel.svg" width="88" alt="熔炉獾 · Kernel"> | <img src="assets/ip/placeholder/rank.svg" width="88" alt="寻花蜂 · Rank"> |
+| <img src="assets/ip/avatar/octo.png" width="88" alt="八爪调度师 · Octo"> | <img src="assets/ip/avatar/loss.png" width="88" alt="炼丹狐 · Loss"> | <img src="assets/ip/avatar/kernel.png" width="88" alt="熔炉獾 · Kernel"> | <img src="assets/ip/avatar/rank.png" width="88" alt="寻花蜂 · Rank"> |
 | :---: | :---: | :---: | :---: |
 | Agent 与大模型应用开发 | 大模型算法工程师 | AI Infra 工程师 | 搜索推荐广告算法工程师 |
 
 **私企工程技术**
 
-| <img src="assets/ip/placeholder/shell.svg" width="88" alt="承重龟 · Shell"> | <img src="assets/ip/placeholder/pixel.svg" width="88" alt="幻彩变色龙 · Pixel"> | <img src="assets/ip/placeholder/root.svg" width="88" alt="地心鼹鼠 · Root"> | <img src="assets/ip/placeholder/watchdog.svg" width="88" alt="守夜犬 · Watchdog"> |
+| <img src="assets/ip/avatar/shell.png" width="88" alt="承重龟 · Shell"> | <img src="assets/ip/avatar/pixel.png" width="88" alt="幻彩变色龙 · Pixel"> | <img src="assets/ip/avatar/root.png" width="88" alt="地心鼹鼠 · Root"> | <img src="assets/ip/avatar/watchdog.png" width="88" alt="守夜犬 · Watchdog"> |
 | :---: | :---: | :---: | :---: |
 | 后端与分布式工程师 | 前端与客户端工程师 | 系统底层与嵌入式工程师 | 测试开发与 SRE |
 
 **私企专项技术**
 
-| <img src="assets/ip/placeholder/query.svg" width="88" alt="矿脉松鼠 · Query"> | <img src="assets/ip/placeholder/exploit.svg" width="88" alt="白帽刺猬 · Exploit"> | <img src="assets/ip/placeholder/frame.svg" width="88" alt="造梦水獭 · Frame"> | <img src="assets/ip/placeholder/alpha.svg" width="88" alt="闪电猎豹 · Alpha"> |
+| <img src="assets/ip/avatar/query.png" width="88" alt="矿脉松鼠 · Query"> | <img src="assets/ip/avatar/exploit.png" width="88" alt="白帽刺猬 · Exploit"> | <img src="assets/ip/avatar/frame.png" width="88" alt="造梦水獭 · Frame"> | <img src="assets/ip/avatar/alpha.png" width="88" alt="闪电猎豹 · Alpha"> |
 | :---: | :---: | :---: | :---: |
 | 数据开发与数据分析 | 安全工程师 | 游戏开发工程师 | 量化开发工程师 |
 
 **私企产品与方案**
 
-| <img src="assets/ip/placeholder/prism.svg" width="88" alt="瞭望狐獴 · Prism"> | <img src="assets/ip/placeholder/roadmap.svg" width="88" alt="筑巢河狸 · Roadmap"> | <img src="assets/ip/placeholder/bridge.svg" width="88" alt="架桥小象 · Bridge"> |
+| <img src="assets/ip/avatar/prism.png" width="88" alt="瞭望狐獴 · Prism"> | <img src="assets/ip/avatar/roadmap.png" width="88" alt="筑巢河狸 · Roadmap"> | <img src="assets/ip/avatar/bridge.png" width="88" alt="架桥小象 · Bridge"> |
 | :---: | :---: | :---: |
 | AI 产品经理 | 产品经理（互联网与 B 端） | 解决方案架构师（技术售前） |
 
 **体制内**
 
-| <img src="assets/ip/placeholder/grid.svg" width="88" alt="守塔熊猫 · Grid"> | <img src="assets/ip/placeholder/ledger.svg" width="88" alt="镇账貔貅 · Ledger"> | <img src="assets/ip/placeholder/seal.svg" width="88" alt="青羽仙鹤 · Seal"> |
+| <img src="assets/ip/avatar/grid.png" width="88" alt="守塔熊猫 · Grid"> | <img src="assets/ip/avatar/ledger.png" width="88" alt="镇账貔貅 · Ledger"> | <img src="assets/ip/avatar/seal.png" width="88" alt="青羽仙鹤 · Seal"> |
 | :---: | :---: | :---: |
 | 央国企技术岗 | 国有银行与金融机构科技岗 | 公务员与选调生 |
 
 **学术科研**
 
-| <img src="assets/ip/placeholder/paper.svg" width="88" alt="深潜鲸 · Paper"> | <img src="assets/ip/placeholder/lab.svg" width="88" alt="萤火虫 · Lab"> | <img src="assets/ip/placeholder/insight.svg" width="88" alt="破晓渡鸦 · Insight"> | <img src="assets/ip/placeholder/professor.svg" width="88" alt="执卷猫头鹰 · Professor"> |
+| <img src="assets/ip/avatar/paper.png" width="88" alt="深潜鲸 · Paper"> | <img src="assets/ip/avatar/lab.png" width="88" alt="萤火虫 · Lab"> | <img src="assets/ip/avatar/insight.png" width="88" alt="破晓渡鸦 · Insight"> | <img src="assets/ip/avatar/professor.png" width="88" alt="执卷猫头鹰 · Professor"> |
 | :---: | :---: | :---: | :---: |
 | 继续读博深造 | 高校科研助理 | 企业研究院与科研院所研究员 | 高校教职与博士后 |
 
@@ -195,7 +195,7 @@ API 按单进程部署（会话级锁在进程内）。需要多进程时，请�
 
 ## Roadmap
 
-- [ ] 按[批量生图交接说明](assets/ip/HANDOFF.md)生成并挑选 23 个 IP 形象，替换占位头像
+- [x] 接入 22 个职业形象和橘猫吉祥物
 - [ ] 接入 API Key，运行合成人格、重测、报告忠实度和注入防御评测，把真实数字写进本页
 - [ ] 人工标注至少 60 条开放回答，评测开放题解析准确率
 - [x] 为 22 个职业方向记录[招聘及招生来源](docs/career-sources.md)，其中标记的直链仍待复核

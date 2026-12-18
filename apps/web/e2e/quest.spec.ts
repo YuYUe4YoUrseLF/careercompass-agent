@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
 const PHONE_WIDTH = 390;
@@ -82,6 +83,10 @@ test("standard quest on a phone: no overflow, refresh keeps progress, result, po
   await expect(page.getByText("结果仅供参考，不构成职业建议。").first()).toBeVisible();
   await expectNoHorizontalOverflow(page, "result");
 
+  const portrait = page.locator('img[src*="/assets/ip/full/"]');
+  await expect(portrait).toHaveCount(1);
+  await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1024);
+
   // the decision record is in Chinese and shows no raw trace keywords
   await page.getByText("Agent 的决策记录").click();
   const trace = await page.locator("details ol").innerText();
@@ -94,6 +99,9 @@ test("standard quest on a phone: no overflow, refresh keeps progress, result, po
     page.getByRole("link", { name: "下载结果海报" }).click(),
   ]);
   expect(download.suggestedFilename()).toMatch(/^careercompass-.+\.png$/);
+  const png = await readFile(await download.path());
+  expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
 });
 
 test("an unfinished quest is offered for resumption instead of being replaced", async ({ page }) => {
@@ -116,6 +124,11 @@ test("an unfinished quest is offered for resumption instead of being replaced", 
 test("class codex lists 22 classes with full knowledge cards", async ({ page }) => {
   await page.goto("/classes");
   await expect(page.locator("main li button[data-card]")).toHaveCount(22);
+  const avatars = page.locator('main img[src*="/assets/ip/avatar/"]');
+  await expect(avatars).toHaveCount(22);
+  await expect.poll(() => avatars.evaluateAll((images: HTMLImageElement[]) =>
+    images.filter((image) => image.complete && image.naturalWidth === 256).length
+  )).toBe(22);
   await expectNoHorizontalOverflow(page, "codex");
   await page.locator("main li button[data-card]").first().click();
   for (const title of ["日常工作", "核心技能", "成长路径", "入门任务"]) {

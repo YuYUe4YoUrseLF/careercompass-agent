@@ -14,41 +14,41 @@ A career-direction assessment and planning agent for computer-science students (
 
 ## The 22 directions
 
-Placeholder avatars for now; the character art is generated from [assets/ip/PROMPTS.md](assets/ip/PROMPTS.md).
+The 22 career avatars are shown below. Ping the orange tabby is the project mascot. See the [character prompts](assets/ip/PROMPTS.md).
 
 **私企 AI 技术**
 
-| <img src="assets/ip/placeholder/octo.svg" width="88" alt="八爪调度师 · Octo"> | <img src="assets/ip/placeholder/loss.svg" width="88" alt="炼丹狐 · Loss"> | <img src="assets/ip/placeholder/kernel.svg" width="88" alt="熔炉獾 · Kernel"> | <img src="assets/ip/placeholder/rank.svg" width="88" alt="寻花蜂 · Rank"> |
+| <img src="assets/ip/avatar/octo.png" width="88" alt="八爪调度师 · Octo"> | <img src="assets/ip/avatar/loss.png" width="88" alt="炼丹狐 · Loss"> | <img src="assets/ip/avatar/kernel.png" width="88" alt="熔炉獾 · Kernel"> | <img src="assets/ip/avatar/rank.png" width="88" alt="寻花蜂 · Rank"> |
 | :---: | :---: | :---: | :---: |
 | Agent 与大模型应用开发 | 大模型算法工程师 | AI Infra 工程师 | 搜索推荐广告算法工程师 |
 
 **私企工程技术**
 
-| <img src="assets/ip/placeholder/shell.svg" width="88" alt="承重龟 · Shell"> | <img src="assets/ip/placeholder/pixel.svg" width="88" alt="幻彩变色龙 · Pixel"> | <img src="assets/ip/placeholder/root.svg" width="88" alt="地心鼹鼠 · Root"> | <img src="assets/ip/placeholder/watchdog.svg" width="88" alt="守夜犬 · Watchdog"> |
+| <img src="assets/ip/avatar/shell.png" width="88" alt="承重龟 · Shell"> | <img src="assets/ip/avatar/pixel.png" width="88" alt="幻彩变色龙 · Pixel"> | <img src="assets/ip/avatar/root.png" width="88" alt="地心鼹鼠 · Root"> | <img src="assets/ip/avatar/watchdog.png" width="88" alt="守夜犬 · Watchdog"> |
 | :---: | :---: | :---: | :---: |
 | 后端与分布式工程师 | 前端与客户端工程师 | 系统底层与嵌入式工程师 | 测试开发与 SRE |
 
 **私企专项技术**
 
-| <img src="assets/ip/placeholder/query.svg" width="88" alt="矿脉松鼠 · Query"> | <img src="assets/ip/placeholder/exploit.svg" width="88" alt="白帽刺猬 · Exploit"> | <img src="assets/ip/placeholder/frame.svg" width="88" alt="造梦水獭 · Frame"> | <img src="assets/ip/placeholder/alpha.svg" width="88" alt="闪电猎豹 · Alpha"> |
+| <img src="assets/ip/avatar/query.png" width="88" alt="矿脉松鼠 · Query"> | <img src="assets/ip/avatar/exploit.png" width="88" alt="白帽刺猬 · Exploit"> | <img src="assets/ip/avatar/frame.png" width="88" alt="造梦水獭 · Frame"> | <img src="assets/ip/avatar/alpha.png" width="88" alt="闪电猎豹 · Alpha"> |
 | :---: | :---: | :---: | :---: |
 | 数据开发与数据分析 | 安全工程师 | 游戏开发工程师 | 量化开发工程师 |
 
 **私企产品与方案**
 
-| <img src="assets/ip/placeholder/prism.svg" width="88" alt="瞭望狐獴 · Prism"> | <img src="assets/ip/placeholder/roadmap.svg" width="88" alt="筑巢河狸 · Roadmap"> | <img src="assets/ip/placeholder/bridge.svg" width="88" alt="架桥小象 · Bridge"> |
+| <img src="assets/ip/avatar/prism.png" width="88" alt="瞭望狐獴 · Prism"> | <img src="assets/ip/avatar/roadmap.png" width="88" alt="筑巢河狸 · Roadmap"> | <img src="assets/ip/avatar/bridge.png" width="88" alt="架桥小象 · Bridge"> |
 | :---: | :---: | :---: |
 | AI 产品经理 | 产品经理（互联网与 B 端） | 解决方案架构师（技术售前） |
 
 **体制内**
 
-| <img src="assets/ip/placeholder/grid.svg" width="88" alt="守塔熊猫 · Grid"> | <img src="assets/ip/placeholder/ledger.svg" width="88" alt="镇账貔貅 · Ledger"> | <img src="assets/ip/placeholder/seal.svg" width="88" alt="青羽仙鹤 · Seal"> |
+| <img src="assets/ip/avatar/grid.png" width="88" alt="守塔熊猫 · Grid"> | <img src="assets/ip/avatar/ledger.png" width="88" alt="镇账貔貅 · Ledger"> | <img src="assets/ip/avatar/seal.png" width="88" alt="青羽仙鹤 · Seal"> |
 | :---: | :---: | :---: |
 | 央国企技术岗 | 国有银行与金融机构科技岗 | 公务员与选调生 |
 
 **学术科研**
 
-| <img src="assets/ip/placeholder/paper.svg" width="88" alt="深潜鲸 · Paper"> | <img src="assets/ip/placeholder/lab.svg" width="88" alt="萤火虫 · Lab"> | <img src="assets/ip/placeholder/insight.svg" width="88" alt="破晓渡鸦 · Insight"> | <img src="assets/ip/placeholder/professor.svg" width="88" alt="执卷猫头鹰 · Professor"> |
+| <img src="assets/ip/avatar/paper.png" width="88" alt="深潜鲸 · Paper"> | <img src="assets/ip/avatar/lab.png" width="88" alt="萤火虫 · Lab"> | <img src="assets/ip/avatar/insight.png" width="88" alt="破晓渡鸦 · Insight"> | <img src="assets/ip/avatar/professor.png" width="88" alt="执卷猫头鹰 · Professor"> |
 | :---: | :---: | :---: | :---: |
 | 继续读博深造 | 高校科研助理 | 企业研究院与科研院所研究员 | 高校教职与博士后 |
 
@@ -132,7 +132,7 @@ Per-session and daily budgets in `config.yaml` switch the product to offline mod
 
 ## Roadmap
 
-- [ ] Generate the 23 character images and replace the placeholders using the [batch handoff](assets/ip/HANDOFF.md)
+- [x] Integrate the 22 career illustrations and the orange cat mascot
 - [ ] Run the LLM evaluation with an API key and publish the real numbers
 - [ ] Label at least 60 open answers by hand for the parser accuracy metric
 - [x] Document [recruitment and admissions sources](docs/career-sources.md) for all 22 directions, with direct-link checks still pending where marked
