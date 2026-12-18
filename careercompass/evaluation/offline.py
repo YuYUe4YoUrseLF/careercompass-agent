@@ -116,6 +116,10 @@ def followup_strategy(kind: str, kb: KnowledgeBase, seed: int = 0):
             return rng.choice(pool) if pool else None
 
         adaptive.select_followup = pick
+    elif kind == "information_gain":
+        from careercompass.evaluation.followup_candidate import information_gain
+
+        adaptive.select_followup = information_gain
     elif kind == "none":
         kb.config.scoring.max_followups.update({"quick": 0, "standard": 0, "deep": 0})
     try:

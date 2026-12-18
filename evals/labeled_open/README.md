@@ -10,3 +10,31 @@
 - `interests`：明确体现的兴趣领域。
 
 标注完成后，配置 API Key 并运行 `python evals/run_eval.py --all`，脚本会比较解析器给出的方向与人工标注是否一致（目标 ≥ 85%）。
+
+## 在表格中录入
+
+将 `template.csv` 复制到 `private/answers.csv`。每行填写唯一 ID、真实题号（o1 或 o2）和已脱敏的回答。六个维度按下表填写，证据不足或相互矛盾时留空。兴趣栏填写明确表达的领域，用逗号分隔。
+
+| 维度 | -1 | +1 |
+| --- | --- | --- |
+| D1 | 稳定 | 闯荡 |
+| D2 | 研究 | 应用 |
+| D3 | 偏技术对象 | 偏人际协作 |
+| D4 | 底层 | 顶层 |
+| D5 | 专精 | 广博 |
+| D6 | 秩序 | 变化 |
+
+兴趣代码为 ai、systems、product_web、data、security、game、finance、public、research。
+
+- 教学正例。“我想验证一个算法背后的猜想，愿意做对照实验。”可标 D2=-1。仅说算法时不推定其属于 AI。
+- 教学反例。“老师让我负责做实验，所以我照做了。”没有表达研究偏好，D2 留空。学位、学校及既往职位也不能自动换算为维度。
+- 遇到含混标注时，请另一位标注者依据原句复核。教学例句和模型生成内容不进入正式数据。确认受访者同意且回答已脱敏后再提交给评测服务。
+
+```sh
+mkdir -p evals/labeled_open/private
+cp evals/labeled_open/template.csv evals/labeled_open/private/answers.csv
+# 填写 answers.csv 后运行
+python scripts/open_labels.py evals/labeled_open/private/answers.csv --require-60 --output evals/labeled_open/labeled.jsonl
+```
+
+工具会检查字段、方向、兴趣值和重复，已有输出文件需先备份。正式评测默认读取生成的 JSONL。保留未经脱敏的原始数据和标注文件在本地。

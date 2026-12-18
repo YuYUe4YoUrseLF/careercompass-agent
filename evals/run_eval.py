@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT))
 from dotenv import load_dotenv  # noqa: E402
 
 from careercompass.evaluation import llm_eval, offline  # noqa: E402
+from careercompass.evaluation.open_labels import read_labels  # noqa: E402
 from careercompass.kb.loader import default_kb  # noqa: E402
 from careercompass.llm.client import client_for  # noqa: E402
 
@@ -187,6 +188,12 @@ def main() -> int:
     ap.add_argument("--out", type=Path, help="report path (default evals/reports/<date>.md)")
     a = ap.parse_args()
     kb = default_kb()
+    labeled = []
+    if a.all:
+        try:
+            labeled = read_labels(ROOT / "evals/labeled_open/labeled.jsonl", kb)
+        except ValueError as error:
+            ap.error(f"人工标注集校验失败，{error}")
     today = datetime.now(UTC).strftime("%Y-%m-%d")
     REPORTS.mkdir(parents=True, exist_ok=True)
     name = f"quick-{today}" if a.quick else today
@@ -253,7 +260,7 @@ def main() -> int:
     )
     lines += [
         "",
-        f"自适应追问相对「随机追加同等数量题目」的 Top-1 变化：{gain:+.1f} 个百分点"
+        f"自适应追问相对「使用同一触发条件及追问上限的随机选题」的 Top-1 变化：{gain:+.1f} 个百分点"
         f"（B13.1 目标 ≥ +5 个百分点：{'达成' if gain >= 5 else '未达成'}）。"
         "多种子结果与 ε 的影响见 `epsilon-study.md`（`python scripts/epsilon_study.py`）。",
         "",
@@ -359,7 +366,6 @@ def main() -> int:
                     else None
                 ),
             )
-            labeled = jsonl(ROOT / "evals/labeled_open/labeled.jsonl")
             if len(labeled) < 60:
                 rows["开放题解析准确率"] = (
                     f"| 开放题解析准确率 | 待运行（人工标注集只有 {len(labeled)} 条，需要 ≥ 60 条，"

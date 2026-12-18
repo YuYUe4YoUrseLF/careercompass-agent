@@ -21,3 +21,7 @@ evals/personas/*.jsonl
 
 # small-sample CI evaluation output
 evals/reports/quick-*
+
+# Human responses and work-in-progress labels
+evals/labeled_open/labeled.jsonl
+evals/labeled_open/private/
