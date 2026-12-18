@@ -16,7 +16,7 @@
 | ai_pm | [Sr. Product Manager - Tech, Alexa AI Developer Tech](https://amazon.jobs/en/jobs/10596616/sr-product-manager-tech-alexa-ai-developer-tech) | Alexa AI 开发者工具的产品管理 | 官方搜索索引，直链详情待复核 |
 | qa_sre | [Software Engineer III, Site Reliability Engineering — Google Careers](https://www.google.com/about/careers/applications/jobs/results/89218059956298438-software-engineer-iii-site-reliability-engineering?company=Google&company=YouTube&hl=en&jlo=en-US&location=San+Jose%2C+CA%2C+USA&q=software&sort_by=date) | 生产服务的可靠性工程 | 已查阅官方页面 |
 | security | [Security Engineer I, Security Incident Response Team (SIRT)](https://amazon.jobs/en/jobs/10608212/security-engineer-i-security-incident-response-team-sirt) | 安全事件响应 | 官方搜索索引，直链详情待复核 |
-| gamedev | [Senior Gameplay Programmer (R27434) - Karriere bei Epic Games](https://www.epicgames.com/site/careers/jobs/6181223004?lang=de) | 游戏玩法程序开发 | 官方搜索索引，直链详情待复核 |
+| gamedev | [Epic Games 游戏职业路径](https://www.epicgames.com/site/earlycareers/career-paths?lang=en-US) | 游戏玩法程序开发及相关作品准备 | 已查阅官方职业路径公告 |
 | quant_dev | [Low-Latency Engineer, New York :: Jane Street](https://www.janestreet.com/join-jane-street/position/6254435002/) | 交易系统低延迟工程 | 已查阅官方页面 |
 | civil_service | [中央机关及其直属机构2026年度考试录用公务员公告_通知消息-便民_首都之窗_北京市人民政府门户网站](https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/tzxx/202510/t20251015_4224742.html) | 国考报名、资格与录用流程，具体专业以职位表为准 | 已查阅官方页面 |
 | soe_tech | [微官网招聘系统](https://wejob.chinatelecom.com.cn/wt/TELE/mobweb/v8/position/detail?postId=135078) | 云网系统运维优化与技术支撑 | 已查阅官方页面 |

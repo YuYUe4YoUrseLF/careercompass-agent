@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import json
 import sys
 from pathlib import Path
 
@@ -56,6 +57,25 @@ def write_prompts(out: Path = IP_DIR / "PROMPTS.md") -> Path:
         lines += [f"## `{ip.id}` · {ip.name}（{who}）", "", f"```text\n{ip.image_prompt()}\n```", ""]
     out.write_text("\n".join(lines), encoding="utf-8")
     return out
+
+
+def write_batch(out: Path) -> None:
+    kb = default_kb()
+    ids = ["ping", *(kb.roles[role].ip for role in kb.role_order)]
+    with out.open("w", encoding="utf-8") as stream:
+        for ip_id in ids:
+            ip = kb.ips[ip_id]
+            job = {
+                "id": ip_id,
+                "role": ip.role,
+                "prompt": ip.image_prompt(),
+                "negative_prompt": NEGATIVE,
+                "output": f"assets/ip/raw/{ip_id}.png",
+                "style_reference": None if ip_id == "ping" else "assets/ip/raw/ping.png",
+                "width": 1024,
+                "height": 1024,
+            }
+            stream.write(json.dumps(job, ensure_ascii=False) + "\n")
 
 
 def _has_own_alpha(im: Image.Image) -> bool:
@@ -200,10 +220,12 @@ def process(ip_dir: Path = IP_DIR) -> dict[str, str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["prompts", "process"])
+    ap.add_argument("command", choices=["prompts", "batch", "process"])
     a = ap.parse_args()
     if a.command == "prompts":
         print(f"wrote {write_prompts().relative_to(ROOT)}")
+    elif a.command == "batch":
+        write_batch(IP_DIR / "batch-prompts.jsonl")
     else:
         st = process()
         art = sorted(k for k, v in st.items() if v == "art")

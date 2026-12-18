@@ -30,6 +30,7 @@ FONT_CANDIDATES = [
     "/usr/share/fonts/noto-cjk/NotoSansCJK-{w}.ttc",
     "/usr/share/fonts/opentype/noto/NotoSansCJKsc-{w}.otf",
     "/System/Library/Fonts/PingFang.ttc",
+    "/System/Library/Fonts/STHeiti Medium.ttc",
     "C:/Windows/Fonts/msyh.ttc",
 ]
 
