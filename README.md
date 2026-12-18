@@ -86,7 +86,7 @@ flowchart TD
 
 ## 评测结果
 
-数字来自 2026-12-15 的实际运行：oracle 比对来自 `tests/scoring/test_oracle.py`，分布校准来自 `scripts/calibrate.py`，其余来自 `evals/run_eval.py --offline` 和 `scripts/epsilon_study.py`。完整报告见 [evals/reports/](evals/reports/)。
+当前离线结果已复验，见[离线报告](evals/reports/release-offline.md)。分布校准覆盖[快速模式](evals/reports/calibration-quick.md)和[标准模式](evals/reports/calibration-standard.md)。开放题真实解析准确率待人工标注和 API 评测。
 
 | 指标 | 结果 |
 | --- | --- |
@@ -99,7 +99,9 @@ flowchart TD
 
 代理研究的作答者由职业原型加噪声模拟，存在自证循环，只用于回归监控，**不等于**真实准确率。它还显示自适应追问相对随机追问的提升很小（5 个种子平均 +0.8 个百分点；只看触发追问的会话，相对不追问 +4.4 个百分点），作为已知问题记录在评测报告和 `DECISIONS.md` 中。
 
-![代理研究混淆矩阵](evals/reports/2026-12-15-proxy-confusion.png)
+信息增益候选在独立五种子上相对随机提升 1.03 个百分点，固定题量对照提升 0.09 个百分点。默认选题策略沿用现有实现。详见[选题对照实验](evals/reports/followup-comparison.md)。
+
+![代理研究混淆矩阵](evals/reports/release-offline-proxy-confusion.png)
 
 一次完整的「发现问题 → 修改 → 前后对比」记录见 [evals/reports/round-01-calibration.md](evals/reports/round-01-calibration.md)：修改前 `gamedev`（标准模式）与 `security`（快速模式）的占比超过 10%，修改后两种模式都回到 1.5%–10% 以内。
 
@@ -107,7 +109,7 @@ flowchart TD
 
 ```bash
 # 1. 安装（Python 3.11+，需要 uv：https://docs.astral.sh/uv/）
-uv sync --extra dev --extra eval     # 按 uv.lock 安装到 .venv
+uv sync --frozen --extra dev --extra eval     # 按 uv.lock 安装到 .venv
 source .venv/bin/activate            # Windows：.venv\Scripts\activate；也可以不激活，在命令前加 uv run
 
 # 2. 命令行试玩（不需要任何 Key）
@@ -193,11 +195,11 @@ API 按单进程部署（会话级锁在进程内）。需要多进程时，请�
 
 ## Roadmap
 
-- [ ] 生成并挑选 23 个 IP 形象，替换占位头像
+- [ ] 按[批量生图交接说明](assets/ip/HANDOFF.md)生成并挑选 23 个 IP 形象，替换占位头像
 - [ ] 接入 API Key，运行合成人格、重测、报告忠实度和注入防御评测，把真实数字写进本页
 - [ ] 人工标注至少 60 条开放回答，评测开放题解析准确率
-- [ ] 为每个职业补充真实的 JD 和官方公告来源（`knowledge.sources`）
-- [ ] 用项目反应理论（IRT）校准题目区分度，按期望信息增益选择追问题
+- [x] 为 22 个职业方向记录[招聘及招生来源](docs/career-sources.md)，其中标记的直链仍待复核
+- [ ] 用真实作答校准题目区分度，继续验证[信息增益候选策略](evals/reports/followup-comparison.md)
 - [ ] 部署在线 Demo，录制演示 GIF
 - [ ] 收集真实用户的「准不准」反馈，用于校准
 

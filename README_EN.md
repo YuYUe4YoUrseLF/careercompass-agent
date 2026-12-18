@@ -96,14 +96,16 @@ Each answer runs one step of a LangGraph state graph (parse → score → route 
 
 The proxy respondents are generated from the role prototypes, so they measure consistency, not real accuracy. They also show adaptive follow-ups beating random ones by only +0.8 points on average over five seeds (+4.4 points against no follow-up when only sessions that triggered one are counted); this is recorded as a known issue.
 
-![Proxy study confusion matrix](evals/reports/2026-12-15-proxy-confusion.png)
+The release checks include 231 Python tests and three mobile end-to-end tests. See the [offline report](evals/reports/release-offline.md) and the [follow-up comparison](evals/reports/followup-comparison.md). Information gain improved Top-1 by 1.03 percentage points over random on independent seeds and by 0.09 points with equal question counts. The production selector remains in place.
+
+![Proxy study confusion matrix](evals/reports/release-offline-proxy-confusion.png)
 
 A worked change round (problem → change → before/after) is in [evals/reports/round-01-calibration.md](evals/reports/round-01-calibration.md).
 
 ## Quick start
 
 ```bash
-uv sync --extra dev --extra eval       # installs the locked dependencies into .venv
+uv sync --frozen --extra dev --extra eval       # installs the locked dependencies into .venv
 source .venv/bin/activate              # or prefix commands with `uv run`
 careercompass play --offline             # play in the terminal
 uvicorn apps.api.main:app --port 8000                       # API
@@ -130,10 +132,10 @@ Per-session and daily budgets in `config.yaml` switch the product to offline mod
 
 ## Roadmap
 
-- [ ] Generate the 23 character images and replace the placeholders
+- [ ] Generate the 23 character images and replace the placeholders using the [batch handoff](assets/ip/HANDOFF.md)
 - [ ] Run the LLM evaluation with an API key and publish the real numbers
 - [ ] Label at least 60 open answers by hand for the parser accuracy metric
-- [ ] Add real job-posting sources to every role card
+- [x] Document [recruitment and admissions sources](docs/career-sources.md) for all 22 directions, with direct-link checks still pending where marked
 - [ ] Calibrate question discrimination with IRT and choose follow-ups by expected information gain
 - [ ] Deploy an online demo and record the demo GIF
 
