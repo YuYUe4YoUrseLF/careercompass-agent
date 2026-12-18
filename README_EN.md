@@ -96,8 +96,9 @@ Each answer runs one step of a LangGraph state graph (parse → score → route 
 | DeepSeek follow-ups | Top-1 46.9% with follow-ups and 42.2% without, a 4.7 percentage-point difference |
 | DeepSeek report faithfulness and injection resistance | The judge flagged 20.9% of sentences as unsupported. All 50 injection tests preserved the result. |
 | DeepSeek deep mode (5 sessions) | P95 step wait 1.8s, P95 report generation 4.7s |
+| Open-answer diagnostic against an unreviewed draft | 59/60 responses parsed. Agreement on draft-labeled items was 82.7% (124/150). |
 
-The [first DeepSeek run](evals/reports/deepseek-flash-2026-12-19.md) used non-thinking mode and generated 66 synthetic personas across 22 directions. Persona hit rate, retest agreement, and report faithfulness fell short of their targets. Human-labeled open-answer accuracy remains pending.
+The [first DeepSeek run](evals/reports/deepseek-flash-2026-12-19.md) used non-thinking mode and generated 66 synthetic personas across 22 directions. Persona hit rate, retest agreement, and report faithfulness fell short of their targets. In the open-answer diagnostic, dimension agreement was 71.1% (59/83) and interest agreement was 97.0% (65/67). One parser failure was excluded. An independent human reference is still needed for the formal accuracy metric.
 
 The proxy respondents are generated from the role prototypes, so they measure consistency, not real accuracy. They also show adaptive follow-ups beating random ones by only +0.8 points on average over five seeds (+4.4 points against no follow-up when only sessions that triggered one are counted); this is recorded as a known issue.
 
@@ -138,7 +139,7 @@ Per-session and daily budgets in `config.yaml` switch the product to offline mod
 ## Roadmap
 
 - [x] Integrate the 22 career illustrations and the orange cat mascot
-- [ ] Run the LLM evaluation with an API key and publish the real numbers
+- [ ] Expand the DeepSeek evaluation beyond the first measured sample
 - [ ] Label at least 60 open answers by hand for the parser accuracy metric
 - [x] Document [recruitment and admissions sources](docs/career-sources.md) for all 22 directions
 - [ ] Calibrate question discrimination with IRT and choose follow-ups by expected information gain

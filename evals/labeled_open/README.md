@@ -38,3 +38,11 @@ python scripts/open_labels.py evals/labeled_open/private/answers.csv --require-6
 ```
 
 工具会检查字段、方向、兴趣值和重复，已有输出文件需先备份。正式评测默认读取生成的 JSONL。保留未经脱敏的原始数据和标注文件在本地。
+
+## 复用已缓存的解析结果
+
+已有逐条预测缓存时，可以直接用标注 CSV 计算对照结果，无需再次调用模型。用 `--reference draft` 标记未复核草案，用 `--reference human-reviewed` 标记至少 60 条经人工复核的标注。原文或题号变化时重新生成对应预测。
+
+```sh
+python scripts/score_cached_open_answers.py evals/labeled_open/private/answers_annotated.csv evals/labeled_open/private/deepseek-open-predictions.jsonl --reference human-reviewed
+```
