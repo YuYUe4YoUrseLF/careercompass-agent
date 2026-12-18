@@ -2,7 +2,7 @@
 
 计算机专业的职业方向测评与规划 Agent。回答约 30 个问题，它会主动追问、澄清矛盾，从 22 个方向中为你推荐**唯一**一个最适合的职业方向，并给出方向报告、30 天行动计划和分享海报。本科生、硕士生、博士生都适用。
 
-[![CI](https://github.com/<your-name>/careercompass-agent/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Demo](https://img.shields.io/badge/在线_Demo-部署后填写-lightgrey)
+[![CI](https://github.com/YuYUe4YoUrseLF/careercompass-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/YuYUe4YoUrseLF/careercompass-agent/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 
 | 首页 | 答题（手机） | 结果 | 分享海报 |
 | :---: | :---: | :---: | :---: |

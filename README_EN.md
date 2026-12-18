@@ -2,7 +2,7 @@
 
 A career-direction assessment and planning agent for computer-science students (bachelor, master and PhD). It asks about 30 questions, follows up when two directions are close, clarifies contradictions, and recommends **exactly one** of 22 career directions with a written report, a 30-day action plan and a shareable poster. The product UI is in Chinese and follows a quiet, Apple-like visual style.
 
-[![CI](https://github.com/<your-name>/careercompass-agent/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+[![CI](https://github.com/YuYUe4YoUrseLF/careercompass-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/YuYUe4YoUrseLF/careercompass-agent/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 
 | Home | Question (phone) | Result | Poster |
 | :---: | :---: | :---: | :---: |
