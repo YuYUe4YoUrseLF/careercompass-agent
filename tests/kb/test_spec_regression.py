@@ -158,8 +158,12 @@ def test_prop_overrides_are_documented():
     assert all(p in decisions for p in PROP_OVERRIDES.values())
 
 
-def test_sources_never_fabricated():
-    assert all(r.knowledge.sources == [] for r in KB.roles.values())
+def test_role_sources_match_documented_evidence():
+    evidence = (ROOT / "docs" / "career-sources.md").read_text(encoding="utf-8")
+    urls = dict(re.findall(r"^\| ([a-z_]+) \| \[.*?\]\((https://[^) ]+)\) \|", evidence, re.M))
+    assert set(urls) == set(KB.roles)
+    for role in KB.roles.values():
+        assert role.knowledge.sources == [urls[role.id]]
 
 
 def test_no_unspecified_thresholds():
