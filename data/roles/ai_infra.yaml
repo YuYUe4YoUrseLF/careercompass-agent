@@ -50,4 +50,5 @@ knowledge:
   - 写一个简单的 CUDA 矩阵乘法并做性能对比
   - 部署一个模型并测量不同批大小下的吞吐
   updated_at: 2026-12
-  sources: []
+  sources:
+  - https://openai.com/careers/software-engineer-developer-productivity-inference-runtime-san-francisco/

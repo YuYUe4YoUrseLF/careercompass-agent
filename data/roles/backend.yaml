@@ -47,4 +47,5 @@ knowledge:
   - 读一本分布式系统经典教材的前几章
   - 给项目加上压测与监控
   updated_at: 2026-12
-  sources: []
+  sources:
+  - https://www.amazon.jobs/en/jobs/10534921/software-development-engineer-amazonapi-infrastructure

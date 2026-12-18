@@ -50,4 +50,5 @@ knowledge:
   - 为它写一套评测集，记录每次改动的效果
   - 读一个开源 Agent 框架的核心源码
   updated_at: 2026-12
-  sources: []
+  sources:
+  - https://openai.com/careers/applied-ai-engineer-codex-core-agent-san-francisco/

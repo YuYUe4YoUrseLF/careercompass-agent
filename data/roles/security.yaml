@@ -47,4 +47,5 @@ knowledge:
   - 在合法靶场完成一组漏洞练习
   - 阅读一份漏洞分析报告并复现
   updated_at: 2026-12
-  sources: []
+  sources:
+  - https://amazon.jobs/en/jobs/10608212/security-engineer-i-security-incident-response-team-sirt

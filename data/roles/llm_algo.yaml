@@ -57,4 +57,5 @@ knowledge:
   - 用开源模型完成一次小规模微调并写实验报告
   - 精读一个开源训练框架的数据流程
   updated_at: 2026-12
-  sources: []
+  sources:
+  - https://openai.com/careers/research-engineerresearch-scientist-post-training-san-francisco/

@@ -47,4 +47,5 @@ knowledge:
   - 搭一套监控与告警
   - 做一次故障演练并写复盘
   updated_at: 2026-12
-  sources: []
+  sources:
+  - https://www.google.com/about/careers/applications/jobs/results/89218059956298438-software-engineer-iii-site-reliability-engineering?company=Google&company=YouTube&hl=en&jlo=en-US&location=San+Jose%2C+CA%2C+USA&q=software&sort_by=date

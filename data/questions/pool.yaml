@@ -38,7 +38,7 @@
   chapter: followup
   type: likert7
   flavor: ''
-  statement: 我愿意为了一个有前景的机会，去一座陌生的城市重新开始。
+  statement: 在投入和回报都还不确定时，我愿意小规模尝试一个新方向。
   loadings:
     D1: 1.0
   reverse: false
@@ -94,7 +94,7 @@
   chapter: followup
   type: likert7
   flavor: ''
-  statement: 读到一篇有意思的论文时，我会忍不住去推导它的公式。
+  statement: 遇到一个有意思的结论时，我想弄清它的推导过程和成立条件。
   loadings:
     D2: 1.0
   reverse: true
@@ -156,7 +156,7 @@
   chapter: followup
   type: likert7
   flavor: ''
-  statement: 发表论文、在学术圈得到认可，对我很有吸引力。
+  statement: 我愿意整理研究证据和推导过程，让其他人检验结论。
   loadings:
     D2: 1.0
   reverse: true
@@ -170,7 +170,7 @@
   chapter: followup
   type: likert7
   flavor: ''
-  statement: 我更喜欢能在几天内看到结果的工作节奏。
+  statement: 我喜欢把已有方法做成能解决具体问题的原型。
   loadings:
     D2: 1.0
   reverse: false
@@ -246,7 +246,7 @@
   chapter: followup
   type: likert7
   flavor: ''
-  statement: 我更喜欢通过文档和代码交流，而不是开会。
+  statement: 团队讨论时，我更想负责验证技术方案中的细节。
   loadings:
     D3: 1.0
   reverse: true
@@ -375,7 +375,7 @@
   chapter: followup
   type: likert7
   flavor: ''
-  statement: 我的学习计划通常围绕一个方向展开，很少分心到别的领域。
+  statement: 制订学习计划时，我通常会选一个方向持续深入。
   loadings:
     D5: 1.0
   reverse: true
@@ -705,10 +705,10 @@
   chapter: followup
   type: scenario
   flavor: ''
-  statement: 你的项目上线后出了严重故障，你更想做的是？
+  statement: 项目的紧急故障已经控制住。团队在分配后续工作时，你更想负责哪一项？
   options:
   - value: A
-    label: 第一时间定位根因并修复
+    label: 继续定位底层根因并完善修复
     loadings:
       D4: -0.4
       D3: -0.2
@@ -773,7 +773,7 @@
   chapter: followup
   type: scenario
   flavor: ''
-  statement: 一个模型上线后效果不如预期，你更想？
+  statement: 一个模型上线后，准确率和响应速度都没有达到预期。你更想负责什么？
   options:
   - value: A
     label: 去读最新论文，找新方法
@@ -842,10 +842,10 @@
   chapter: followup
   type: scenario
   flavor: ''
-  statement: 被派去和一位重要客户开会，你最期待的是？
+  statement: 团队要和一个客户讨论技术方案。你更想负责哪一部分？
   options:
   - value: A
-    label: 了解他的业务痛点
+    label: 了解客户的业务痛点
     loadings:
       D3: 0.6
       D4: 0.4
@@ -855,7 +855,7 @@
       D3: 0.5
       D5: 0.5
   - value: C
-    label: 搞清楚他系统的技术细节
+    label: 厘清客户系统的技术细节
     loadings:
       D3: -0.3
       D4: -0.4
@@ -873,7 +873,7 @@
   chapter: followup
   type: scenario
   flavor: ''
-  statement: 做出一项新成果后，你最想接着做什么？
+  statement: 团队做出一个可用的机器学习原型，你最想接着做什么？
   options:
   - value: A
     label: 写成论文，和同行交流
