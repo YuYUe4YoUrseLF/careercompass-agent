@@ -84,7 +84,7 @@ flowchart TD
 
 Each answer runs one step of a LangGraph state graph (parse → score → route → ask or resolve). State lives in SQLite, so the web app, the CLI, the MCP server and the Agent Skill share one code path.
 
-## Evaluation (measured 2026-12-15)
+## Evaluation
 
 | Check | Result |
 | --- | --- |
@@ -92,7 +92,12 @@ Each answer runs one step of a LangGraph state graph (parse → score → route 
 | Distribution calibration (3 × 10,000 random sheets, `scripts/calibrate.py`) | every direction 1.97–9.79% (standard), 1.92–9.71% (quick), within the required 1.5–10% |
 | Hard gates / determinism | 0 violations in 3,000 sessions / 0 mismatches in 300 |
 | Proxy study (simulated respondents, n = 660) | top-1 79.1%, same track 89.2% |
-| Persona hit rate, retest stability, report faithfulness, injection resistance, latency and cost | pending (needs an API key) |
+| DeepSeek synthetic personas (64 valid sessions) | Top-1 46.9%, same track 59.4%, retest agreement 73.4% |
+| DeepSeek follow-ups | Top-1 46.9% with follow-ups and 42.2% without, a 4.7 percentage-point difference |
+| DeepSeek report faithfulness and injection resistance | The judge flagged 20.9% of sentences as unsupported. All 50 injection tests preserved the result. |
+| DeepSeek deep mode (5 sessions) | P95 step wait 1.8s, P95 report generation 4.7s |
+
+The [first DeepSeek run](evals/reports/deepseek-flash-2026-12-19.md) used non-thinking mode and generated 66 synthetic personas across 22 directions. Persona hit rate, retest agreement, and report faithfulness fell short of their targets. Human-labeled open-answer accuracy remains pending.
 
 The proxy respondents are generated from the role prototypes, so they measure consistency, not real accuracy. They also show adaptive follow-ups beating random ones by only +0.8 points on average over five seeds (+4.4 points against no follow-up when only sessions that triggered one are counted); this is recorded as a known issue.
 
