@@ -8,8 +8,8 @@
 | :---: | :---: | :---: | :---: |
 | <img src="docs/images/home.png" width="300" alt="首页"> | <img src="docs/images/question.png" width="150" alt="答题页"> | <img src="docs/images/result.png" width="300" alt="结果页"> | <img src="docs/images/poster.png" width="150" alt="结果海报"> |
 
-> 演示 GIF：按 [docs/RECORDING.md](docs/RECORDING.md) 录制后放在这里（命令行答题 + 结果海报）。
->
+<img src="docs/images/demo.gif" width="240" alt="职向测评流程演示">
+
 > English: [README_EN.md](README_EN.md)
 
 ## 22 个方向
@@ -198,9 +198,9 @@ API 按单进程部署（会话级锁在进程内）。需要多进程时，请�
 - [x] 接入 22 个职业形象和橘猫吉祥物
 - [ ] 接入 API Key，运行合成人格、重测、报告忠实度和注入防御评测，把真实数字写进本页
 - [ ] 人工标注至少 60 条开放回答，评测开放题解析准确率
-- [x] 为 22 个职业方向记录[招聘及招生来源](docs/career-sources.md)，其中标记的直链仍待复核
+- [x] 为 22 个职业方向记录[招聘及招生来源](docs/career-sources.md)，岗位页面已核对
 - [ ] 用真实作答校准题目区分度，继续验证[信息增益候选策略](evals/reports/followup-comparison.md)
-- [ ] 部署在线 Demo，录制演示 GIF
+- [ ] 部署在线 Demo
 - [ ] 收集真实用户的「准不准」反馈，用于校准
 
 ## 贡献与许可

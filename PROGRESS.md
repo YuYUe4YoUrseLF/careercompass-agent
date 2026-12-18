@@ -24,7 +24,7 @@
 ## 需人工执行
 - 在有 Docker 的机器上运行 `docker compose up --build` 并访问 http://localhost:3000
 - 推送到 GitHub 后确认 CI 全绿；把 README 徽章中的 `<your-name>` 换成你的用户名，并设置 `PUBLIC_REPO_URL`
-- 录制演示 GIF（docs/RECORDING.md）
+- README 手机实际答题演示已更新，包括结果及下载的海报。
 - 配置 `.env` 中的 `LLM_API_KEY` 后，运行 `careercompass play --auto-answer 1` 验证真实模型的旁白、开放题解析与报告（本环境无 Key，只用假模型验证过）
 - 审核 `data/questions/pool.yaml` 中 `author: agent` 的题目，以及 s1–s3、o1–o2 的 flavor
 - 为 `data/roles/*.yaml` 补充 `knowledge.sources`（真实 JD 或官方公告链接）
@@ -38,10 +38,10 @@
 ## 2026-12-19 交付复验
 
 - T1 原始仓库 226 项 Python 测试全部通过。复验离线基线，标准代理 Top-1 为 79.1%。
-- T2 完成 51 道追问题审核，更新题干并记录 22 个方向的官方资料。9 条来源的招聘直链需要复核，见 docs/career-sources.md。
+- T2 完成 51 道追问题审核，更新题干并记录 22 个方向的官方资料。其中原先未能打开的招聘直链已换为可查阅的官方招聘公告，见 docs/career-sources.md。
 - T3 已比较随机、原策略、信息增益候选。固定题量相对随机 +0.09 个百分点，保留原默认策略。见 evals/reports/followup-comparison.md。
 - T4 已接入标注 CSV 导入、JSONL 校验和评测入口。待提交至少 60 条脱敏的真实人工标注。
 - T5 已接入用户提供的 23 张角色图。全部生成透明正式图和头像，严格资产检查通过。生图服务的公开发布许可仍需由项目负责人确认。
 - T6 离线评测已复验。缺少 LLM_API_KEY，合成人格、真实重测、报告忠实度、注入防御、解析准确率及延迟和成本待实测。
-- T7 231 项 Python 测试、3 项 390px Playwright 测试、CLI、MCP 和数据资产校验通过。Docker 未安装，Compose 配置已静态检查。
+- T7 231 项 Python 测试、3 项 390px Playwright 测试、CLI、MCP 和数据资产校验通过。Docker 未安装，Compose 配置已静态检查，待 GitHub CI 运行容器构建与健康检查。
 - T8 中英文文档和发布配置已整理。未确认 GitHub 远端和发布授权，未推送。

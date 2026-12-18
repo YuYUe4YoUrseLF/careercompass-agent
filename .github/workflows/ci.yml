@@ -86,3 +86,24 @@ jobs:
         run: |
           pnpm exec playwright install --with-deps chromium
           pnpm test:e2e
+
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and start Compose services
+        run: |
+          docker compose config --quiet
+          docker compose up --build --detach --wait --wait-timeout 120
+      - name: Check API, webpage and real artwork
+        run: |
+          curl --fail --silent --show-error http://localhost:8000/api/health
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --output /dev/null http://localhost:3000/
+          curl --fail --silent --show-error --output /dev/null http://localhost:8000/assets/ip/avatar/ping.png
+      - name: Print container logs upon failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop Compose services
+        if: always()
+        run: docker compose down --volumes

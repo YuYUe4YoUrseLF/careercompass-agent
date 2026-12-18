@@ -8,8 +8,8 @@ A career-direction assessment and planning agent for computer-science students (
 | :---: | :---: | :---: | :---: |
 | <img src="docs/images/home.png" width="300" alt="Home"> | <img src="docs/images/question.png" width="150" alt="Question"> | <img src="docs/images/result.png" width="300" alt="Result"> | <img src="docs/images/poster.png" width="150" alt="Poster"> |
 
-> Demo GIF: record it as described in [docs/RECORDING.md](docs/RECORDING.md) and put it here.
->
+<img src="docs/images/demo.gif" width="240" alt="CareerCompass mobile walkthrough">
+
 > Chinese README: [README.md](README.md)
 
 ## The 22 directions
@@ -135,9 +135,9 @@ Per-session and daily budgets in `config.yaml` switch the product to offline mod
 - [x] Integrate the 22 career illustrations and the orange cat mascot
 - [ ] Run the LLM evaluation with an API key and publish the real numbers
 - [ ] Label at least 60 open answers by hand for the parser accuracy metric
-- [x] Document [recruitment and admissions sources](docs/career-sources.md) for all 22 directions, with direct-link checks still pending where marked
+- [x] Document [recruitment and admissions sources](docs/career-sources.md) for all 22 directions
 - [ ] Calibrate question discrimination with IRT and choose follow-ups by expected information gain
-- [ ] Deploy an online demo and record the demo GIF
+- [ ] Deploy an online demo
 
 Full specification: [AGENTS.md](AGENTS.md). Every deviation from it is logged in [DECISIONS.md](DECISIONS.md). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 
