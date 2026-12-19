@@ -96,13 +96,13 @@ Each answer runs one step of a LangGraph state graph (parse → score → route 
 | DeepSeek follow-ups | Top-1 46.9% with follow-ups and 42.2% without, a 4.7 percentage-point difference |
 | DeepSeek report faithfulness and injection resistance | The judge flagged 20.9% of sentences as unsupported. All 50 injection tests preserved the result. |
 | DeepSeek deep mode (5 sessions) | P95 step wait 1.8s, P95 report generation 4.7s |
-| Open-answer diagnostic against an unreviewed draft | 59/60 responses parsed. Agreement on draft-labeled items was 82.7% (124/150). |
+| Open answers against human-reviewed labels (60 responses) | 59/60 responses parsed. Agreement on annotated items was 77.7% (146/188), below the 85% target. |
 
-The [first DeepSeek run](evals/reports/deepseek-flash-2026-12-19.md) used non-thinking mode and generated 66 synthetic personas across 22 directions. Persona hit rate, retest agreement, and report faithfulness fell short of their targets. In the open-answer diagnostic, dimension agreement was 71.1% (59/83) and interest agreement was 97.0% (65/67). One parser failure was excluded. An independent human reference is still needed for the formal accuracy metric.
+The [first DeepSeek run](evals/reports/deepseek-flash-2026-12-19.md) used non-thinking mode and generated 66 synthetic personas across 22 directions. Persona hit rate, retest agreement, and report faithfulness fell short of their targets. For open answers, dimension agreement was 67.5% (83/123) and interest agreement was 96.9% (63/65). One failed response with one annotation was excluded. Unlabeled dimensions and interests are outside this metric, so it does not measure false positives for extra labels.
 
 The proxy respondents are generated from the role prototypes, so they measure consistency, not real accuracy. They also show adaptive follow-ups beating random ones by only +0.8 points on average over five seeds (+4.4 points against no follow-up when only sessions that triggered one are counted); this is recorded as a known issue.
 
-The release checks include 231 Python tests and three mobile end-to-end tests. See the [offline report](evals/reports/release-offline.md) and the [follow-up comparison](evals/reports/followup-comparison.md). Information gain improved Top-1 by 1.03 percentage points over random on independent seeds and by 0.09 points with equal question counts. The production selector remains in place.
+The release checks include 234 Python tests and three mobile end-to-end tests. See the [offline report](evals/reports/release-offline.md) and the [follow-up comparison](evals/reports/followup-comparison.md). Information gain improved Top-1 by 1.03 percentage points over random on independent seeds and by 0.09 points with equal question counts. The production selector remains in place.
 
 ![Proxy study confusion matrix](evals/reports/release-offline-proxy-confusion.png)
 
@@ -140,7 +140,7 @@ Per-session and daily budgets in `config.yaml` switch the product to offline mod
 
 - [x] Integrate the 22 career illustrations and the orange cat mascot
 - [ ] Expand the DeepSeek evaluation beyond the first measured sample
-- [ ] Label at least 60 open answers by hand for the parser accuracy metric
+- [x] Evaluate the parser on 60 human-reviewed open answers
 - [x] Document [recruitment and admissions sources](docs/career-sources.md) for all 22 directions
 - [ ] Calibrate question discrimination with IRT and choose follow-ups by expected information gain
 - [ ] Deploy an online demo
