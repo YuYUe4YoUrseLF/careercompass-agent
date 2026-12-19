@@ -5,6 +5,7 @@ A prompt file has two sections, ``## system`` and ``## user``. Variables use ``{
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass
 from functools import lru_cache
@@ -31,6 +32,11 @@ class Prompt:
 
 # current version of each prompt; older files stay in prompts/ for comparison
 CURRENT = {"narrator": "v2", "report": "v2", "report_judge": "v2"}
+
+
+def configured_prompt(name: str) -> Prompt:
+    """Allow explicit candidate selection without changing production defaults."""
+    return load_prompt(name, os.getenv(f"CAREERCOMPASS_{name.upper()}_VERSION") or None)
 
 
 @lru_cache(maxsize=32)

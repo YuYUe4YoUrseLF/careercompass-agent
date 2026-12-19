@@ -9,7 +9,7 @@ from pathlib import Path
 
 from careercompass.kb.schema import DIMENSION_LABELS, INTEREST_LABELS, TRACKS
 from careercompass.llm.client import LLMError
-from careercompass.llm.prompts import load_prompt
+from careercompass.llm.prompts import configured_prompt, load_prompt
 from careercompass.llm.usage import Usage
 from careercompass.render.report import (
     DEGREE_LABELS,
@@ -373,7 +373,65 @@ def report_is_valid(text: str, rt: Runtime, role_id: str) -> tuple[bool, str]:
     return True, ""
 
 
-def compose_report_text(state: SessionState, rt: Runtime) -> Iterator[str]:
+def report_facts(state: SessionState, rt: Runtime) -> dict:
+    """Information available to both report generation and faithfulness review."""
+    assert state.result_role
+    kb = rt.kb
+    role = kb.roles[state.result_role]
+    ip = kb.ips[role.ip]
+    cond = condition_labels(state.answers, kb)
+    c1 = next((str(a.value) for a in state.answers if a.question_id == "c1"), "")
+    quotes = list(dict.fromkeys(sanitize_user_text(e.quote)[:120] for e in state.evidence))[:3]
+    evidence = top_evidence(state.answers, kb, role) + [
+        f"开放回答原文：<user_answer>{q}</user_answer>" for q in quotes
+    ]
+    return dict(
+        ip_name=ip.name,
+        ip_persona=ip.persona,
+        role_name=role.name,
+        updated_at=role.knowledge.updated_at,
+        role_card=role.knowledge.model_dump(exclude={"sources"}),
+        skills="；".join(dict.fromkeys([*ip.abilities, *role.knowledge.core_skills])),
+        conditions_summary=f"{DEGREE_LABELS.get(c1, '未知')}；"
+        + "；".join(f"{k}={v}" for k, v in cond.items()),
+        trait_scores={d: round(v, 2) for d, v in state.trait_scores.items()},
+        gene_code=state.gene_code,
+        weak_dims="；".join(weak_dimensions(state.trait_scores, role)),
+        top_evidence=evidence,
+        structured_evidence=top_evidence(state.answers, kb, role),
+        thresholds=role.knowledge.thresholds,
+    )
+
+
+def render_candidate_report(body: str, facts: dict) -> str | None:
+    """Fill sections that describe the user directly from the assessment."""
+    match = re.fullmatch(
+        r"\s*## 需要的核心能力\s*\n(.+?)\n## 30 天行动计划\s*\n(.+?)\s*",
+        body,
+        flags=re.S,
+    )
+    if not match or any("##" in section or not section.strip() for section in match.groups()):
+        return None
+    skills, plan = (section.strip() for section in match.groups())
+    evidence = "\n".join(f"- {line}。" for line in facts["structured_evidence"])
+    threshold = "\n".join(f"- {line}" for line in facts["thresholds"]) or "暂无特别门槛提示。"
+    return (
+        "\n\n".join(
+            (
+                f"## 你的方向\n{facts['role_name']}。风格代码：{facts['gene_code'] or '暂无'}。",
+                f"## 为什么适合你\n{evidence or '目前的答题记录没有足够明确的单题证据。'}",
+                f"## 需要的核心能力\n{skills}",
+                f"## 可能的挑战\n{facts['weak_dims']}。",
+                f"## 30 天行动计划\n{plan}",
+                f"## 门槛提示\n{threshold}\n信息更新于 {facts['updated_at']}，以官方公告和招聘要求为准。",
+                DISCLAIMER,
+            )
+        )
+        + "\n"
+    )
+
+
+def compose_report_text(state: SessionState, rt: Runtime, *, version: str | None = None) -> Iterator[str]:
     """Yield the report in chunks.
 
     With the LLM allowed, text is streamed as it arrives; if the stream breaks or the finished text fails
@@ -395,28 +453,9 @@ def compose_report_text(state: SessionState, rt: Runtime) -> Iterator[str]:
     if not llm_allowed(state, kb, rt.llm):
         yield offline
         return
-    ip = kb.ips[role.ip]
-    cond = condition_labels(state.answers, kb)
-    c1 = next((str(a.value) for a in state.answers if a.question_id == "c1"), "")
-    quotes = list(dict.fromkeys(sanitize_user_text(e.quote)[:120] for e in state.evidence))[:3]
-    evidence = top_evidence(state.answers, kb, role) + [
-        f"开放回答原文：<user_answer>{q}</user_answer>" for q in quotes
-    ]
-    prompt = load_prompt("report")
-    system, user = prompt.render(
-        ip_name=ip.name,
-        ip_persona=ip.persona,
-        role_name=role.name,
-        updated_at=role.knowledge.updated_at,
-        role_card=role.knowledge.model_dump(exclude={"sources"}),
-        skills="；".join(dict.fromkeys([*ip.abilities, *role.knowledge.core_skills])),
-        conditions_summary=f"{DEGREE_LABELS.get(c1, '未知')}；"
-        + "；".join(f"{k}={v}" for k, v in cond.items()),
-        trait_scores={d: round(v, 2) for d, v in state.trait_scores.items()},
-        gene_code=state.gene_code,
-        weak_dims="；".join(weak_dimensions(state.trait_scores, role)),
-        top_evidence=evidence,
-    )
+    facts = report_facts(state, rt)
+    prompt = load_prompt("report", version) if version else configured_prompt("report")
+    system, user = prompt.render(**facts)
     cfg = kb.config.llm
     chunks: list[str] = []
     try:
@@ -432,21 +471,28 @@ def compose_report_text(state: SessionState, rt: Runtime) -> Iterator[str]:
                 _account(state, piece)
             else:
                 chunks.append(piece)
-                yield piece
+                if prompt.version != "v3":
+                    yield piece
     except LLMError as e:
         _account(state, e.usage)
         state.trace.append("report: LLM failed, offline template used")
-        if chunks:
+        if chunks and prompt.version != "v3":
             yield REPORT_RESET
         yield offline
         return
-    ok, why = report_is_valid("".join(chunks), rt, role.id)
+    report = "".join(chunks)
+    if prompt.version == "v3":
+        report = render_candidate_report(report, facts) or ""
+    ok, why = report_is_valid(report, rt, role.id)
     if not ok:
         state.trace.append(f"report: LLM output rejected ({why}), offline template used")
-        yield REPORT_RESET
+        if prompt.version != "v3":
+            yield REPORT_RESET
         yield offline
         return
-    if DISCLAIMER not in "".join(chunks):
+    if prompt.version == "v3":
+        yield report
+    elif DISCLAIMER not in report:
         yield f"\n\n{DISCLAIMER}\n"
     state.trace.append("report: generated by LLM")
 

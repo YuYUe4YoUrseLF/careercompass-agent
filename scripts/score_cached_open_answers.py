@@ -29,6 +29,10 @@ def summarize(labeled: list[dict], predictions: list[dict]) -> dict:
     interests = {"matched": 0, "total": 0}
     failed = 0
     failed_items = 0
+    outcomes = {
+        f"D{i}": {"annotated": 0, "matched": 0, "omitted": 0, "wrong_direction": 0, "predicted_on_blank": 0}
+        for i in range(1, 7)
+    }
     for row in labeled:
         identifier = row["id"]
         cached = by_id.get(identifier)
@@ -38,6 +42,16 @@ def summarize(labeled: list[dict], predictions: list[dict]) -> dict:
             failed += 1
             failed_items += len(row["labels"]) + len(row["interests"])
             continue
+        for key, counts in outcomes.items():
+            expected = row["labels"].get(key)
+            actual = cached["dimensions"].get(key)
+            if expected is None:
+                counts["predicted_on_blank"] += actual is not None
+                continue
+            counts["annotated"] += 1
+            counts["matched"] += expected == actual
+            counts["omitted"] += actual is None
+            counts["wrong_direction"] += actual is not None and actual != expected
         dimensions["total"] += len(row["labels"])
         dimensions["matched"] += sum(
             cached["dimensions"].get(key) == value for key, value in row["labels"].items()
@@ -57,7 +71,24 @@ def summarize(labeled: list[dict], predictions: list[dict]) -> dict:
         "matched": matched,
         "compared": total,
         "agreement": matched / total,
+        "all_annotated_items_agreement": matched / (total + failed_items),
+        "dimension_diagnostics": outcomes,
     }
+
+
+def fill_missing_d4(baseline: list[dict], supplemental: list[dict]) -> list[dict]:
+    """Combine caches for diagnostics without changing either underlying prediction."""
+    by_answer = {
+        (p["id"], p["fingerprint"]): p["dimensions"].get("D4") for p in supplemental if not p["failed"]
+    }
+    combined = []
+    for prediction in baseline:
+        dimensions = dict(prediction["dimensions"])
+        candidate = by_answer.get((prediction["id"], prediction["fingerprint"]))
+        if not prediction["failed"] and candidate in (-1, 1):
+            dimensions.setdefault("D4", candidate)
+        combined.append({**prediction, "dimensions": dimensions})
+    return combined
 
 
 def main() -> int:
@@ -65,6 +96,7 @@ def main() -> int:
     parser.add_argument("annotations", type=Path, help="逐条标注的 CSV")
     parser.add_argument("predictions", type=Path, help="已缓存的模型预测 JSONL")
     parser.add_argument("--reference", choices=["draft", "human-reviewed"], required=True)
+    parser.add_argument("--supplemental-d4", type=Path, help="exploratory second cache for missing D4 only")
     args = parser.parse_args()
     try:
         labeled = import_csv(args.annotations)
@@ -74,10 +106,23 @@ def main() -> int:
         predictions = [
             json.loads(line) for line in args.predictions.read_text(encoding="utf-8").splitlines() if line
         ]
+        if args.supplemental_d4:
+            supplemental = [
+                json.loads(line)
+                for line in args.supplemental_d4.read_text(encoding="utf-8").splitlines()
+                if line
+            ]
+            predictions = fill_missing_d4(predictions, supplemental)
         result = summarize(labeled, predictions)
     except (ValueError, TypeError, KeyError, OSError) as error:
         parser.error(str(error))
-    print(json.dumps({"reference": args.reference, **result}, ensure_ascii=False, indent=2))
+    print(
+        json.dumps(
+            {"reference": args.reference, "supplemental_d4": bool(args.supplemental_d4), **result},
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
     return 0
 
 

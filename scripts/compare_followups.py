@@ -19,7 +19,7 @@ from careercompass.scoring.tiebreak import resolve  # noqa: E402
 from careercompass.scoring.types import Answer  # noqa: E402
 
 
-def equal_budget(kb, seed: int, per_role: int, strategies: tuple[str, ...]) -> None:
+def equal_budget(kb, seed: int, per_role: int, strategies: tuple[str, ...], *, oracle: bool = False) -> None:
     """Replay the same core session and spend one question when the production gate fires."""
     respondent_rng = Random(seed)
     selectors = {}
@@ -29,7 +29,13 @@ def equal_budget(kb, seed: int, per_role: int, strategies: tuple[str, ...]) -> N
     scores = Counter()
     repeated = Counter()
     triggered = 0
+    oracle_correct = missed_before = missed_outside = 0
     mode = "standard"
+
+    def answer_winner(run, policy, qid):
+        q = kb.questions[qid]
+        answer = Answer(question_id=qid, value=policy(q, qid, run.answers))
+        return resolve(score([*run.answers, answer], kb), kb).role
 
     def select(run, policy, selector):
         before = run.final.result
@@ -39,9 +45,7 @@ def equal_budget(kb, seed: int, per_role: int, strategies: tuple[str, ...]) -> N
         qid = selector(before, kb, asked, mode)
         if qid is None:
             raise RuntimeError("A selector could not spend its one-question budget")
-        q = kb.questions[qid]
-        new_answer = Answer(question_id=qid, value=policy(q, qid, run.answers))
-        return resolve(score([*run.answers, new_answer], kb), kb).role
+        return answer_winner(run, policy, qid)
 
     for role in kb.role_list():
         for _ in range(per_role):
@@ -54,7 +58,29 @@ def equal_budget(kb, seed: int, per_role: int, strategies: tuple[str, ...]) -> N
                 with offline.followup_strategy("none", kb):
                     run = run_session(kb, mode, policy)
                 states.append((run, policy, respondent.rng.getstate()))
-            triggered += states[0][0].final.result.margin < kb.config.scoring.epsilon
+            run, policy, rng_state = states[0]
+            fires = run.final.result.margin < kb.config.scoring.epsilon
+            triggered += fires
+            if oracle:
+                missed = run.final.winner != role.id
+                missed_before += missed
+                missed_outside += missed and not fires
+                if fires:
+                    asked = {answer.question_id for answer in run.answers}
+                    for q in kb.questions.values():
+                        if (
+                            q.core
+                            or q.id in asked
+                            or mode not in q.modes
+                            or q.type in ("condition", "open", "rank")
+                        ):
+                            continue
+                        respondent.rng.setstate(rng_state)
+                        if answer_winner(run, policy, q.id) == role.id:
+                            oracle_correct += 1
+                            break
+                else:
+                    oracle_correct += not missed
             for name, selector in selectors.items():
                 winners = []
                 for run, policy, state in states:
@@ -67,6 +93,12 @@ def equal_budget(kb, seed: int, per_role: int, strategies: tuple[str, ...]) -> N
     for name in strategies:
         print(f"- {name}：Top-1 {scores[name] / n:.2%}（{repeated[name] / n:.2%}）")
     print(f"- 候选相对随机 {(scores['information_gain'] - scores['random']) / n * 100:+.2f} 个百分点。")
+    if oracle:
+        print(f"- 核心题误判 {missed_before}/{n}，其中 {missed_outside} 份未触发追问。")
+        print(
+            f"- 已知模拟答案时可达到 {oracle_correct / n:.2%}，"
+            f"相对随机最多 {(oracle_correct - scores['random']) / n * 100:+.2f} 个百分点。"
+        )
 
 
 def main() -> None:
@@ -74,13 +106,18 @@ def main() -> None:
     parser.add_argument("--seeds", nargs="+", type=int, required=True)
     parser.add_argument("--per-role", type=int, default=30)
     parser.add_argument("--equal-budget", action="store_true")
+    parser.add_argument(
+        "--oracle", action="store_true", help="offline upper bound for the one-question simulation"
+    )
     args = parser.parse_args()
+    if args.oracle and not args.equal_budget:
+        parser.error("--oracle requires --equal-budget")
     kb = default_kb()
     strategies = ("random", "adaptive", "information_gain")
     if args.equal_budget:
         for seed in args.seeds:
             print(f"\n### 种子 {seed}，每方向 {args.per_role} 人\n")
-            equal_budget(kb, seed, args.per_role, strategies)
+            equal_budget(kb, seed, args.per_role, strategies, oracle=args.oracle)
         return
     gains = {name: [] for name in strategies[1:]}
     print(f"种子 {args.seeds}，每种子每方向 {args.per_role} 人，ε={kb.config.scoring.epsilon}")

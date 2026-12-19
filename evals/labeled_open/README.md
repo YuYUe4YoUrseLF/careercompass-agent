@@ -46,3 +46,12 @@ python scripts/open_labels.py evals/labeled_open/private/answers.csv --require-6
 ```sh
 python scripts/score_cached_open_answers.py evals/labeled_open/private/answers_annotated.csv evals/labeled_open/private/deepseek-open-predictions.jsonl --reference human-reviewed
 ```
+
+
+## 独立验证
+
+新一轮收集尚未用于开发的参与者回答。用随机参与者 ID，两个开放题保持同一参与者前缀，并按参与者划分开发集和验证集。沿用模板，允许复核者记录「证据不足」或「双向冲突」的原因，并在比较模型之前锁定标签。记录真实作答来源和标注来源。正式评测至少 60 条，原文在获得参与者同意并脱敏后才交给评测服务。
+
+职业推荐反馈可以通过本地表格记录参与者 ID、自主期望方向、Top-3 认可情况、满意度和原因。愿意重测的参与者保留相同 ID，并将两次结果标记为不同轮次。无需收集姓名、联系方式或学校。
+
+`score_cached_open_answers.py` 的 `dimension_diagnostics` 分别统计已标注项命中、漏检、方向错误及空白标注上的预测数。空白混合了证据不足与冲突，现有标注不能据此估计精确率或 F1。若有第二份带相同指纹的缓存，可以通过 `--supplemental-d4` 进行只补缺失 D4 的开发诊断。此选项仅用于离线对照。

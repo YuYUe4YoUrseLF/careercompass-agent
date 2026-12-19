@@ -98,6 +98,12 @@ Each answer runs one step of a LangGraph state graph (parse → score → route 
 | DeepSeek deep mode (5 sessions) | P95 step wait 1.8s, P95 report generation 4.7s |
 | Open answers against human-reviewed labels (60 responses) | 59/60 responses parsed. Agreement on annotated items was 77.7% (146/188), below the 85% target. |
 
+On the same 60 development answers, the two standalone parser candidates reached 50.8% (96/189) and 50.3% (95/189). Filling missing D4 values from a second prediction cache gave 88.8% (167/188) in an exploratory replay and produced 16 predictions on blank human D4 labels. Production still uses the original parser.
+
+On six seeded random sessions, the same original judge found 37/150 unsupported statements (24.7%) in v2 reports and 14/136 (10.3%) in v3 reports. The new judge scored the old and new generators at 26/108 (24.1%, one of six judgments failed) and 4/80 (5.0%, six valid judgments), respectively. Neither generator fell back. The candidate remains opt-in pending independent and human validation.
+
+The paired report diagnostic is available as `python scripts/compare_reports.py --samples 6 --max-usd 0.25`. The five new seeded one-question proxy runs found a mean oracle ceiling of +3.82 percentage points above random under the current trigger. This ceiling applies to the specified simulation and budget.
+
 The [first DeepSeek run](evals/reports/deepseek-flash-2026-12-19.md) used non-thinking mode and generated 66 synthetic personas across 22 directions. Persona hit rate, retest agreement, and report faithfulness fell short of their targets. For open answers, dimension agreement was 67.5% (83/123) and interest agreement was 96.9% (63/65). One failed response with one annotation was excluded. Unlabeled dimensions and interests are outside this metric, so it does not measure false positives for extra labels.
 
 The proxy respondents are generated from the role prototypes, so they measure consistency, not real accuracy. They also show adaptive follow-ups beating random ones by only +0.8 points on average over five seeds (+4.4 points against no follow-up when only sessions that triggered one are counted); this is recorded as a known issue.

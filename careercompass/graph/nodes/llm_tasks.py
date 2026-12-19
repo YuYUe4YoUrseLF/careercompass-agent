@@ -8,7 +8,7 @@ from careercompass.kb.loader import KnowledgeBase
 from careercompass.kb.schema import DIMENSION_LABELS, INTEREST_LABELS, Question
 from careercompass.llm import budget, tracing
 from careercompass.llm.client import LLMClient, LLMError
-from careercompass.llm.prompts import load_prompt
+from careercompass.llm.prompts import configured_prompt, load_prompt
 from careercompass.llm.schemas import NarrationOut, OpenParseOut
 from careercompass.llm.usage import Usage
 from careercompass.render.report import DEGREE_LABELS
@@ -176,7 +176,7 @@ def parse_open_answer(state: SessionState, kb: KnowledgeBase, llm: LLMClient, q:
         f"- {d} {n}：负极「{neg}」，正极「{pos}」" for d, (n, neg, pos) in DIMENSION_LABELS.items()
     )
     ints = "\n".join(f"- {k}：{name}" for k, (name, _) in INTEREST_LABELS.items())
-    prompt = load_prompt("open_parser")
+    prompt = configured_prompt("open_parser")
     system, user = prompt.render(
         dimension_definitions=dims, interest_domains=ints, question_statement=q.statement, answer_text=clean
     )
@@ -205,7 +205,7 @@ def parse_open_answer(state: SessionState, kb: KnowledgeBase, llm: LLMClient, q:
         tracing.record(
             {
                 "task": "open_parser",
-                **meta(state, "open_parser"),
+                **meta(state, "open_parser", prompt.version),
                 "event": "flagged",
                 "flags": sorted(bad_flags),
             }
@@ -224,19 +224,34 @@ def parse_open_answer(state: SessionState, kb: KnowledgeBase, llm: LLMClient, q:
         seen.add(key)
         return True
 
-    for e in out.evidence:
-        if ok(e.quote, "dimension", e.dimension):
-            state.evidence.append(
-                Evidence(
-                    question_id=q.id,
-                    quote=e.quote.strip(),
-                    kind="dimension",
-                    target=e.dimension,
-                    direction=e.direction,
-                    strength=e.strength,
-                )
+    guarded = set(DIMENSION_LABELS) if prompt.version == "v2" else {"D4"} if prompt.version == "v3" else set()
+    dimension_evidence = [
+        e for e in out.evidence if e.dimension not in guarded and ok(e.quote, "dimension", e.dimension)
+    ]
+    for dimension in sorted(guarded):
+        candidates = [e for e in out.evidence if e.dimension == dimension]
+        supported = [
+            e
+            for e in candidates
+            if _visible_len(e.quote.strip()) >= MIN_QUOTE_CHARS and e.quote.strip() in clean
+        ]
+        if supported and len({e.direction for e in supported}) == 1:
+            dimension_evidence.append(max(supported, key=lambda e: e.strength))
+            dropped += len(candidates) - 1
+        else:
+            dropped += len(candidates)
+    for e in dimension_evidence:
+        state.evidence.append(
+            Evidence(
+                question_id=q.id,
+                quote=e.quote.strip(),
+                kind="dimension",
+                target=e.dimension,
+                direction=e.direction,
+                strength=e.strength,
             )
-            added += 1
+        )
+        added += 1
     for e in out.interests:
         if ok(e.quote, "interest", e.domain):
             state.evidence.append(
