@@ -100,15 +100,21 @@ Each answer runs one step of a LangGraph state graph (parse → score → route 
 
 On the same 60 development answers, the two standalone parser candidates reached 50.8% (96/189) and 50.3% (95/189). Filling missing D4 values from a second prediction cache gave 88.8% (167/188) in an exploratory replay and produced 16 predictions on blank human D4 labels. Production still uses the original parser.
 
+On 60 separately collected answers from 30 respondents, the original parser scored 70.6% (154/218). The D4 candidate alone scored 43.7% (94/215, one failed response). The offline replay that used the second cache only for missing D4 values reached 80.3% (175/218), below the 85% target. Correct D4 values increased from 8/36 to 29/36. Predictions on blank D4 labels increased from 5 to 14.
+
 On six seeded random sessions, the same original judge found 37/150 unsupported statements (24.7%) in v2 reports and 14/136 (10.3%) in v3 reports. The new judge scored the old and new generators at 26/108 (24.1%, one of six judgments failed) and 4/80 (5.0%, six valid judgments), respectively. Neither generator fell back. The candidate remains opt-in pending independent and human validation.
 
 The paired report diagnostic is available as `python scripts/compare_reports.py --samples 6 --max-usd 0.25`. The five new seeded one-question proxy runs found a mean oracle ceiling of +3.82 percentage points above random under the current trigger. This ceiling applies to the specified simulation and budget.
 
 The [first DeepSeek run](evals/reports/deepseek-flash-2026-12-19.md) used non-thinking mode and generated 66 synthetic personas across 22 directions. Persona hit rate, retest agreement, and report faithfulness fell short of their targets. For open answers, dimension agreement was 67.5% (83/123) and interest agreement was 96.9% (63/65). One failed response with one annotation was excluded. Unlabeled dimensions and interests are outside this metric, so it does not measure false positives for extra labels.
 
+The optional runtime D4 supplement makes a second request only when the original parser leaves D4 missing. The revised supplement reached 88.0% (161/183) on the historical development answers, or 85.2% (161/189) including failed parses in the denominator. It predicted D4 on 17 blank labels, and remains disabled by default.
+
+Report v4 selects from catalog skills and actions while the application renders the assessment facts. On eight new seeded random sessions, the shared-context judge flagged 8/96 statements for v3 and 3/84 for v4 (one v4 judgment failed). The original judge flagged 17/187 and 22/124, respectively. Neither generator fell back, and v4 remains opt-in. Prioritizing follow-ups by disagreement between trait and interest scores showed an average change of approximately −0.06 percentage points versus random across 3,300 proxy sessions at the same question budget. The production trigger remains in place.
+
 The proxy respondents are generated from the role prototypes, so they measure consistency, not real accuracy. They also show adaptive follow-ups beating random ones by only +0.8 points on average over five seeds (+4.4 points against no follow-up when only sessions that triggered one are counted); this is recorded as a known issue.
 
-The release checks include 234 Python tests and three mobile end-to-end tests. See the [offline report](evals/reports/release-offline.md) and the [follow-up comparison](evals/reports/followup-comparison.md). Information gain improved Top-1 by 1.03 percentage points over random on independent seeds and by 0.09 points with equal question counts. The production selector remains in place.
+The release checks include 238 Python tests and three mobile end-to-end tests. See the [offline report](evals/reports/release-offline.md) and the [follow-up comparison](evals/reports/followup-comparison.md). Information gain improved Top-1 by 1.03 percentage points over random on independent seeds and by 0.09 points with equal question counts. The production selector remains in place.
 
 ![Proxy study confusion matrix](evals/reports/release-offline-proxy-confusion.png)
 

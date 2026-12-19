@@ -25,7 +25,10 @@ from careercompass.scoring.simulate import random_policy  # noqa: E402
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--samples", type=int, default=6)
+    ap.add_argument("--seed", type=int, default=8401)
+    ap.add_argument("--generators", nargs="+", choices=["v2", "v3", "v4"], default=["v2", "v3"])
     ap.add_argument("--max-usd", type=float, required=True)
+    ap.add_argument("--deepseek-no-thinking", action="store_true")
     args = ap.parse_args()
     if args.samples < 1 or args.max_usd <= 0:
         ap.error("样本量和预算须为正数")
@@ -35,19 +38,30 @@ def main() -> int:
     if llm is None:
         ap.error("缺少已配置的评测模型")
     llm.max_retries = 0
+    if args.deepseek_no_thinking:
+        if not llm.model.startswith("deepseek-"):
+            ap.error("非思考选项仅适用于 DeepSeek 模型")
+        transport = llm._client.chat.completions
+        create = transport.create
+
+        def create_without_thinking(**kwargs):
+            kwargs["extra_body"] = {"thinking": {"type": "disabled"}}
+            return create(**kwargs)
+
+        transport.create = create_without_thinking
     spend = Spend(args.max_usd)
     offline = Runtime(kb=kb)
     online = Runtime(kb=kb, llm=llm)
-    results = {(g, j): JudgeResult() for g in ("v2", "v3") for j in ("v2", "v3")}
+    results = {(g, j): JudgeResult() for g in args.generators for j in ("v2", "v3")}
     stopped = False
     try:
-        for seed in range(8401, 8401 + args.samples):
+        for seed in range(args.seed, args.seed + args.samples):
             policy = random_policy(random.Random(seed))
             session = new_session("standard", offline)
             while not session.done:
                 qid = session.pending.question_id
                 session = submit(session, qid, policy(kb.questions.get(qid), qid, session.answers), offline)
-            for generator in ("v2", "v3"):
+            for generator in args.generators:
                 state = session.model_copy(deep=True)
                 state.llm_enabled = True
                 started = time.perf_counter()
@@ -73,6 +87,8 @@ def main() -> int:
                 "model": llm.model,
                 "dataset": "seeded random standard-session diagnostic",
                 "samples_requested": args.samples,
+                "seed": args.seed,
+                "deepseek_no_thinking": args.deepseek_no_thinking,
                 "cost_usd_estimate": spend.usage.cost_usd,
                 "stopped": stopped,
                 "comparisons": {f"{g}+{j}": asdict(r) for (g, j), r in results.items()},

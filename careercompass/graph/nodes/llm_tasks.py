@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 
 from careercompass.kb.loader import KnowledgeBase
@@ -252,6 +253,13 @@ def parse_open_answer(state: SessionState, kb: KnowledgeBase, llm: LLMClient, q:
             )
         )
         added += 1
+    if (
+        prompt.version == "v1"
+        and os.getenv("CAREERCOMPASS_D4_SUPPLEMENT") == "1"
+        and not any(e.dimension == "D4" and e.strength > 0 for e in dimension_evidence)
+        and llm_allowed(state, kb, llm)
+    ):
+        added += supplement_d4(state, kb, llm, q, clean)
     for e in out.interests:
         if ok(e.quote, "interest", e.domain):
             state.evidence.append(
@@ -265,3 +273,47 @@ def parse_open_answer(state: SessionState, kb: KnowledgeBase, llm: LLMClient, q:
             )
             added += 1
     state.trace.append(f"parser: {q.id} -> {added} evidence kept, {dropped} dropped")
+
+
+def supplement_d4(state: SessionState, kb: KnowledgeBase, llm: LLMClient, q: Question, clean: str) -> int:
+    prompt = configured_prompt("open_d4")
+    system, user = prompt.render(question_statement=q.statement, answer_text=clean)
+    try:
+        out, usage = llm.complete_json(
+            "open_d4",
+            system,
+            user,
+            OpenParseOut,
+            0.0,
+            min(kb.config.llm.max_tokens["parser"], 240),
+            meta=meta(state, "open_d4", prompt.version),
+        )
+    except LLMError as error:
+        _account(state, error.usage)
+        state.trace.append(f"parser: {q.id} D4 supplement failed")
+        return 0
+    _account(state, usage)
+    if out.flags:
+        return 0
+    candidates = [
+        e
+        for e in out.evidence
+        if e.dimension == "D4"
+        and e.strength > 0
+        and _visible_len(e.quote.strip()) >= MIN_QUOTE_CHARS
+        and e.quote.strip() in clean
+    ]
+    if not candidates or len({e.direction for e in candidates}) != 1:
+        return 0
+    chosen = max(candidates, key=lambda e: e.strength)
+    state.evidence.append(
+        Evidence(
+            question_id=q.id,
+            quote=chosen.quote.strip(),
+            kind="dimension",
+            target="D4",
+            direction=chosen.direction,
+            strength=chosen.strength,
+        )
+    )
+    return 1

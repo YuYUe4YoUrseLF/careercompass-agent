@@ -55,3 +55,17 @@ python scripts/score_cached_open_answers.py evals/labeled_open/private/answers_a
 职业推荐反馈可以通过本地表格记录参与者 ID、自主期望方向、Top-3 认可情况、满意度和原因。愿意重测的参与者保留相同 ID，并将两次结果标记为不同轮次。无需收集姓名、联系方式或学校。
 
 `score_cached_open_answers.py` 的 `dimension_diagnostics` 分别统计已标注项命中、漏检、方向错误及空白标注上的预测数。空白混合了证据不足与冲突，现有标注不能据此估计精确率或 F1。若有第二份带相同指纹的缓存，可以通过 `--supplemental-d4` 进行只补缺失 D4 的开发诊断。此选项仅用于离线对照。
+
+
+## 复现预测
+
+将原文和带标签的表格分别保存。以下命令只读取没有标签的原文表，输出缓存不要提交。
+
+```sh
+python scripts/cache_open_predictions.py path/to/raw.csv --cache evals/labeled_open/private/d4-candidate.jsonl \
+  --variant d4 --max-usd 0.20 --deepseek-no-thinking
+python scripts/score_cached_open_answers.py path/to/annotated.csv \
+  evals/labeled_open/private/d4-candidate.jsonl --reference human-reviewed
+```
+
+`--variant v1` 跑生产解析器，`--variant v3` 跑此前单独使用的 D4 候选，`--variant d4` 跑产品中的按需补判。按需补判与旧缓存直接合并是两种不同的实验。测试环境可用 `CAREERCOMPASS_D4_SUPPLEMENT=1` 启用补判。

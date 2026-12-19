@@ -33,6 +33,11 @@ class OpenParseOut(BaseModel):
     flags: list[str] = []
 
 
+class ReportSelection(BaseModel):
+    skill_ids: list[int] = Field(min_length=1, max_length=3)
+    action_ids: list[int] = Field(min_length=1, max_length=4)
+
+
 class PersonaOut(BaseModel):
     degree: Literal["ug_low", "ug_high", "master", "phd"]
     persona: str

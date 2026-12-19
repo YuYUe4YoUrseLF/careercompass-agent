@@ -31,7 +31,7 @@ class Prompt:
 
 
 # current version of each prompt; older files stay in prompts/ for comparison
-CURRENT = {"narrator": "v2", "report": "v2", "report_judge": "v2"}
+CURRENT = {"narrator": "v2", "report": "v2", "report_judge": "v2", "open_d4": "v2"}
 
 
 def configured_prompt(name: str) -> Prompt:

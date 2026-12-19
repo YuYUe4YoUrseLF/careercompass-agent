@@ -101,6 +101,73 @@ def equal_budget(kb, seed: int, per_role: int, strategies: tuple[str, ...], *, o
         )
 
 
+def compare_gates(kb, seed: int, per_role: int) -> None:
+    """Allocate the existing one-question budget by score margin and channel disagreement."""
+    from careercompass.evaluation.followup_candidate import information_gain
+
+    rng = Random(seed)
+    records = []
+    with offline.followup_strategy("none", kb):
+        for role in kb.role_list():
+            for _ in range(per_role):
+                respondent = offline.make_respondent(role, Random(rng.random()))
+                policy = offline.proxy_policy(respondent, kb)
+                run = run_session(kb, "standard", policy)
+                result = run.final.result
+                if len(result.ranking) < 2:
+                    priority = float("inf")
+                else:
+                    first, second = result.ranking[:2]
+                    disagree = (first.trait_fit - second.trait_fit) * (
+                        first.interest_fit - second.interest_fit
+                    ) < 0
+                    priority = result.margin / (2 if disagree else 1)
+                records.append((role.id, run, respondent, policy, respondent.rng.getstate(), priority))
+
+    current = {i for i, r in enumerate(records) if r[1].final.result.margin < kb.config.scoring.epsilon}
+    reordered = set(sorted(range(len(records)), key=lambda i: (records[i][-1], i))[: len(current)])
+    methods = {
+        "original_gate_random": (current, "random"),
+        "original_gate_adaptive": (current, "adaptive"),
+        "original_gate_information_gain": (current, "information_gain"),
+        "disagreement_gate_information_gain": (reordered, "information_gain"),
+    }
+
+    winner_counts = {}
+    for method, (chosen, strategy) in methods.items():
+        scores = Counter()
+        with offline.followup_strategy(strategy, kb, seed):
+            for i, (target, run, respondent, policy, rng_state, _) in enumerate(records):
+                winner = run.final.winner
+                if i in chosen:
+                    asked = {answer.question_id for answer in run.answers}
+                    selector = (
+                        information_gain if strategy == "information_gain" else adaptive.select_followup
+                    )
+                    qid = selector(run.final.result, kb, asked, "standard")
+                    if qid is None:
+                        raise RuntimeError("A selector could not spend its one-question budget")
+                    respondent.rng.setstate(rng_state)
+                    answer = Answer(question_id=qid, value=policy(kb.questions[qid], qid, run.answers))
+                    winner = resolve(score([*run.answers, answer], kb), kb).role
+                scores["top1"] += winner == target
+                scores["same_track"] += kb.roles[winner].track == kb.roles[target].track
+                scores[winner] += 1
+        winner_counts[method] = scores
+    n = len(records)
+    baseline = winner_counts["original_gate_random"]["top1"]
+    print(
+        f"种子 {seed}，每种策略发出 {len(current)}/{n} 道追问，调整触发对象 {len(reordered - current)} 人。"
+    )
+    for method, result in winner_counts.items():
+        shares = [result[role] / n for role in kb.roles]
+        print(
+            f"{method}: Top-1 {result['top1'] / n:.2%}, 同赛道 {result['same_track'] / n:.2%}, "
+            f"推荐占比 {min(shares):.2%}–{max(shares):.2%}, "
+            f"相对随机 {(result['top1'] - baseline) / n * 100:+.2f} pp"
+        )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--seeds", nargs="+", type=int, required=True)
@@ -109,11 +176,16 @@ def main() -> None:
     parser.add_argument(
         "--oracle", action="store_true", help="offline upper bound for the one-question simulation"
     )
+    parser.add_argument("--compare-gates", action="store_true")
     args = parser.parse_args()
     if args.oracle and not args.equal_budget:
         parser.error("--oracle requires --equal-budget")
     kb = default_kb()
     strategies = ("random", "adaptive", "information_gain")
+    if args.compare_gates:
+        for seed in args.seeds:
+            compare_gates(kb, seed, args.per_role)
+        return
     if args.equal_budget:
         for seed in args.seeds:
             print(f"\n### 种子 {seed}，每方向 {args.per_role} 人\n")
