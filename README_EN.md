@@ -110,11 +110,13 @@ The [first DeepSeek run](evals/reports/deepseek-flash-2026-12-19.md) used non-th
 
 The optional runtime D4 supplement makes a second request only when the original parser leaves D4 missing. The revised supplement reached 88.0% (161/183) on the historical development answers, or 85.2% (161/189) including failed parses in the denominator. On the same 60 validation answers, the runtime supplement scored 76.6% (167/218), with zero failed parses. It matched 26/36 D4 labels and returned a direction on 19 of the 24 blank D4 labels. It remains disabled by default.
 
+A second human review confirmed that all 24 blank D4 labels lacked sufficient evidence. The original parser, offline D4 replay, and runtime supplement assigned directions to 5, 14, and 19 of those answers. Directional precision was 47.1%, 60.4%, and 50.0%, respectively. Correcting every D4 label alone would lift the original parser to at most 83.5% (182/218) on the existing agreement metric, below the 85% target. The original parser matched 26/41 D3 labels and 4/13 D5 labels.
+
 Report v4 selects from catalog skills and actions while the application renders the assessment facts. On eight new seeded random sessions, the shared-context judge flagged 8/96 statements for v3 and 3/84 for v4 (one v4 judgment failed). The original judge flagged 17/187 and 22/124, respectively. Neither generator fell back, and v4 remains opt-in. Prioritizing follow-ups by disagreement between trait and interest scores showed an average change of approximately −0.06 percentage points versus random across 3,300 proxy sessions at the same question budget. The production trigger remains in place.
 
 The proxy respondents are generated from the role prototypes, so they measure consistency, not real accuracy. They also show adaptive follow-ups beating random ones by only +0.8 points on average over five seeds (+4.4 points against no follow-up when only sessions that triggered one are counted); this is recorded as a known issue.
 
-The release checks include 238 Python tests and three mobile end-to-end tests. See the [offline report](evals/reports/release-offline.md) and the [follow-up comparison](evals/reports/followup-comparison.md). Information gain improved Top-1 by 1.03 percentage points over random on independent seeds and by 0.09 points with equal question counts. The production selector remains in place.
+The release checks include 240 Python tests and three mobile end-to-end tests. See the [offline report](evals/reports/release-offline.md) and the [follow-up comparison](evals/reports/followup-comparison.md). Information gain improved Top-1 by 1.03 percentage points over random on independent seeds and by 0.09 points with equal question counts. The production selector remains in place.
 
 ![Proxy study confusion matrix](evals/reports/release-offline-proxy-confusion.png)
 

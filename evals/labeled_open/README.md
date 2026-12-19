@@ -69,3 +69,5 @@ python scripts/score_cached_open_answers.py path/to/annotated.csv \
 ```
 
 `--variant v1` 跑生产解析器，`--variant v3` 跑此前单独使用的 D4 候选，`--variant d4` 跑产品中的按需补判。按需补判与旧缓存直接合并是两种不同的实验。测试环境可用 `CAREERCOMPASS_D4_SUPPLEMENT=1` 启用补判。
+
+如果有覆盖全部原留空记录的 D4 人工复核表，给计分命令追加 `--d4-review path/to/review.csv`。计分会校验题号、原文、方向和引文，并单独统计复核后仍缺信号的预测。D4 方向精确率按命中数除以已输出的方向数计算，原有总一致率仍以人工标注项为分母。两份原始 CSV 均保留原样。
