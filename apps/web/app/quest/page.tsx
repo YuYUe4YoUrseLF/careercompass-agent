@@ -217,7 +217,11 @@ function QuestInner() {
     : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0 }, transition: { duration: 0.2 } };
 
   return (
-    <div className="mx-auto max-w-2xl px-5 pb-24">
+    <div
+      className="mx-auto max-w-2xl px-5 pb-24"
+      data-quest-current={interlude ? "i-" + question.id : question.id}
+      aria-busy={busy}
+    >
       <div className="pt-3">
         <ProgressLine value={prog.answered} max={prog.total_estimate} />
         <div className="mt-1 flex items-center justify-between text-[14px]">
@@ -239,7 +243,7 @@ function QuestInner() {
 
       <AnimatePresence mode="wait">
         {interlude ? (
-          <motion.section key={`i-${question.id}`} {...motionProps} className="pt-20 text-center sm:pt-28">
+          <motion.section key={"i-" + question.id} data-quest-step={"i-" + question.id} {...motionProps} className="pt-20 text-center sm:pt-28">
             <h1 className="headline text-[36px] sm:text-[48px]">{interlude.title}</h1>
             <p className="mx-auto mt-4 max-w-[30em] text-[19px] text-ink-2">{interlude.text}</p>
             <button type="button" autoFocus className="btn btn-primary btn-lg mt-10" onClick={() => setInterlude(null)}>
@@ -247,7 +251,7 @@ function QuestInner() {
             </button>
           </motion.section>
         ) : (
-          <motion.section key={question.id} {...motionProps} className="pt-14 sm:pt-20">
+          <motion.section key={question.id} data-quest-step={question.id} {...motionProps} className="pt-14 sm:pt-20">
             {question.type === "clarify" ? (
               question.intro ? <p className="mb-3 text-[15px] text-ink-2">{question.intro}</p> : null
             ) : aside ? (

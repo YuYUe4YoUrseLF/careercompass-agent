@@ -9,6 +9,7 @@ const chrome = process.env.PLAYWRIGHT_CHROME;
 
 export default defineConfig({
   testDir: "./e2e",
+  testIgnore: "**/._*",
   timeout: 120_000,
   retries: 0,
   use: {

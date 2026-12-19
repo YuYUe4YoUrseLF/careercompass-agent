@@ -16,8 +16,15 @@ async function answeredCount(page: Page): Promise<number> {
   return Number(await bar.getAttribute("aria-valuenow"));
 }
 
-/** Answer whatever the current screen asks, picking deterministic options. Returns the screen kind. */
+/** Answer the settled screen and wait for the next one to finish replacing it. */
 async function answerCurrent(page: Page, step: number): Promise<string> {
+  const previous = await page.locator("[data-quest-current]").getAttribute("data-quest-current");
+  const kind = await clickCurrentAnswer(page, step);
+  await settle(page, previous);
+  return kind;
+}
+
+async function clickCurrentAnswer(page: Page, step: number): Promise<string> {
   const proceed = page.getByRole("button", { name: "继续", exact: true });
   if (await proceed.isVisible().catch(() => false)) {
     await proceed.click();
@@ -44,9 +51,17 @@ async function answerCurrent(page: Page, step: number): Promise<string> {
   return "choice";
 }
 
-async function settle(page: Page) {
-  await page.waitForLoadState("networkidle");
-  await page.waitForTimeout(350); // let the screen transition settle
+async function settle(page: Page, previous?: string | null) {
+  await page.waitForFunction((oldStep) => {
+    if (window.location.pathname.startsWith("/result/")) return true;
+    const quest = document.querySelector("[data-quest-current]");
+    const rendered = quest?.querySelector("[data-quest-step]");
+    const current = quest?.getAttribute("data-quest-current");
+    return Boolean(
+      current && current !== oldStep && quest?.getAttribute("aria-busy") === "false"
+      && rendered?.getAttribute("data-quest-step") === current,
+    );
+  }, previous ?? null);
 }
 
 test("standard quest on a phone: no overflow, refresh keeps progress, result, poster download", async ({ page }) => {
