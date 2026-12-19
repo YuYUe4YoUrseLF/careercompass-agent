@@ -28,3 +28,6 @@ evals/labeled_open/private/
 
 # AppleDouble metadata on removable disks
 ._*
+
+# Local human evaluation submissions
+/评测csv/

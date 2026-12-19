@@ -116,6 +116,8 @@ On the previously evaluated 60-answer cohort, targeted D3/D5 review increased D3
 
 Report v4 selects from catalog skills and actions while the application renders the assessment facts. On eight new seeded random sessions, the shared-context judge flagged 8/96 statements for v3 and 3/84 for v4 (one v4 judgment failed). The original judge flagged 17/187 and 22/124, respectively. Neither generator fell back, and v4 remains opt-in. Prioritizing follow-ups by disagreement between trait and interest scores showed an average change of approximately −0.06 percentage points versus random across 3,300 proxy sessions at the same question budget. The production trigger remains in place.
 
+A blinded human review covered 12 reports from simulated sessions, four per generator. Reviewers marked 22/67 statements unsupported for v2, and 0/44 each for v3 and v4. The v3 samples were closer in length to v2, while v4 used a shorter checklist format. This pilot does not establish the population-level 2% target. The production default remains unchanged.
+
 The proxy respondents are generated from the role prototypes, so they measure consistency, not real accuracy. They also show adaptive follow-ups beating random ones by only +0.8 points on average over five seeds (+4.4 points against no follow-up when only sessions that triggered one are counted); this is recorded as a known issue.
 
 The release checks include 241 Python tests and three mobile end-to-end tests. See the [offline report](evals/reports/release-offline.md) and the [follow-up comparison](evals/reports/followup-comparison.md). Information gain improved Top-1 by 1.03 percentage points over random on independent seeds and by 0.09 points with equal question counts. The production selector remains in place.
