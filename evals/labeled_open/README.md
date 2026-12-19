@@ -71,3 +71,12 @@ python scripts/score_cached_open_answers.py path/to/annotated.csv \
 `--variant v1` 跑生产解析器，`--variant v3` 跑此前单独使用的 D4 候选，`--variant d4` 跑产品中的按需补判。按需补判与旧缓存直接合并是两种不同的实验。测试环境可用 `CAREERCOMPASS_D4_SUPPLEMENT=1` 启用补判。
 
 如果有覆盖全部原留空记录的 D4 人工复核表，给计分命令追加 `--d4-review path/to/review.csv`。计分会校验题号、原文、方向和引文，并单独统计复核后仍缺信号的预测。D4 方向精确率按命中数除以已输出的方向数计算，原有总一致率仍以人工标注项为分母。两份原始 CSV 均保留原样。
+
+
+`--variant d35` 运行在生产解析之后的 D3/D5 复核候选。有可核对的逐字证据才会替换对应维度，复核失败沿用第一轮。新版提示词应先用开发集，达到约定阈值后再对未用于改进的真人样本验证留空误报。
+
+## 报告盲审与真人答卷回收
+
+用 `scripts/prepare_report_review.py` 生成模拟会话的盲审表。只分享工作表，版本映射留在本地私有目录。人工回填后运行 `python scripts/score_human_report_review.py 原表.csv 回收表.csv 版本映射.json`，会校验事实和报告原文并按版本汇总。
+
+真人职业匹配与重测使用标准模式的完整会话。填写匿名编号、轮次、是否同意、看结果前的首选职业、结果页地址末尾的会话编号、是否认可推荐、满意度和可选脱敏反馈。只用本地组织者持有的回收表运行 `python scripts/export_human_sessions.py 回收表.csv --output evals/labeled_open/private/human_sessions.jsonl`。输出不含原始会话编号，也不会提交到仓库。

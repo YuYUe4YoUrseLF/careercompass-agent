@@ -10,7 +10,7 @@ from careercompass.kb.schema import DIMENSION_LABELS, INTEREST_LABELS, Question
 from careercompass.llm import budget, tracing
 from careercompass.llm.client import LLMClient, LLMError
 from careercompass.llm.prompts import configured_prompt, load_prompt
-from careercompass.llm.schemas import NarrationOut, OpenParseOut
+from careercompass.llm.schemas import DimEvidence, NarrationOut, OpenParseOut
 from careercompass.llm.usage import Usage
 from careercompass.render.report import DEGREE_LABELS
 from careercompass.scoring.types import Evidence
@@ -241,6 +241,14 @@ def parse_open_answer(state: SessionState, kb: KnowledgeBase, llm: LLMClient, q:
             dropped += len(candidates) - 1
         else:
             dropped += len(candidates)
+    if (
+        prompt.version == "v1"
+        and os.getenv("CAREERCOMPASS_D35_REVIEW") == "1"
+        and llm_allowed(state, kb, llm)
+    ):
+        revised = review_d35(state, kb, llm, q, clean)
+        targets = {e.dimension for e in revised}
+        dimension_evidence = [e for e in dimension_evidence if e.dimension not in targets] + revised
     for e in dimension_evidence:
         state.evidence.append(
             Evidence(
@@ -317,3 +325,40 @@ def supplement_d4(state: SessionState, kb: KnowledgeBase, llm: LLMClient, q: Que
         )
     )
     return 1
+
+
+def review_d35(
+    state: SessionState, kb: KnowledgeBase, llm: LLMClient, q: Question, clean: str
+) -> list[DimEvidence]:
+    prompt = configured_prompt("open_d35")
+    system, user = prompt.render(question_statement=q.statement, answer_text=clean)
+    try:
+        out, usage = llm.complete_json(
+            "open_d35",
+            system,
+            user,
+            OpenParseOut,
+            0.0,
+            min(kb.config.llm.max_tokens["parser"], 360),
+            meta=meta(state, "open_d35", prompt.version),
+        )
+    except LLMError as error:
+        _account(state, error.usage)
+        state.trace.append(f"parser: {q.id} D3/D5 review failed")
+        return []
+    _account(state, usage)
+    if out.flags:
+        return []
+    accepted = []
+    for dim in ("D3", "D5"):
+        valid = [
+            e
+            for e in out.evidence
+            if e.dimension == dim
+            and e.strength > 0
+            and _visible_len(e.quote.strip()) >= MIN_QUOTE_CHARS
+            and e.quote.strip() in clean
+        ]
+        if valid and len({e.direction for e in valid}) == 1:
+            accepted.append(max(valid, key=lambda e: e.strength))
+    return accepted

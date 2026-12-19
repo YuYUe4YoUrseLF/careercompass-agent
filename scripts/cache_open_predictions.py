@@ -29,7 +29,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("responses", type=Path)
     parser.add_argument("--cache", type=Path, required=True)
-    parser.add_argument("--variant", choices=["v1", "v3", "d4"], required=True)
+    parser.add_argument("--variant", choices=["v1", "v3", "d4", "d35"], required=True)
     parser.add_argument("--max-usd", type=float, required=True)
     parser.add_argument("--deepseek-no-thinking", action="store_true")
     args = parser.parse_args()
@@ -48,9 +48,13 @@ def main() -> int:
         parser.error("非思考选项仅适用于 DeepSeek 模型")
     llm.max_retries = 0
     os.environ["CAREERCOMPASS_TRACE"] = "0"
-    os.environ["CAREERCOMPASS_OPEN_PARSER_VERSION"] = "v1" if args.variant == "d4" else args.variant
+    os.environ["CAREERCOMPASS_OPEN_PARSER_VERSION"] = "v1" if args.variant in ("d4", "d35") else args.variant
     os.environ["CAREERCOMPASS_D4_SUPPLEMENT"] = "1" if args.variant == "d4" else "0"
-    supplement_version = configured_prompt("open_d4").version if args.variant == "d4" else None
+    os.environ["CAREERCOMPASS_D35_REVIEW"] = "1" if args.variant == "d35" else "0"
+    prompt_names = {"d4": "open_d4", "d35": "open_d35"}
+    supplement_version = (
+        configured_prompt(prompt_names[args.variant]).version if args.variant in prompt_names else None
+    )
     os.environ["CAREERCOMPASS_BUDGET_FILE"] = str(
         Path(tempfile.mkdtemp(prefix="cc-open-cache-")) / "budget.json"
     )
@@ -143,7 +147,9 @@ def main() -> int:
                 interests=sorted(interests),
                 dimensions={k: 1 if v > 0 else -1 for k, v in dimensions.items() if v},
                 budget_interrupted=guarded_out,
-                supplement_failed=any(t.endswith("D4 supplement failed") for t in state.trace),
+                supplement_failed=any(
+                    t.endswith(("D4 supplement failed", "D3/D5 review failed")) for t in state.trace
+                ),
                 cost_usd_estimate=spent - before,
             )
             out.write(json.dumps(item, ensure_ascii=False) + "\n")

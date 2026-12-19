@@ -91,3 +91,27 @@ def test_selected_report_accepts_only_known_indices():
     assert "第 21–30 天：做一次代码复盘" in result
     assert render_selected_report(ReportSelection(skill_ids=[0], action_ids=[1]), facts) is None
     assert render_selected_report(ReportSelection(skill_ids=[1], action_ids=[1, 1]), facts) is None
+
+
+def test_d35_review_replaces_supported_directions_and_leaves_other_evidence(monkeypatch):
+    monkeypatch.setenv("CAREERCOMPASS_OPEN_PARSER_VERSION", "v1")
+    monkeypatch.setenv("CAREERCOMPASS_D35_REVIEW", "1")
+    kb = default_kb()
+    text = "我最享受帮助两组解释对方的需求并达成共识，也想同时学习设计与交付。"
+    quote = "帮助两组解释对方的需求并达成共识"
+    baseline = [
+        dict(quote=quote, dimension="D3", direction=-1, strength=0.8),
+        dict(quote="同时学习设计与交付", dimension="D2", direction=1, strength=0.8),
+    ]
+    reviewed = [
+        dict(quote=quote, dimension="D3", direction=1, strength=0.8),
+        dict(quote="同时学习设计与交付", dimension="D5", direction=1, strength=0.8),
+        dict(quote="这段引文不存在", dimension="D5", direction=-1, strength=0.9),
+    ]
+    fake = FakeLLM(
+        {"open_parser": lambda *_: {"evidence": baseline}, "open_d35": lambda *_: {"evidence": reviewed}}
+    )
+    state = SessionState(session_id="test", mode="deep", requested_mode="deep", llm_enabled=True)
+    parse_open_answer(state, kb, fake, kb.questions["o1"], text)
+    assert {e.target: e.direction for e in state.evidence} == {"D2": 1, "D3": 1, "D5": 1}
+    assert state.usage.calls == 2
