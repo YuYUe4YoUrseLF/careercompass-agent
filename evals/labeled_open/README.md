@@ -82,3 +82,11 @@ python scripts/score_cached_open_answers.py path/to/annotated.csv \
 真人职业匹配与重测使用标准模式的完整会话。填写匿名编号、轮次、是否同意、看结果前的首选职业、结果页地址末尾的会话编号、是否认可推荐、满意度和可选脱敏反馈。只用本地组织者持有的回收表运行 `python scripts/export_human_sessions.py 回收表.csv --output evals/labeled_open/private/human_sessions.jsonl`。输出不含原始会话编号，也不会提交到仓库。
 
 如果反馈表里记录的是收集者自定义的代号，请另填三列补录表 participant_id、round、session_id，最后一列使用结果页末尾完整的 32 位会话编号。导出时用 `--session-map` 指定补录表，用 `--database` 选择实际生成答卷的测评实例所用数据库。导出器只读数据库。数据库找不到对应的已完成标准模式会话时，认可率和满意度只能作为回收表反馈，不能用来计算职业命中或重测一致率。
+
+收到原测评实例导出的去标识化完整答卷后，使用当前题库同版本执行：
+
+```sh
+python scripts/score_human_sessions.py human_sessions.jsonl human_assessment_feedback_done.csv
+```
+
+计分只读本地文件。命令拒绝模拟标记和不兼容的导出格式，并逐条核验同意名单、首选方向、完整作答及重放排名。一致后才汇总首测命中与配对重测；题库版本差异需回原实例对应版本处理。此流程验证格式、名单和可重放性，真实收集仍由原实例导出者确认。
