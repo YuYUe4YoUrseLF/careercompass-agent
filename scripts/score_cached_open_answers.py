@@ -167,6 +167,9 @@ def main() -> int:
     parser.add_argument("--reference", choices=["draft", "human-reviewed"], required=True)
     parser.add_argument("--supplemental-d4", type=Path, help="exploratory second cache for missing D4 only")
     parser.add_argument("--d4-review", type=Path, help="完整的 D4 留空人工复核 CSV")
+    parser.add_argument(
+        "--explicit-fill", action="store_true", help="Diagnostic lexical fill on cached outputs"
+    )
     args = parser.parse_args()
     try:
         labeled = import_csv(args.annotations)
@@ -183,13 +186,26 @@ def main() -> int:
                 if line
             ]
             predictions = fill_missing_d4(predictions, supplemental)
+        if args.explicit_fill:
+            from careercompass.llm.explicit import explicit_signals
+
+            signals = {fingerprint(r["question_id"], r["text"]): explicit_signals(r["text"]) for r in labeled}
+            for prediction in predictions:
+                if not prediction["failed"] and not prediction.get("flags"):
+                    for dim, (direction, _) in signals.get(prediction["fingerprint"], {}).items():
+                        prediction["dimensions"].setdefault(dim, direction)
         review = load_d4_review(args.d4_review, labeled) if args.d4_review else None
         result = summarize(labeled, predictions, review)
     except (ValueError, TypeError, KeyError, OSError) as error:
         parser.error(str(error))
     print(
         json.dumps(
-            {"reference": args.reference, "supplemental_d4": bool(args.supplemental_d4), **result},
+            {
+                "reference": args.reference,
+                "explicit_fill": args.explicit_fill,
+                "supplemental_d4": bool(args.supplemental_d4),
+                **result,
+            },
             ensure_ascii=False,
             indent=2,
         )

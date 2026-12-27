@@ -50,3 +50,28 @@ def information_gain(result: ScoreResult, kb: KnowledgeBase, asked: set[str], mo
         best = min(candidates, key=lambda key: (-candidates[key], key))
         return best if candidates[best] > 1e-12 else None
     return None
+
+
+def decision_selector(kb: KnowledgeBase):
+    """Cache response probabilities per experiment. Maximize expected Top-1 posterior."""
+    pool = {
+        q.id: {role.id: _response_likelihood(q, role) for role in kb.role_list()}
+        for q in kb.questions.values()
+        if not q.core and q.type in {"scenario", "likert7"}
+    }
+
+    def choose(result: ScoreResult, kb: KnowledgeBase, asked: set[str], mode: str) -> str | None:
+        if len(result.ranking) < 2:
+            return None
+        temp = max(kb.config.scoring.epsilon, 0.01)
+        # Common normalizing factor cancels across questions.
+        prior = [(r.role, exp((r.total - result.top.total) / temp)) for r in result.ranking]
+        gains = {}
+        for qid, table in pool.items():
+            if qid in asked or mode not in kb.questions[qid].modes:
+                continue
+            columns = zip(*(table[role] for role, _ in prior), strict=True)
+            gains[qid] = sum(max(p * x for (_, p), x in zip(prior, col, strict=True)) for col in columns) - 1
+        return min(gains, key=lambda key: (-gains[key], key), default=None)
+
+    return choose

@@ -249,6 +249,15 @@ def parse_open_answer(state: SessionState, kb: KnowledgeBase, llm: LLMClient, q:
         revised = review_d35(state, kb, llm, q, clean)
         targets = {e.dimension for e in revised}
         dimension_evidence = [e for e in dimension_evidence if e.dimension not in targets] + revised
+    if os.getenv("CAREERCOMPASS_EXPLICIT_FILL") == "1" and not out.flags:
+        from careercompass.llm.explicit import explicit_signals
+
+        existing = {e.dimension for e in dimension_evidence} | {e.dimension for e in out.evidence}
+        for dim, (direction, quote) in explicit_signals(clean).items():
+            if dim not in existing:
+                dimension_evidence.append(
+                    DimEvidence(dimension=dim, direction=direction, quote=quote, strength=0.5)
+                )
     for e in dimension_evidence:
         state.evidence.append(
             Evidence(

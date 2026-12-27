@@ -1,4 +1,4 @@
-"""Compare three follow-up selectors while holding the proxy protocol fixed."""
+"""Compare follow-up selectors while holding the proxy protocol fixed."""
 
 import argparse
 import statistics
@@ -28,6 +28,8 @@ def equal_budget(kb, seed: int, per_role: int, strategies: tuple[str, ...], *, o
             selectors[strategy] = adaptive.select_followup
     scores = Counter()
     repeated = Counter()
+    distribution = {name: Counter() for name in strategies}
+    elapsed = Counter()
     triggered = 0
     oracle_correct = missed_before = missed_outside = 0
     mode = "standard"
@@ -82,17 +84,24 @@ def equal_budget(kb, seed: int, per_role: int, strategies: tuple[str, ...], *, o
                 else:
                     oracle_correct += not missed
             for name, selector in selectors.items():
+                start = perf_counter()
                 winners = []
                 for run, policy, state in states:
                     respondent.rng.setstate(state)
                     winners.append(select(run, policy, selector))
+                elapsed[name] += perf_counter() - start
+                distribution[name][winners[0]] += 1
                 scores[name] += winners[0] == role.id
                 repeated[name] += winners[0] == winners[1]
     n = len(kb.roles) * per_role
-    print(f"触发 {triggered}/{n}，每种策略题量相同；括号内为重测一致率。")
+    print(f"触发 {triggered}/{n}，每种策略题量相同；repeat 为重测一致人数。")
     for name in strategies:
-        print(f"- {name}：Top-1 {scores[name] / n:.2%}（{repeated[name] / n:.2%}）")
-    print(f"- 候选相对随机 {(scores['information_gain'] - scores['random']) / n * 100:+.2f} 个百分点。")
+        shares = [distribution[name][rid] / n for rid in kb.roles]
+        print(
+            f"- {name} {scores[name]}/{n} repeat={repeated[name]} "
+            f"range={min(shares):.2%}..{max(shares):.2%} seconds={elapsed[name]:.3f}"
+        )
+    print(f"- 信息增益相对随机 {(scores['information_gain'] - scores['random']) / n * 100:+.2f} 个百分点。")
     if oracle:
         print(f"- 核心题误判 {missed_before}/{n}，其中 {missed_outside} 份未触发追问。")
         print(
@@ -181,7 +190,7 @@ def main() -> None:
     if args.oracle and not args.equal_budget:
         parser.error("--oracle requires --equal-budget")
     kb = default_kb()
-    strategies = ("random", "adaptive", "information_gain")
+    strategies = ("random", "adaptive", "information_gain", "decision")
     if args.compare_gates:
         for seed in args.seeds:
             compare_gates(kb, seed, args.per_role)
