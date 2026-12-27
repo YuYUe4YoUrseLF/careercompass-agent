@@ -86,6 +86,24 @@ Each answer runs one step of a LangGraph state graph (parse → score → route 
 
 ## Evaluation
 
+### Standard-mode participant pilot
+
+Thirty people independently completed the assessment and 12 returned for a retest. All 42 exported sessions matched consenting feedback records. Replaying every answer with the current question bank reproduced all 42 ordered Top 3 lists.
+
+| Measure | Result |
+| --- | --- |
+| Stated preference ranked first | 21/26 (80.8%) |
+| Stated preference in the top three | 26/26 (100%) |
+| First-round recommendation accepted | 27/30 (90%) |
+| Mean first-round satisfaction | 4.13/5 (30 respondents) |
+| Same first recommendation on retest | 9/12 (75%) |
+
+Four participants had no stated preference and were excluded only from the first two measures. Agreement with preferences does not predict employment outcomes. Three of the 12 retest participants received a different first recommendation. Only aggregates are public. Authorized administrators can replay the private exports locally.
+
+`python scripts/score_human_sessions.py human_sessions_verified.jsonl human_assessment_feedback_done1.csv`
+
+### Offline and model evaluations
+
 | Check | Result |
 | --- | --- |
 | Engine vs. independent oracle (`tests/scoring/test_oracle.py`) | 300 random answer sheets identical; follow-up selection and tie-break identical on 160 each |
@@ -120,7 +138,7 @@ A blinded human review covered 12 reports from simulated sessions, four per gene
 
 The proxy respondents are generated from the role prototypes, so they measure consistency, not real accuracy. They also show adaptive follow-ups beating random ones by only +0.8 points on average over five seeds (+4.4 points against no follow-up when only sessions that triggered one are counted); this is recorded as a known issue.
 
-The release checks include 241 Python tests and three mobile end-to-end tests. See the [offline report](evals/reports/release-offline.md) and the [follow-up comparison](evals/reports/followup-comparison.md). Information gain improved Top-1 by 1.03 percentage points over random on independent seeds and by 0.09 points with equal question counts. The production selector remains in place.
+The release checks include 243 Python tests and three mobile end-to-end tests. See the [offline report](evals/reports/release-offline.md) and the [follow-up comparison](evals/reports/followup-comparison.md). Information gain improved Top-1 by 1.03 percentage points over random on independent seeds and by 0.09 points with equal question counts. The production selector remains in place.
 
 ![Proxy study confusion matrix](evals/reports/release-offline-proxy-confusion.png)
 
@@ -160,6 +178,7 @@ Per-session and daily budgets in `config.yaml` switch the product to offline mod
 - [ ] Expand the DeepSeek evaluation beyond the first measured sample
 - [x] Evaluate the parser on 60 human-reviewed open answers
 - [x] Document [recruitment and admissions sources](docs/career-sources.md) for all 22 directions
+- [x] Analyze feedback from 30 participants and 12 retests
 - [ ] Calibrate question discrimination with IRT and choose follow-ups by expected information gain
 - [ ] Deploy an online demo
 
