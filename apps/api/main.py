@@ -148,6 +148,8 @@ def health() -> dict:
 
 @app.post("/api/sessions")
 def create_session(body: CreateSession, request: Request) -> dict:
+    if os.getenv("CAREERCOMPASS_DEMO") == "1" and body.mode == "deep":
+        raise HTTPException(403, "演示版仅支持快速版与标准版")
     _rate_limit(request)
     s = new_session(body.mode, RT)
     store.save(s)

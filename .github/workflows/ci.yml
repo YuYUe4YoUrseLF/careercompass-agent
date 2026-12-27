@@ -107,3 +107,20 @@ jobs:
       - name: Stop Compose services
         if: always()
         run: docker compose down --volumes
+
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test same-origin demo container
+        run: |
+          docker build -f Dockerfile.demo -t career-demo .
+          docker run -d --name demo -p 8080:8080 career-demo
+          trap 'docker logs demo' ERR
+          base=http://localhost:8080
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 2 "$base/api/health"
+          curl -fsS "$base/" | grep '演示版' >/dev/null
+          curl -fsS "$base/assets/ip/avatar/ping.png" -o /dev/null
+          curl -fsS "$base/api/sessions" -H 'Content-Type: application/json' -d '{"mode":"standard"}' | jq -e '.session_id != null'
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/api/sessions" -H 'Content-Type: application/json' -d '{"mode":"deep"}')" = 403

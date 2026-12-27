@@ -1,0 +1,51 @@
+FROM node:22-bookworm-slim AS web
+WORKDIR /web
+RUN corepack enable
+COPY apps/web/package.json apps/web/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY apps/web/ ./
+ENV NEXT_OUTPUT=standalone NEXT_PUBLIC_DEMO=1 NEXT_PUBLIC_API_BASE=/ NEXT_TELEMETRY_DISABLED=1
+RUN pnpm build
+
+# CareerCompass API (FastAPI + scoring engine + poster rendering)
+FROM python:3.12-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    CAREERCOMPASS_DB=/app/data/runtime/careercompass.sqlite3
+
+# fonts-noto-cjk: Chinese text on the result poster
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends fonts-noto-cjk curl libstdc++6 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY pyproject.toml uv.lock README.md ./
+COPY careercompass ./careercompass
+COPY apps/__init__.py ./apps/__init__.py
+COPY apps/api ./apps/api
+# install exactly the versions pinned in uv.lock, then the project itself
+RUN pip install --no-cache-dir uv \
+    && uv export --frozen --no-dev --no-emit-project --no-hashes -o /tmp/requirements.txt \
+    && uv pip install --system --no-cache -r /tmp/requirements.txt \
+    && uv pip install --system --no-cache --no-deps -e . \
+    && rm /tmp/requirements.txt
+COPY config.yaml ./
+COPY data ./data
+COPY prompts ./prompts
+COPY templates ./templates
+COPY assets ./assets
+
+RUN useradd --create-home --uid 10001 app && mkdir -p /app/data/runtime && chown -R app /app/data/runtime
+COPY --from=web /usr/local/bin/node /usr/local/bin/node
+COPY --from=web /web/.next/standalone /web
+COPY --from=web /web/.next/static /web/.next/static
+COPY --from=web /web/public /web/public
+COPY demo-start.sh /app/
+ENV CAREERCOMPASS_DEMO=1 CAREERCOMPASS_TRACE=0 CAREERCOMPASS_RATE_LIMIT=120 \
+    NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=8080 HOSTNAME=0.0.0.0 \
+    PUBLIC_REPO_URL=https://github.com/YuYUe4YoUrseLF/careercompass-agent
+USER app
+EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=5s --retries=5 CMD curl -fsS "http://127.0.0.1:$PORT/api/health" || exit 1
+CMD ["bash","demo-start.sh"]

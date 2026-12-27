@@ -138,11 +138,19 @@ A blinded human review covered 12 reports from simulated sessions, four per gene
 
 The proxy respondents are generated from the role prototypes, so they measure consistency, not real accuracy. They also show adaptive follow-ups beating random ones by only +0.8 points on average over five seeds (+4.4 points against no follow-up when only sessions that triggered one are counted); this is recorded as a known issue.
 
-The release checks include 243 Python tests and three mobile end-to-end tests. See the [offline report](evals/reports/release-offline.md) and the [follow-up comparison](evals/reports/followup-comparison.md). Information gain improved Top-1 by 1.03 percentage points over random on independent seeds and by 0.09 points with equal question counts. The production selector remains in place.
+The release checks include Python tests and three mobile end-to-end tests. See the [offline report](evals/reports/release-offline.md) and the [follow-up comparison](evals/reports/followup-comparison.md). Information gain improved Top-1 by 1.03 percentage points over random on independent seeds and by 0.09 points with equal question counts. The production selector remains in place.
 
 ![Proxy study confusion matrix](evals/reports/release-offline-proxy-confusion.png)
 
 A worked change round (problem → change → before/after) is in [evals/reports/round-01-calibration.md](evals/reports/round-01-calibration.md).
+
+### Additional fixed-budget experiment
+
+Run `python scripts/compare_followups.py --equal-budget --seeds 7 8 9 10 11 107 109 113 127 131`. On the last five independent seeds (3,300 proxy sessions), mean Top-1 was 78.33% for random, 78.61% for production and 78.55% for both information gain and expected maximum posterior. The latter had 84.73% retest agreement. Production remains unchanged.
+
+Cached scoring with `--explicit-fill` improved the second historical sample from 154/218 to 157/218 and D3/D5 review from 161/218 to 164/218, entirely through D4. Development data showed two additional predictions on blank D4 items. Runtime flag `CAREERCOMPASS_EXPLICIT_FILL=1` remains off by default pending independent validation.
+
+Build the quick and standard demo with `docker build -f Dockerfile.demo -t career-demo . && docker run --rm -p 8080:8080 career-demo`. Use ephemeral storage, no model keys, and health path `/api/health`.
 
 ## Quick start
 
