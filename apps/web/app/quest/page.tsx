@@ -39,6 +39,8 @@ function QuestInner() {
       const url = new URL(window.location.href);
       url.searchParams.delete("s");
       url.searchParams.delete("resume");
+      // Distinguish refreshing an active tab from opening a mode entry link.
+      url.searchParams.set("active", "1");
       window.history.replaceState({ ...window.history.state, questId: id }, "", url);
       const fresh = (e.notices ?? []).filter((n) => !seenNotices.current.has(n));
       fresh.forEach((n) => seenNotices.current.add(n));
@@ -94,7 +96,7 @@ function QuestInner() {
     const entry = window.history.state?.questId;
     const mode = params.get("mode") || "standard";
     const saved = savedSession.get();
-    if (saved && entry === saved) return resume(saved);
+    if (params.get("active") === "1" && saved && entry === saved) return resume(saved);
     if (params.get("resume") === "1" && saved) return resume(saved);
     if (!saved) return startNew(mode);
     // an unfinished quest exists: ask before replacing it

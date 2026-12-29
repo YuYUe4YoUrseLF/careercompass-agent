@@ -154,7 +154,7 @@ test("class codex lists 22 classes with full knowledge cards", async ({ page }) 
 test("shared quest URL cannot resume another browser's answers", async ({ page, browser }) => {
   await page.goto("/quest?mode=quick");
   await settle(page);
-  await answerCurrent(page, 1);
+  if ((await answerCurrent(page, 1)) === "interlude") await answerCurrent(page, 1);
   expect(await answeredCount(page)).toBeGreaterThan(0);
   const shared = page.url();
   expect(new URL(shared).searchParams.has("s")).toBe(false);
@@ -162,6 +162,11 @@ test("shared quest URL cannot resume another browser's answers", async ({ page, 
   try {
     await other.goto(shared);
     await settle(other);
+    expect(await answeredCount(other)).toBe(0);
+    if (await other.getByRole("button", { name: "继续", exact: true }).isVisible()) {
+      await answerCurrent(other, 0);
+    }
+    await expect(other.locator("button[data-option]").first()).toBeVisible();
     expect(await answeredCount(other)).toBe(0);
     await expect(other.locator('button[aria-pressed="true"]')).toHaveCount(0);
   } finally {
