@@ -72,7 +72,7 @@ export default function Home() {
         <p className="mt-4 text-[14px] text-ink-2">标准版约 8 分钟；快速版约 3 分钟，结果更粗略</p>
         <div className="mt-2 flex flex-col items-center text-[14px]">
           {process.env.NEXT_PUBLIC_DEMO === "1" ? (
-            <p>演示版仅提供选择题，答卷临时存于服务器。请勿分享测评链接。</p>
+            <p>演示版仅提供选择题。进度仅限当前浏览器恢复，邀请朋友请分享首页。</p>
           ) : <Link href="/quest?mode=deep" className="link text-balance text-center">
             深度版：多两道开放题，需要配置大模型
           </Link>}

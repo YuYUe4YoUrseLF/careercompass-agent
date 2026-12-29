@@ -81,7 +81,7 @@ test("standard quest on a phone: no overflow, refresh keeps progress, result, po
     // once a likert question has been answered: reload and expect the same question count
     if (!refreshed && seen.has("likert") && step > 8) {
       const before = await answeredCount(page);
-      await expect(page).toHaveURL(/\/quest\?s=/);
+      expect(new URL(page.url()).searchParams.has("s")).toBe(false);
       await page.reload();
       await settle(page);
       expect(await answeredCount(page)).toBe(before);
@@ -148,5 +148,23 @@ test("class codex lists 22 classes with full knowledge cards", async ({ page }) 
   await page.locator("main li button[data-card]").first().click();
   for (const title of ["日常工作", "核心技能", "成长路径", "入门任务"]) {
     await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  }
+});
+
+test("shared quest URL cannot resume another browser's answers", async ({ page, browser }) => {
+  await page.goto("/quest?mode=quick");
+  await settle(page);
+  await answerCurrent(page, 1);
+  expect(await answeredCount(page)).toBeGreaterThan(0);
+  const shared = page.url();
+  expect(new URL(shared).searchParams.has("s")).toBe(false);
+  const other = await browser.newPage();
+  try {
+    await other.goto(shared);
+    await settle(other);
+    expect(await answeredCount(other)).toBe(0);
+    await expect(other.locator('button[aria-pressed="true"]')).toHaveCount(0);
+  } finally {
+    await other.close();
   }
 });

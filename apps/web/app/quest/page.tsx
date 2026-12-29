@@ -35,10 +35,11 @@ function QuestInner() {
         router.push(`/result/${id}`);
         return;
       }
-      // keep the session in the address bar so a refresh or a bookmarked tab resumes it
-      if (new URLSearchParams(window.location.search).get("s") !== id) {
-        window.history.replaceState(null, "", `/quest?s=${encodeURIComponent(id)}`);
-      }
+      // A history entry survives reload but is not included when copying the URL.
+      const url = new URL(window.location.href);
+      url.searchParams.delete("s");
+      url.searchParams.delete("resume");
+      window.history.replaceState({ ...window.history.state, questId: id }, "", url);
       const fresh = (e.notices ?? []).filter((n) => !seenNotices.current.has(n));
       fresh.forEach((n) => seenNotices.current.add(n));
       setNotices(fresh);
@@ -90,10 +91,10 @@ function QuestInner() {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    const fromUrl = params.get("s");
+    const entry = window.history.state?.questId;
     const mode = params.get("mode") || "standard";
-    if (fromUrl) return resume(fromUrl);
     const saved = savedSession.get();
+    if (saved && entry === saved) return resume(saved);
     if (params.get("resume") === "1" && saved) return resume(saved);
     if (!saved) return startNew(mode);
     // an unfinished quest exists: ask before replacing it

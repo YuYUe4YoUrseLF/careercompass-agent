@@ -2,16 +2,18 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
+import secrets
 import threading
 import time
 from collections import defaultdict, deque
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -53,7 +55,18 @@ def _runtime() -> Runtime:
 
 
 RT = _runtime()
-app = FastAPI(title="CareerCompass API", version=__version__)
+
+
+def _demo_owner(request: Request) -> None:
+    sid = request.path_params.get("session_id")
+    if sid is None or os.getenv("CAREERCOMPASS_DEMO") != "1":
+        return
+    token = request.cookies.get("cc_owner")
+    if not token or hashlib.sha256(token.encode()).hexdigest() != sid:
+        raise HTTPException(404, NOT_FOUND)
+
+
+app = FastAPI(title="CareerCompass API", version=__version__, dependencies=[Depends(_demo_owner)])
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -78,7 +91,10 @@ async def limit_body_size(request: Request, call_next):
     length = request.headers.get("content-length")
     if length and length.isdigit() and int(length) > MAX_BODY_BYTES:
         return JSONResponse({"detail": "请求内容过大"}, status_code=413)
-    return await call_next(request)
+    response = await call_next(request)
+    if request.url.path.startswith("/api/sessions"):
+        response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 
 # ----------------------------------------------------------------------------- rate limit
@@ -147,11 +163,19 @@ def health() -> dict:
 
 
 @app.post("/api/sessions")
-def create_session(body: CreateSession, request: Request) -> dict:
+def create_session(body: CreateSession, request: Request, response: Response) -> dict:
     if os.getenv("CAREERCOMPASS_DEMO") == "1" and body.mode == "deep":
         raise HTTPException(403, "演示版仅支持快速版与标准版")
     _rate_limit(request)
-    s = new_session(body.mode, RT)
+    if os.getenv("CAREERCOMPASS_DEMO") == "1":
+        token = secrets.token_urlsafe(32)
+        sid = hashlib.sha256(token.encode()).hexdigest()
+        response.set_cookie(
+            "cc_owner", token, path=f"/api/sessions/{sid}", httponly=True, secure=True, samesite="lax"
+        )
+        s = new_session(body.mode, RT, session_id=sid)
+    else:
+        s = new_session(body.mode, RT)
     store.save(s)
     return {"session_id": s.session_id, "event": event(s, RT)}
 

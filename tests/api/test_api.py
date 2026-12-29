@@ -249,3 +249,22 @@ def test_errors_are_chinese_and_poster_can_be_downloaded(client):
     assert r.status_code == 409 and "还没有完成" in r.json()["detail"]
     r = client.post(f"/api/sessions/{sid}/answers", json={"question_id": "zzz", "value": 1})
     assert r.status_code == 400 and "不是当前题目" in r.json()["detail"]
+
+
+def test_demo_browser_ownership(client, monkeypatch):
+    monkeypatch.setenv("CAREERCOMPASS_DEMO", "1")
+    owner = TestClient(client.app, base_url="https://testserver")
+    stranger = TestClient(client.app, base_url="https://testserver")
+    created = owner.post("/api/sessions", json={"mode": "standard"})
+    path = "/api/sessions/" + created.json()["session_id"]
+    assert "no-store" in created.headers["cache-control"]
+    assert "HttpOnly" in created.headers["set-cookie"]
+    assert owner.get(path).status_code == 200
+    foreign = stranger.post("/api/sessions", json={"mode": "standard"})
+    assert foreign.json()["session_id"] != created.json()["session_id"]
+    for suffix in ("", "/result", "/report", "/poster.png"):
+        assert stranger.get(path + suffix).status_code == 404
+    assert stranger.post(path + "/back").status_code == 404
+    assert stranger.post(path + "/answers", json={"question_id": "c1", "value": "master"}).status_code == 404
+    assert stranger.delete(path).status_code == 404
+    assert owner.delete(path).status_code == 200

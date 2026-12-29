@@ -135,7 +135,7 @@ export const api = {
   artUrl: (path: string | null) => (path ? `${API_BASE}${path}` : null),
 };
 
-const KEY = "careercompass.session";
+const KEY = process.env.NEXT_PUBLIC_DEMO === "1" ? "careercompass.demo.v2" : "careercompass.session";
 
 export const savedSession = {
   get(): string | null {

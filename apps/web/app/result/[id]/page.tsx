@@ -81,11 +81,11 @@ export default function ResultPage() {
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(process.env.NEXT_PUBLIC_DEMO === "1" ? location.origin + "/" : location.href);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      setError("复制失败，请手动复制地址栏中的链接。");
+      setError("复制失败，请重试。");
     }
   }
 
@@ -105,7 +105,7 @@ export default function ResultPage() {
         <p className="mt-3 text-ink-2">{error}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           {error.includes("还没有完成") && (
-            <Link href={`/quest?s=${encodeURIComponent(id)}`} className="btn btn-primary">
+            <Link href="/quest?resume=1" className="btn btn-primary">
               回去答完
             </Link>
           )}
@@ -158,7 +158,7 @@ export default function ResultPage() {
             下载结果海报
           </a>
           <button type="button" className="btn btn-secondary" onClick={copyLink}>
-            {copied ? "已复制" : "复制结果链接"}
+            {copied ? "已复制" : process.env.NEXT_PUBLIC_DEMO === "1" ? "复制测评首页链接" : "复制结果链接"}
           </button>
         </div>
         <p className="mt-2">

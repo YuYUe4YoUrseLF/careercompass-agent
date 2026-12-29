@@ -117,8 +117,13 @@ body > main {
     text-align: left;
     transition: border-color 150ms ease, background-color 150ms ease;
   }
-  .option:hover:not(:disabled) {
-    border-color: #86868b;
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .option:hover:not(:disabled):not([aria-pressed="true"]) {
+      background: var(--color-mist);
+    }
   }
   .option[aria-pressed="true"] {
     border-color: var(--color-accent);

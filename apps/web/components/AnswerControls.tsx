@@ -35,7 +35,7 @@ function Likert({ q, busy, onAnswer }: Props) {
             >
               <span
                 className={`block rounded-full border-[1.5px] transition-colors duration-150 ${
-                  on ? "border-accent bg-accent" : "border-[#86868b] group-hover:border-ink group-hover:bg-mist"
+                  on ? "border-accent bg-accent" : "border-[#86868b] group-hover:bg-mist"
                 }`}
                 style={{ width: sizes[i], height: sizes[i] }}
               />
