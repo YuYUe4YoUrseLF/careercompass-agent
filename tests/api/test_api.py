@@ -301,3 +301,27 @@ def test_demo_attempts_are_atomic_and_capped(monkeypatch):
     assert budget.demo_quota("two", "open_parser")
     assert not budget.demo_quota("two", "report")
     assert not budget.demo_quota()
+
+
+def test_demo_deepseek_transport(monkeypatch):
+    from unittest.mock import MagicMock
+
+    from careercompass.llm.client import client_from_env
+    from careercompass.llm.schemas import OpenParseOut
+
+    monkeypatch.setenv("CAREERCOMPASS_DEMO", "1")
+    monkeypatch.setenv("LLM_API_KEY", "fake")
+    monkeypatch.setenv("LLM_MODEL", "deepseek-flash")
+    llm = client_from_env(max_retries=0)
+    transport = MagicMock()
+    llm._client = transport
+    create = transport.chat.completions.create
+    create.return_value.choices[0].message.content = '{"evidence":[],"interests":[],"flags":[]}'
+    create.return_value.usage = None
+    meta = {"session_id": "transport-test"}
+    llm.complete_json("open_parser", "system", "answer", OpenParseOut, 0, 500, meta)
+    create.return_value = []
+    list(llm.stream_text("report", "system", "facts", 0, 1600, meta))
+    assert create.call_count == 2
+    for call in create.call_args_list:
+        assert call.kwargs["extra_body"] == {"thinking": {"type": "disabled"}}

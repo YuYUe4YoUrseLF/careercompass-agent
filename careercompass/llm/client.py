@@ -93,6 +93,12 @@ class OpenAICompatibleClient:
         self.backoff_s = backoff_s
         self.json_mode = True  # switched off if the provider rejects response_format (AGENTS.md A6)
 
+    def _provider_options(self) -> dict:
+        # Match the evaluated DeepSeek configuration within the parser's output cap.
+        if os.getenv("CAREERCOMPASS_DEMO") == "1" and self.model.startswith("deepseek-"):
+            return {"extra_body": {"thinking": {"type": "disabled"}}}
+        return {}
+
     def _reserve(self, task: str, meta: dict | None) -> None:
         if os.getenv("CAREERCOMPASS_DEMO") == "1":
             sid = (meta or {}).get("session_id")
@@ -136,6 +142,7 @@ class OpenAICompatibleClient:
                     messages=messages,
                     temperature=temperature,
                     max_tokens=max_tokens,
+                    **self._provider_options(),
                     **kwargs,
                 )
                 text = resp.choices[0].message.content or ""
@@ -195,6 +202,7 @@ class OpenAICompatibleClient:
                 max_tokens=max_tokens,
                 stream=True,
                 stream_options={"include_usage": True},
+                **self._provider_options(),
             )
             for chunk in stream:
                 if getattr(chunk, "usage", None):
