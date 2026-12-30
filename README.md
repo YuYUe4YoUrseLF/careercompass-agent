@@ -157,7 +157,7 @@ D3/D5 定向复核候选只替换有有效原文引用的新方向。此前 60 �
 
 开放题缓存计分脚本可加 `--explicit-fill` 测试中文词句补缺。第二批 60 条历史回答的生产缓存从 154/218 到 157/218，D3/D5 复核缓存从 161/218 到 164/218。新增命中均在 D4，第一批开发集的 D4 留空预测增加 2 条。缓存无法还原所有过滤前证据，不能代替独立实测。运行时实验开关 `CAREERCOMPASS_EXPLICIT_FILL=1` 默认关闭。
 
-单容器演示可用 `docker build -f Dockerfile.demo -t career-demo . && docker run --rm -p 8080:8080 career-demo`。访问 http://localhost:8080 。仅开放快速和标准模式，不配置模型密钥，不挂载持久卷。健康检查路径为 `/api/health`。
+单容器演示可用 `docker build -f Dockerfile.demo -t career-demo . && docker run --rm -p 8080:8080 career-demo`。访问 http://localhost:8080 。快速版和标准版离线运行。服务端配置 `LLM_API_KEY` 后可开启深度版。开放回答及测评摘要会发送到 DeepSeek。单份最多解析两次、生成一次报告，失败计次，禁用自动重试。单实例按 UTC 日最多 30 次请求，估算费用达到 0.10 美元时暂停后续调用。临时存储随容器替换清空，跨部署限额需持久化 `CAREERCOMPASS_BUDGET_FILE` 所在目录。健康检查路径为 `/api/health`。
 
 ## 快速开始
 
@@ -254,7 +254,7 @@ API 按单进程部署（会话级锁在进程内）。需要多进程时，请�
 - [x] 使用 60 条人工标注回答评测开放题解析
 - [x] 为 22 个职业方向记录[招聘及招生来源](docs/career-sources.md)，岗位页面已核对
 - [ ] 用真实作答校准题目区分度，继续验证[信息增益候选策略](evals/reports/followup-comparison.md)
-- [ ] 部署在线 Demo
+- [x] 部署[在线 Demo](https://careercompass-production-24c88804.up.railway.app)
 - [x] 完成 30 人首测反馈分析及 12 人复测
 
 ## 贡献与许可

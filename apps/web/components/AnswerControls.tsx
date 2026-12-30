@@ -132,6 +132,9 @@ function OpenText({ q, busy, onAnswer }: Props) {
   const short = len > 0 && len < MIN_OPEN_CHARS;
   return (
     <div>
+      {process.env.NEXT_PUBLIC_DEMO === "1" && (
+        <p className="mb-3 text-[14px] text-ink-2">提交后由 DeepSeek 解析回答并生成报告。请隐去姓名、联系方式等信息。每份测评最多解析两次，重答也计入次数。</p>
+      )}
       <label htmlFor={`open-${q.id}`} className="sr-only">
         你的回答
       </label>

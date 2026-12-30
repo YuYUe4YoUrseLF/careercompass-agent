@@ -18,7 +18,7 @@ from typing import Protocol, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
-from . import tracing
+from . import budget, tracing
 from .usage import Usage, cost_of
 
 T = TypeVar("T", bound=BaseModel)
@@ -93,6 +93,12 @@ class OpenAICompatibleClient:
         self.backoff_s = backoff_s
         self.json_mode = True  # switched off if the provider rejects response_format (AGENTS.md A6)
 
+    def _reserve(self, task: str, meta: dict | None) -> None:
+        if os.getenv("CAREERCOMPASS_DEMO") == "1":
+            sid = (meta or {}).get("session_id")
+            if not sid or not budget.demo_quota(sid, task):
+                raise LLMError("演示版调用额度已用完")
+
     def _usage(self, resp_usage: object | None, est_in_chars: int = 0, est_out_chars: int = 0) -> Usage:
         pin = int(getattr(resp_usage, "prompt_tokens", 0) or 0)
         pout = int(getattr(resp_usage, "completion_tokens", 0) or 0)
@@ -123,6 +129,7 @@ class OpenAICompatibleClient:
                 time.sleep(self.backoff_s * attempt)
             t0 = time.perf_counter()
             kwargs = {"response_format": {"type": "json_object"}} if self.json_mode else {}
+            self._reserve(task, meta)
             try:
                 resp = self._client.chat.completions.create(
                     model=self.model,
@@ -178,6 +185,7 @@ class OpenAICompatibleClient:
     ) -> Iterator[str | Usage]:
         t0 = time.perf_counter()
         out_chars = 0
+        self._reserve(task, meta)
         reported: Usage | None = None
         try:
             stream = self._client.chat.completions.create(
@@ -241,4 +249,5 @@ def client_from_env(
 
 def client_for(kb) -> OpenAICompatibleClient | None:  # noqa: ANN001 - KnowledgeBase; avoids an import cycle
     c = kb.config.llm
-    return client_from_env(c.timeout_s, c.max_retries, enabled=c.enabled_if_key)
+    retries = 0 if os.getenv("CAREERCOMPASS_DEMO") == "1" else c.max_retries
+    return client_from_env(c.timeout_s, retries, enabled=c.enabled_if_key)

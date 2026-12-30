@@ -75,7 +75,7 @@ def _run(
 
 
 def new_session(mode: Mode, rt: Runtime, session_id: str | None = None) -> SessionState:
-    llm_on = rt.llm is not None
+    llm_on = rt.llm is not None and (not rt.deep_only or mode == "deep")
     actual: Mode = mode
     notices = []
     if mode == "deep" and not llm_on:

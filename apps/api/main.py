@@ -40,6 +40,7 @@ from careercompass.graph.session import (
 from careercompass.graph.state import Mode
 from careercompass.kb.loader import default_kb
 from careercompass.kb.schema import TRACKS
+from careercompass.llm import budget
 from careercompass.llm.client import client_for
 from careercompass.render.poster import font_path, poster_repo_url, render_poster
 
@@ -51,7 +52,10 @@ MAX_BODY_BYTES = 16 * 1024
 
 
 def _runtime() -> Runtime:
-    return Runtime(kb=KB, llm=client_for(KB), compose_report=False)
+    demo = os.getenv("CAREERCOMPASS_DEMO") == "1"
+    if demo:
+        KB.config.budget.daily_usd = min(0.10, KB.config.budget.daily_usd)
+    return Runtime(kb=KB, llm=client_for(KB), deep_only=demo)
 
 
 RT = _runtime()
@@ -150,12 +154,17 @@ def _short(msg: str, limit: int = 200) -> str:
 
 
 # ----------------------------------------------------------------------------- routes
+def deep_available() -> bool:
+    return RT.llm is not None and budget.allowed(0, KB.config.budget)[0] and budget.demo_quota()
+
+
 @app.get("/api/health")
 def health() -> dict:
     return {
         "status": "ok",
         "version": __version__,
         "llm_enabled": RT.llm is not None,
+        "deep_available": deep_available() if RT.deep_only else RT.llm is not None,
         "model": getattr(RT.llm, "model", None),
         "poster_font": font_path() is not None,
         "poster_qr": poster_repo_url() is not None,
@@ -165,7 +174,10 @@ def health() -> dict:
 @app.post("/api/sessions")
 def create_session(body: CreateSession, request: Request, response: Response) -> dict:
     if os.getenv("CAREERCOMPASS_DEMO") == "1" and body.mode == "deep":
-        raise HTTPException(403, "演示版仅支持快速版与标准版")
+        if RT.llm is None:
+            raise HTTPException(403, "深度版暂未开放，请选择标准版。")
+        if not deep_available():
+            raise HTTPException(429, "深度版今日额度已用完，请选择标准版。")
     _rate_limit(request)
     if os.getenv("CAREERCOMPASS_DEMO") == "1":
         token = secrets.token_urlsafe(32)

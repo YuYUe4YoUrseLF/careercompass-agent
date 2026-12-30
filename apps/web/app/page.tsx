@@ -12,8 +12,8 @@ const POINTS = [
     text: "答完核心题后，如果两个方向非常接近，职向会挑一道最能区分它们的题再问你；回答前后矛盾时也会请你确认。",
   },
   {
-    title: "结果唯一，同样的回答结果不变",
-    text: "判定由固定的计分规则完成。大模型只负责引导语、理解开放题和撰写报告，不参与判定。",
+    title: "推荐依据可以查看",
+    text: "系统按固定规则计分。深度版会从开放回答中提取偏好，核对原文后纳入评分。结果页可查看判断依据。",
   },
   {
     title: "本科、硕士、博士都适用",
@@ -25,10 +25,14 @@ export default function Home() {
   const [classes, setClasses] = useState<ClassInfo[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [resumeId, setResumeId] = useState<string | null>(null);
+  const [deepAvailable, setDeepAvailable] = useState(false);
   const [deleted, setDeleted] = useState(false);
 
   useEffect(() => {
     setResumeId(savedSession.get());
+    if (process.env.NEXT_PUBLIC_DEMO === "1") {
+      api.health().then(data => setDeepAvailable(data.deep_available)).catch(() => setDeepAvailable(false));
+    }
     setDeleted(new URLSearchParams(window.location.search).get("deleted") === "1");
     api
       .classes()
@@ -72,7 +76,12 @@ export default function Home() {
         <p className="mt-4 text-[14px] text-ink-2">标准版约 8 分钟；快速版约 3 分钟，结果更粗略</p>
         <div className="mt-2 flex flex-col items-center text-[14px]">
           {process.env.NEXT_PUBLIC_DEMO === "1" ? (
-            <p>演示版仅提供选择题。进度仅限当前浏览器恢复，邀请朋友请分享首页。</p>
+            <>
+              {deepAvailable ? (
+                <Link href="/quest?mode=deep" className="link">深度版 · 两道开放题与 DeepSeek 个性化报告</Link>
+              ) : <p>深度版暂不可用，可选择标准版或快速版。</p>}
+              <p className="mt-2 text-center text-ink-2">演示版进度仅限当前浏览器恢复。深度版会将开放回答和测评摘要发送至 DeepSeek，请勿填写个人身份信息。</p>
+            </>
           ) : <Link href="/quest?mode=deep" className="link text-balance text-center">
             深度版：多两道开放题，需要配置大模型
           </Link>}

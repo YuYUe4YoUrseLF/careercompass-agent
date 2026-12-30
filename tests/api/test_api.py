@@ -268,3 +268,36 @@ def test_demo_browser_ownership(client, monkeypatch):
     assert stranger.post(path + "/answers", json={"question_id": "c1", "value": "master"}).status_code == 404
     assert stranger.delete(path).status_code == 404
     assert owner.delete(path).status_code == 200
+
+
+def test_demo_only_enables_model_for_deep_mode(client, monkeypatch):
+    import apps.api.main as m
+    from careercompass.llm.fake import FakeLLM
+
+    monkeypatch.setenv("CAREERCOMPASS_DEMO", "1")
+    model = FakeLLM()
+    monkeypatch.setattr(m, "RT", m.Runtime(kb=KB, llm=model, deep_only=True))
+    for mode in ("quick", "standard", "deep"):
+        created = client.post("/api/sessions", json={"mode": mode}).json()
+        session = m.store.load(created["session_id"])
+        assert session.llm_enabled == (mode == "deep")
+    assert not model.calls
+    monkeypatch.setattr(m.budget, "DEMO_DAILY_CALLS", 0)
+    assert client.get("/api/health").json()["deep_available"] is False
+    assert client.post("/api/sessions", json={"mode": "deep"}).status_code == 429
+    assert client.post("/api/sessions", json={"mode": "standard"}).status_code == 200
+
+
+def test_demo_attempts_are_atomic_and_capped(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from careercompass.llm import budget
+
+    monkeypatch.setattr(budget, "DEMO_DAILY_CALLS", 4)
+    with ThreadPoolExecutor(6) as pool:
+        assert sum(pool.map(lambda _: budget.demo_quota("one", "open_parser"), range(6))) == 2
+    assert budget.demo_quota("one", "report")
+    assert not budget.demo_quota("one", "report_selection")
+    assert budget.demo_quota("two", "open_parser")
+    assert not budget.demo_quota("two", "report")
+    assert not budget.demo_quota()

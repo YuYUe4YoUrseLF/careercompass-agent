@@ -59,6 +59,7 @@ class Runtime:
     compose_report: bool = (
         False  # compose the report inside the graph (CLI / MCP); the API streams it instead
     )
+    deep_only: bool = False
 
 
 class GraphState(TypedDict, total=False):
@@ -159,7 +160,7 @@ def present(state: GraphState, config: RunnableConfig) -> GraphState:
         transition = DEFAULT_TRANSITIONS["followup"]
     elif chapter not in s.chapters_seen:
         s.chapters_seen.append(chapter)
-        if llm_allowed(s, rt.kb, rt.llm):
+        if not rt.deep_only and llm_allowed(s, rt.kb, rt.llm):
             qs = [rt.kb.questions[i] for i in _chapter_ids(rt.kb, s.mode, chapter)]
             narrate_chapter(s, rt.kb, rt.llm, CHAPTER_NAMES[chapter], qs)
         transition = s.transitions.get(chapter, DEFAULT_TRANSITIONS[chapter])

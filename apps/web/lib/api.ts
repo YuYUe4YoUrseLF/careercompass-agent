@@ -118,6 +118,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  health: () => call<{deep_available: boolean}>("/api/health", { cache: "no-store" }),
   start: (mode: string) => call<{ session_id: string; event: QuestEvent }>("/api/sessions", { method: "POST", body: JSON.stringify({ mode }) }),
   current: (id: string) => call<{ session_id: string; event: QuestEvent }>(`/api/sessions/${id}`),
   answer: (id: string, question_id: string, value: unknown) =>

@@ -150,7 +150,7 @@ Run `python scripts/compare_followups.py --equal-budget --seeds 7 8 9 10 11 107 
 
 Cached scoring with `--explicit-fill` improved the second historical sample from 154/218 to 157/218 and D3/D5 review from 161/218 to 164/218, entirely through D4. Development data showed two additional predictions on blank D4 items. Runtime flag `CAREERCOMPASS_EXPLICIT_FILL=1` remains off by default pending independent validation.
 
-Build the quick and standard demo with `docker build -f Dockerfile.demo -t career-demo . && docker run --rm -p 8080:8080 career-demo`. Use ephemeral storage, no model keys, and health path `/api/health`.
+Build the quick and standard demo with `docker build -f Dockerfile.demo -t career-demo . && docker run --rm -p 8080:8080 career-demo`. Quick and standard modes run offline. A server-side `LLM_API_KEY` enables deep mode, sending open answers and assessment summaries to DeepSeek. The demo allows two parser attempts and one report per session, with 30 attempts per UTC day per instance and a $0.10 estimated spend cutoff. Replacing the container resets local counters unless the budget directory is persisted. Use health path `/api/health`.
 
 ## Quick start
 
@@ -188,7 +188,7 @@ Per-session and daily budgets in `config.yaml` switch the product to offline mod
 - [x] Document [recruitment and admissions sources](docs/career-sources.md) for all 22 directions
 - [x] Analyze feedback from 30 participants and 12 retests
 - [ ] Calibrate question discrimination with IRT and choose follow-ups by expected information gain
-- [ ] Deploy an online demo
+- [x] Deploy the [online demo](https://careercompass-production-24c88804.up.railway.app)
 
 Full specification: [AGENTS.md](AGENTS.md). Every deviation from it is logged in [DECISIONS.md](DECISIONS.md). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 

@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import json
 import os
+import sqlite3
 import threading
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -89,3 +90,35 @@ def allowed(session_cost: float, cfg: BudgetConfig) -> tuple[bool, str]:
         {"task": "budget", "event": "limit_reached", "reason": why, "session_cost": round(session_cost, 6)}
     )
     return False, why
+
+
+DEMO_DAILY_CALLS = 30
+
+
+def demo_quota(session_id: str = "", task: str = "") -> bool:
+    """Check availability or atomically reserve one provider attempt, including failures."""
+    if task and (not session_id or task not in {"open_parser", "report", "report_selection"}):
+        return False
+    try:
+        path = _ledger_path().with_suffix(".quota.sqlite3")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(path, timeout=3)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("CREATE TABLE IF NOT EXISTS attempts(day TEXT, sid TEXT, kind TEXT)")
+            day = _today()
+            if (
+                db.execute("SELECT COUNT(*) FROM attempts WHERE day=?", (day,)).fetchone()[0]
+                >= DEMO_DAILY_CALLS
+            ):
+                return False
+            if task:
+                kind = "open" if task == "open_parser" else "report"
+                count = db.execute(
+                    "SELECT COUNT(*) FROM attempts WHERE sid=? AND kind=?", (session_id, kind)
+                ).fetchone()[0]
+                if count >= (2 if kind == "open" else 1):
+                    return False
+                db.execute("INSERT INTO attempts VALUES (?,?,?)", (day, session_id, kind))
+            return True
+    except (OSError, sqlite3.Error):
+        return False
